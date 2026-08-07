@@ -1,19 +1,23 @@
-export const vertexShader = /* glsl */ `
+export const vertexShader = /* glsl */ `#version 300 es
+  precision highp float;
+
   uniform float uTime;
   uniform float uProgress;
   uniform float uSize;
   uniform float uPixelRatio;
+  uniform mat4 uModelView;
+  uniform mat4 uProjection;
 
-  attribute vec3 aChaos;
-  attribute vec3 aOrder;
-  attribute float aRandom;
-  attribute float aScale;
+  in vec3 aChaos;
+  in vec3 aOrder;
+  in float aRandom;
+  in float aScale;
 
-  varying float vMix;
-  varying float vRandom;
+  out float vMix;
+  out float vRandom;
 
   // Cheap trigonometric drift. A real curl-noise field would look marginally
-  // better and cost a texture fetch per particle per frame; at 40k points on a
+  // better and cost a texture fetch per particle per frame; at 42k points on a
   // laptop integrated GPU this is the honest trade.
   vec3 drift(vec3 p, float t) {
     return vec3(
@@ -34,20 +38,22 @@ export const vertexShader = /* glsl */ `
     vMix = eased;
     vRandom = aRandom;
 
-    vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-    gl_Position = projectionMatrix * mvPosition;
-    gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / max(-mvPosition.z, 0.001));
+    vec4 viewPosition = uModelView * vec4(pos, 1.0);
+    gl_Position = uProjection * viewPosition;
+    gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / max(-viewPosition.z, 0.001));
   }
 `;
 
-export const fragmentShader = /* glsl */ `
+export const fragmentShader = /* glsl */ `#version 300 es
   precision mediump float;
 
   uniform vec3 uColorChaos;
   uniform vec3 uColorOrder;
 
-  varying float vMix;
-  varying float vRandom;
+  in float vMix;
+  in float vRandom;
+
+  out vec4 fragColor;
 
   void main() {
     float d = length(gl_PointCoord - 0.5);
@@ -56,6 +62,6 @@ export const fragmentShader = /* glsl */ `
     float falloff = smoothstep(0.5, 0.05, d);
     vec3 color = mix(uColorChaos, uColorOrder, clamp(vMix * (0.55 + vRandom * 0.55), 0.0, 1.0));
 
-    gl_FragColor = vec4(color, falloff * (0.18 + vRandom * 0.5));
+    fragColor = vec4(color, falloff * (0.18 + vRandom * 0.5));
   }
 `;

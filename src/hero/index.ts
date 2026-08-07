@@ -1,12 +1,12 @@
-import type { FieldHandle } from './field';
+import type { FieldHandle } from './field.ts';
 
 /**
- * Everything that could keep three.js off the critical path lives here.
+ * The guards that decide whether the field runs at all.
  *
- * The hero renders as a static poster gradient until all three conditions hold:
- * the visitor has not asked for reduced motion, the device advertises WebGL2,
- * and the browser is idle enough to fetch a second chunk. If any fails, the
- * poster is the final state and nothing is downloaded.
+ * The hero renders as a static poster gradient until three conditions hold: the
+ * visitor has not asked for reduced motion, the device advertises WebGL2, and
+ * the browser has gone idle. If any fails, the poster is the final state and the
+ * field chunk is never fetched.
  */
 
 function supportsWebGL2(): boolean {
@@ -40,9 +40,10 @@ export function mountHero(canvas: HTMLCanvasElement, hero: HTMLElement): HeroHan
 
   if (!reducedMotion.matches && supportsWebGL2()) {
     whenIdle(() => {
-      void import('./field')
+      void import('./field.ts')
         .then(({ createField }) => {
           field = createField(canvas);
+          if (!field) return;
           field.setProgress(pending);
           canvas.dataset['live'] = 'true';
 
