@@ -17,7 +17,7 @@ export const vertexShader = /* glsl */ `#version 300 es
   out float vRandom;
 
   // Cheap trigonometric drift. A real curl-noise field would look marginally
-  // better and cost a texture fetch per particle per frame; at 42k points on a
+  // better and cost a texture fetch per particle per frame; at 30k points on a
   // laptop integrated GPU this is the honest trade.
   vec3 drift(vec3 p, float t) {
     return vec3(

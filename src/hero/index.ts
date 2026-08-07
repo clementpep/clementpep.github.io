@@ -18,13 +18,26 @@ function supportsWebGL2(): boolean {
   }
 }
 
-function whenIdle(run: () => void): void {
-  // Safari only shipped requestIdleCallback recently; the timeout is the floor.
-  if (typeof window.requestIdleCallback === 'function') {
-    window.requestIdleCallback(run, { timeout: 2500 });
-  } else {
-    window.setTimeout(run, 400);
-  }
+/**
+ * Runs after the load event, then at the browser's convenience.
+ *
+ * The field is ambient decoration; it has no business competing with the page
+ * for main-thread time while anything else is still arriving. Generating the
+ * buffers and uploading them is a few tens of milliseconds, and that is a few
+ * tens of milliseconds the visitor should never be able to feel.
+ */
+function whenSettled(run: () => void): void {
+  const schedule = () => {
+    // Safari only shipped requestIdleCallback recently; the timeout is the floor.
+    if (typeof window.requestIdleCallback === 'function') {
+      window.requestIdleCallback(run, { timeout: 4000 });
+    } else {
+      window.setTimeout(run, 600);
+    }
+  };
+
+  if (document.readyState === 'complete') schedule();
+  else window.addEventListener('load', schedule, { once: true });
 }
 
 export interface HeroHandle {
@@ -39,7 +52,7 @@ export function mountHero(canvas: HTMLCanvasElement, hero: HTMLElement): HeroHan
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   if (!reducedMotion.matches && supportsWebGL2()) {
-    whenIdle(() => {
+    whenSettled(() => {
       void import('./field.ts')
         .then(({ createField }) => {
           field = createField(canvas);

@@ -9,8 +9,8 @@ import { fragmentShader, vertexShader } from './shaders.ts';
  * Hand-rolled it is about 3 kB and the site's largest asset disappears.
  */
 
-const COUNT_DESKTOP = 42_000;
-const COUNT_MOBILE = 16_000;
+const COUNT_DESKTOP = 30_000;
+const COUNT_MOBILE = 14_000;
 
 /** Nodes per side of the target lattice. */
 const GRID = 15;
