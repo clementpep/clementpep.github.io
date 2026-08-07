@@ -1,0 +1,747 @@
+/* Section-level composition. */
+
+/* ------------------------------------------------------------------- nav -- */
+
+.topbar {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-m);
+  padding: var(--space-s) var(--shell-pad);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: color-mix(in srgb, var(--ink) 82%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid transparent;
+  opacity: 0;
+  transform: translateY(-100%);
+  transition: opacity var(--dur) var(--ease-out), transform var(--dur) var(--ease-out);
+}
+
+.topbar[data-visible='true'] {
+  opacity: 1;
+  transform: translateY(0);
+  border-bottom-color: var(--line);
+}
+
+.topbar__name {
+  color: var(--bone);
+  text-decoration: none;
+}
+
+.topbar__nav {
+  display: none;
+  gap: var(--space-m);
+}
+
+@media (min-width: 52rem) {
+  .topbar__nav {
+    display: flex;
+  }
+}
+
+.topbar__nav a {
+  color: var(--bone-dim);
+  text-decoration: none;
+}
+
+.topbar__nav a:hover,
+.topbar__nav a[aria-current='true'] {
+  color: var(--brass-bright);
+}
+
+.progress {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  z-index: 41;
+  height: 1px;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: var(--brass);
+}
+
+/* ------------------------------------------------------------------ hero -- */
+
+.hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-block: var(--space-2xl) var(--space-xl);
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.hero__canvas {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+}
+
+/* Poster gradient sits under the canvas: it is what a reduced-motion or
+   WebGL-less visitor sees, and it covers the moment before three.js loads. */
+.hero__poster {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  background:
+    radial-gradient(58% 44% at 68% 34%, rgba(192, 138, 62, 0.16), transparent 68%),
+    radial-gradient(46% 40% at 22% 72%, rgba(127, 184, 164, 0.1), transparent 70%),
+    var(--ink);
+}
+
+/* Keeps the headline legible wherever the particle field happens to be dense. */
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to top,
+    var(--ink) 0%,
+    color-mix(in srgb, var(--ink) 86%, transparent) 28%,
+    color-mix(in srgb, var(--ink) 34%, transparent) 62%,
+    transparent 100%
+  );
+  pointer-events: none;
+}
+
+.hero__headline {
+  font-size: var(--step-6);
+  line-height: 0.94;
+  letter-spacing: -0.03em;
+  max-width: 16ch;
+  margin-top: var(--space-s);
+}
+
+.hero__line {
+  display: block;
+  overflow: hidden;
+}
+
+.hero__line > span {
+  display: block;
+}
+
+.hero__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+  align-items: end;
+  margin-top: var(--space-l);
+}
+
+@media (min-width: 62rem) {
+  .hero__foot {
+    grid-template-columns: minmax(0, 1fr) minmax(24ch, 34ch);
+    gap: var(--space-2xl);
+  }
+}
+
+.hero__standfirst {
+  color: var(--bone-muted);
+  font-size: var(--step-0);
+  max-width: 46ch;
+}
+
+.hero__cue {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+}
+
+.hero__cue::after {
+  content: '';
+  width: 3rem;
+  height: 1px;
+  background: linear-gradient(to right, var(--line-bright), transparent);
+}
+
+/* -------------------------------------------------------------- position -- */
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-s) var(--space-l);
+  margin-top: var(--space-xl);
+  padding-top: var(--space-m);
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+}
+
+.facts dd {
+  margin: var(--space-3xs) 0 0;
+  font-size: var(--step--1);
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------------ work -- */
+
+.work-list {
+  margin-top: var(--space-xl);
+  display: grid;
+  gap: 0;
+}
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-m);
+  padding-block: var(--space-l);
+  border-top: 1px solid var(--line);
+  position: relative;
+}
+
+.work::after {
+  content: '';
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 0;
+  height: 1px;
+  width: 100%;
+  background: var(--brass);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform var(--dur) var(--ease-out);
+}
+
+.work:hover::after,
+.work:focus-within::after {
+  transform: scaleX(1);
+}
+
+@media (min-width: 62rem) {
+  .work {
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    gap: var(--space-2xl);
+  }
+}
+
+.work__head {
+  align-self: start;
+}
+
+@media (min-width: 62rem) {
+  .work__head {
+    position: sticky;
+    top: var(--space-xl);
+  }
+}
+
+.work__title {
+  font-size: var(--step-2);
+  margin-top: var(--space-2xs);
+  max-width: 22ch;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.state::before {
+  content: '';
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.state[data-state='shipped'] {
+  color: var(--sea);
+}
+
+.state[data-state='in build'] {
+  color: var(--brass);
+}
+
+.state[data-state='in design'] {
+  color: var(--bone-dim);
+}
+
+.work__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3xs) var(--space-2xs);
+  margin-top: var(--space-m);
+}
+
+.work__stack li {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+  border: 1px solid var(--line);
+  padding: 0.2em 0.55em;
+}
+
+.beats {
+  display: grid;
+  gap: var(--space-m);
+}
+
+.beat__label {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  margin-bottom: var(--space-3xs);
+}
+
+.beat__label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.beat p {
+  max-width: var(--measure);
+  color: var(--bone-muted);
+}
+
+.beat--outcome p {
+  color: var(--bone);
+}
+
+/* --------------------------------------------------------------- metrics -- */
+
+.counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-l);
+  margin-top: var(--space-xl);
+}
+
+.counter {
+  border-top: 1px solid var(--line-bright);
+  padding-top: var(--space-s);
+}
+
+.counter__value {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--step-4);
+  line-height: 1;
+  color: var(--brass);
+  letter-spacing: -0.02em;
+}
+
+.counter__label {
+  margin-top: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--bone);
+}
+
+.counter__detail {
+  margin-top: var(--space-3xs);
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+  max-width: 30ch;
+}
+
+.figures {
+  display: grid;
+  gap: var(--space-2xl);
+  margin-top: var(--space-2xl);
+}
+
+.figure {
+  min-width: 0;
+}
+
+.figure__title {
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+
+.figure__caption {
+  margin-top: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--bone-dim);
+  max-width: 52ch;
+}
+
+/* Figures render at their authored pixel size and scroll if the column is
+   narrower. Letting the SVG stretch would rescale its text with the container,
+   so the same 13px label would render at 22px in one column and 9px in
+   another — the type system has to survive inside the charts too. */
+.figure__plot {
+  margin-top: var(--space-m);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
+
+.figure__plot svg {
+  display: block;
+  max-width: none;
+  overflow: visible;
+}
+
+.figure__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-m);
+  margin-top: var(--space-s);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-muted);
+}
+
+.figure__legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}
+
+.figure__legend i {
+  width: 0.7em;
+  height: 0.7em;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Chart text wears text tokens, never a series colour. */
+.c-label {
+  font-family: var(--font-text);
+  font-size: 13px;
+  fill: var(--bone);
+}
+
+.c-value {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--bone-muted);
+}
+
+.c-quadrant-value {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--bone);
+}
+
+.c-sub {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  fill: var(--bone-dim);
+}
+
+.c-axis {
+  stroke: var(--line-bright);
+  stroke-width: 1;
+}
+
+.c-grid {
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.c-cap {
+  stroke: var(--bone-muted);
+  stroke-width: 1.5;
+}
+
+.c-plot-bg {
+  fill: var(--ink-raised);
+  fill-opacity: 0.55;
+}
+
+/* -------------------------------------------------------------- timeline -- */
+
+.timeline {
+  margin-top: var(--space-xl);
+}
+
+.entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-2xs) var(--space-l);
+  padding-block: var(--space-l);
+  border-top: 1px solid var(--line);
+}
+
+@media (min-width: 52rem) {
+  .entry {
+    grid-template-columns: 5rem minmax(0, 1fr);
+  }
+}
+
+.entry__year {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--bone-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.entry__title {
+  font-size: var(--step-1);
+  max-width: 30ch;
+}
+
+.entry__context {
+  margin-top: var(--space-3xs);
+  font-size: var(--step--1);
+  color: var(--brass);
+  font-family: var(--font-mono);
+}
+
+.entry__body {
+  margin-top: var(--space-s);
+  color: var(--bone-muted);
+  max-width: var(--measure);
+}
+
+.entry__accolade {
+  display: inline-block;
+  margin-top: var(--space-s);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--sea);
+  border: 1px solid color-mix(in srgb, var(--sea) 40%, transparent);
+  background: var(--sea-wash);
+  padding: 0.25em 0.7em;
+}
+
+/* ----------------------------------------------------------------- notes -- */
+
+.notes {
+  margin-top: var(--space-xl);
+}
+
+.note {
+  border-top: 1px solid var(--line);
+}
+
+.note > summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--space-m);
+  padding-block: var(--space-l);
+  cursor: pointer;
+  list-style: none;
+}
+
+.note > summary::-webkit-details-marker {
+  display: none;
+}
+
+.note__title {
+  font-size: var(--step-2);
+  max-width: 24ch;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.note:hover .note__title {
+  color: var(--brass-bright);
+}
+
+.note__standfirst {
+  margin-top: var(--space-2xs);
+  color: var(--bone-muted);
+  max-width: 56ch;
+  font-size: var(--step--1);
+}
+
+.note__toggle {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  white-space: nowrap;
+}
+
+.note[open] .note__toggle {
+  color: var(--brass);
+}
+
+.note__body {
+  padding-bottom: var(--space-l);
+  max-width: var(--measure);
+}
+
+.note__body p + p {
+  margin-top: var(--space-s);
+}
+
+.note__body p:first-child::first-letter {
+  font-family: var(--font-display);
+  font-size: 3.1em;
+  line-height: 0.82;
+  float: left;
+  padding-inline-end: 0.09em;
+  color: var(--brass);
+}
+
+/* -------------------------------------------------------------- projects -- */
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  gap: 0;
+  margin-top: var(--space-xl);
+  border-top: 1px solid var(--line);
+}
+
+.project {
+  padding: var(--space-l) var(--space-m) var(--space-l) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.project__name {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  color: var(--brass);
+  text-decoration: none;
+}
+
+.project__name:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.project p {
+  margin-top: var(--space-2xs);
+  font-size: var(--step--1);
+  color: var(--bone-muted);
+}
+
+.project__stack {
+  margin-top: var(--space-s);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+}
+
+/* ----------------------------------------------------- credentials/contact */
+
+.creds {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-xl);
+  margin-top: var(--space-xl);
+}
+
+.creds h3 {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  padding-bottom: var(--space-2xs);
+  border-bottom: 1px solid var(--line);
+}
+
+.creds li {
+  padding-block: var(--space-s);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2xs) var(--space-s);
+  align-items: baseline;
+}
+
+.creds b {
+  font-weight: 600;
+}
+
+.creds small {
+  grid-column: 1 / -1;
+  color: var(--bone-dim);
+  font-size: var(--step--2);
+}
+
+.creds time {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+}
+
+.contact__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-s) var(--space-l);
+  margin-top: var(--space-l);
+}
+
+.contact__link {
+  font-family: var(--font-mono);
+  font-size: var(--step-0);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2xs);
+  padding-bottom: 0.15em;
+  border-bottom: 1px solid var(--line-bright);
+  transition: border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+.contact__link:hover {
+  border-bottom-color: var(--brass);
+}
+
+.contact__link span {
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.contact__hint {
+  margin-top: var(--space-l);
+  font-size: var(--step--1);
+  color: var(--bone-dim);
+}
+
+.colophon {
+  border-top: 1px solid var(--line);
+  padding-block: var(--space-l) var(--space-xl);
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-dim);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2xs) var(--space-m);
+  justify-content: space-between;
+}
