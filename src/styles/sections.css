@@ -197,6 +197,62 @@
   color: var(--bone);
 }
 
+/* ----------------------------------------------------------------- stack -- */
+
+/* Equal columns rather than free wrapping. Sized to their own marks, the tiles
+   wrapped eleven-and-three and the short row read as a mistake; seven columns
+   divide the fourteen marks into two full rows. */
+.stack {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2xs);
+  margin-top: var(--space-xl);
+}
+
+@media (min-width: 40rem) {
+  .stack {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 62rem) {
+  .stack {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+.stack li {
+  display: grid;
+  place-items: center;
+  height: 4.25rem;
+  padding-inline: var(--space-s);
+  background: var(--tile);
+  border-radius: 3px;
+  transition: transform var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+/* Constant cap height, free width: a wordmark stays a wordmark instead of being
+   shrunk to fit the same square as an icon. The max-width keeps the widest of
+   them inside its tile. */
+.stack img {
+  height: 1.75rem;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.stack li:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 0 1px var(--brass), 0 8px 22px rgb(0 0 0 / 45%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stack li:hover {
+    transform: none;
+  }
+}
+
 /* ------------------------------------------------------------------ work -- */
 
 .work-list {
@@ -332,6 +388,50 @@
 
 .beat--outcome p {
   color: var(--bone);
+}
+
+/* The folded problem and decision. Styled as a quiet control rather than a
+   second heading: the outcome above it is the thing meant to be read. */
+.backstory > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  cursor: pointer;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--bone-dim);
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.backstory > summary::-webkit-details-marker {
+  display: none;
+}
+
+.backstory > summary::before {
+  content: '+';
+  font-size: 1.15em;
+  line-height: 0;
+  color: var(--brass);
+}
+
+.backstory[open] > summary::before {
+  content: '–';
+}
+
+.backstory > summary:hover,
+.backstory[open] > summary {
+  color: var(--bone);
+}
+
+.backstory__body {
+  display: grid;
+  gap: var(--space-m);
+  margin-top: var(--space-m);
+  padding-inline-start: var(--space-m);
+  border-inline-start: 1px solid var(--line);
 }
 
 /* --------------------------------------------------------------- metrics -- */

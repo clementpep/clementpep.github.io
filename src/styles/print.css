@@ -37,7 +37,8 @@
     line-height: 1.42;
   }
 
-  /* Atmosphere, navigation and figures have no job on paper. Neither do the
+  /* Atmosphere, navigation and figures have no job on paper. Neither does the
+     logo strip, which exists to carry brand colour on screen. Neither do the
      essays — a CV is a record, not a reader — nor the problem and decision
      beats, which are what the interview is for. Only the outcome survives. */
   .hero__canvas,
@@ -50,7 +51,8 @@
   .section__marker,
   .figures,
   #notes,
-  .beat:not(.beat--outcome),
+  #stack,
+  .backstory,
   .beat--outcome .beat__label,
   .project p:not(.project__stack),
   .counter__detail,

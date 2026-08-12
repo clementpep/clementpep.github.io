@@ -46,6 +46,12 @@ export interface Project {
   stack: string[];
 }
 
+export interface StackMark {
+  /** Basename of the PNG in public/logos/. */
+  slug: string;
+  label: string;
+}
+
 export const meta = {
   name: 'Clément Peponnet',
   role: 'Head of AI',
@@ -80,6 +86,41 @@ export const positioning = {
     { label: 'Started', value: 'April 2026' },
     { label: 'Based in', value: 'Paris, France' },
   ],
+} as const;
+
+/**
+ * The logo strip.
+ *
+ * Ordered as the platform story reads — cloud, provisioning, delivery,
+ * identity, core business data, data platform, stores, gateway, models,
+ * product — rather than alphabetically or by vendor.
+ *
+ * Two constraints on what may appear here. Every mark must correspond to
+ * something named in `work` or `timeline` below, so the strip is a summary and
+ * not a wish list. And no vendor covered by the NDA rule in
+ * scripts/check-confidential.mjs may be listed: the slug reaches the built
+ * HTML as a file path, which is exactly what that gate looks for.
+ */
+export const stack = {
+  title: 'Stack',
+  standfirst:
+    'The platform layer end to end: the cloud it runs on, the systems it reads from, and the models it talks to.',
+  marks: [
+    { slug: 'azure', label: 'Microsoft Azure' },
+    { slug: 'terraform', label: 'Terraform' },
+    { slug: 'github-actions', label: 'GitHub Actions' },
+    { slug: 'entra-id', label: 'Microsoft Entra ID' },
+    { slug: 'sap', label: 'SAP S/4HANA' },
+    { slug: 'microsoft_fabric', label: 'Microsoft Fabric' },
+    { slug: 'postgresql', label: 'PostgreSQL' },
+    { slug: 'redis', label: 'Redis' },
+    { slug: 'litellm', label: 'LiteLLM' },
+    { slug: 'claude', label: 'Claude' },
+    { slug: 'openai', label: 'OpenAI' },
+    { slug: 'mistral', label: 'Mistral AI' },
+    { slug: 'copilot', label: 'Microsoft Copilot' },
+    { slug: 'twenty', label: 'Twenty' },
+  ] satisfies StackMark[],
 } as const;
 
 export const work: Work[] = [
@@ -219,14 +260,14 @@ export const timeline: TimelineEntry[] = [
     year: '2025',
     title: 'GenAI platform and LLM gateway for 6,000 consultants',
     context: 'Wavestone — GenAI & Agentic Senior Consultant',
-    body: 'Design and global rollout of an internal agentic platform, and of the central AI proxy behind it connecting models, MCP servers and agents with enterprise SSO and Azure-native security. Also powered the firm’s 2030 strategy exercise: 2,000+ interviews processed into a vector store and an agentic RAG system for combined qualitative and quantitative retrieval.',
+    body: 'Designed and rolled out an internal agentic platform and the central AI proxy behind it, putting models, MCP servers and agents behind enterprise SSO. The same stack processed 2,000+ interviews into an agentic RAG system for the firm’s 2030 strategy exercise.',
     stack: ['LibreChat', 'LiteLLM', 'Azure', 'SSO', 'Agentic RAG'],
   },
   {
     year: '2025',
     title: 'Multi-agent validation of 80,000 purchase requisitions a year',
     context: 'Confidential transport manufacturer — 4 months',
-    body: 'Designed and led a twelve-agent workflow on a governed LLM mesh to automate purchase requisition validation, combining deterministic business rules with generative steps and a per-agent confidence score. Processing time fell by roughly 98%, and the programme was adopted as the group’s reference initiative in agentic AI with visibility at board level.',
+    body: 'A twelve-agent workflow on a governed LLM mesh, combining deterministic business rules with generative steps and a per-agent confidence score. Processing time fell by roughly 98%, and the programme became the group’s reference initiative in agentic AI.',
     stack: ['Dataiku LLM Mesh', 'Multi-agent', 'Python'],
     accolade: 'Board-level showcase initiative',
   },
@@ -234,7 +275,7 @@ export const timeline: TimelineEntry[] = [
     year: '2025',
     title: 'Second prize, Hugging Face × Gradio agents hackathon',
     context: 'Open competition — 600+ projects',
-    body: 'A multi-agent system for continuous climate risk analysis, assembled from open environmental data sources and orchestrated across specialised agents with a live interface. Placed second in the AI Agents category against more than six hundred international entries.',
+    body: 'A multi-agent system for continuous climate risk analysis, built on open environmental data and orchestrated across specialised agents. Placed second in the AI Agents category against more than six hundred international entries.',
     stack: ['SmolAgents', 'LiteLLM', 'Gradio', 'FastMCP'],
     accolade: '2nd of 600+',
   },
@@ -242,36 +283,22 @@ export const timeline: TimelineEntry[] = [
     year: '2025',
     title: 'Three production MCP servers',
     context: 'Confidential transport manufacturer — 4 months',
-    body: 'Tech lead on three Model Context Protocol servers built with FastMCP and integrated into the client’s agentic platform: governed web search, Microsoft 365 read and write with automated report generation, and a sandboxed Python interpreter for data processing and visualisation. Deployed on Kubernetes with certificate management.',
+    body: 'Tech lead on three Model Context Protocol servers, built with FastMCP and deployed on Kubernetes: governed web search, Microsoft 365 read and write with automated report generation, and a sandboxed Python interpreter.',
     stack: ['FastMCP', 'Azure AKS', 'Microsoft Graph', 'Docker'],
   },
   {
     year: '2025',
     title: 'Slide generation from natural language, as an MCP product',
     context: 'Wavestone — 4 months',
-    body: 'Tech lead of five consultants building an internal GenAI product that generates formatted decks — proposals, CVs, references — from a prompt, exposed as a streamable MCP server. Industrialised with Docker on Azure and a CI/CD pipeline including unit tests and MCP-specific security scanning.',
+    body: 'Tech lead of five consultants on an internal product that generates formatted decks — proposals, CVs, references — from a prompt, exposed as a streamable MCP server. Industrialised on Azure with CI/CD and MCP-specific security scanning.',
     stack: ['MCP', 'Docker', 'Azure ACR', 'App Service', 'MCP Shield'],
   },
   {
     year: '2024',
     title: 'Secure GenAI document translation, MVP to production',
     context: 'Wavestone — 13 months',
-    body: 'Led five developers building a document translator that preserves style and formatting, on a modular architecture that keeps the model swappable. Presented to the executive committee, scoped for industrialisation, and deployed for a major luxury group.',
+    body: 'Led five developers on a document translator that preserves style and formatting, on an architecture that keeps the model swappable. Presented to the executive committee and deployed for a major luxury group.',
     stack: ['Azure AI Foundry', 'Mistral Large', 'React', 'Flask', 'Docker'],
-  },
-  {
-    year: '2024',
-    title: 'RAG over customer satisfaction at scale',
-    context: 'Wavestone, and a Microsoft × ENGIE hackathon',
-    body: 'Built the vector knowledge base and benchmarked sparse against dense retrievers to pick the right one for the use case rather than the fashionable one. Separately, tech lead of six developers at a Microsoft × ENGIE hackathon delivering a RAG chatbot shipped into Teams.',
-    stack: ['LlamaIndex', 'Azure AI Search', 'Azure OpenAI', 'Copilot Studio'],
-  },
-  {
-    year: '2024',
-    title: 'Matching 600 procedures against 3,000 brand standards',
-    context: 'Accor — 1 month',
-    body: 'A compliance proof of concept applying a retrieval-inspired approach — key information extraction, vectorisation, semantic similarity — to check operating procedures against group brand standards at a scale no one was going to review by hand.',
-    stack: ['Embeddings', 'Semantic search', 'Python'],
   },
 ];
 

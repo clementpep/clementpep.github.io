@@ -7,6 +7,7 @@ import {
   notes,
   positioning,
   projects,
+  stack,
   timeline,
   work,
 } from '../data/content.ts';
@@ -82,9 +83,53 @@ function renderPositioning(): string {
   });
 }
 
+/* ----------------------------------------------------------------- stack -- */
+
+/**
+ * The logo strip.
+ *
+ * Marks sit on light tiles rather than being desaturated on the dark ground.
+ * That is not a stylistic preference: several of these logos are dark glyphs
+ * with no light variant, and a couple ship an opaque white plate, so a
+ * grayscale-at-rest treatment made half the strip either invisible or a white
+ * rectangle. On a light tile every mark renders as its designer intended, and
+ * the strip carries brand colour permanently instead of only on hover.
+ *
+ * Width is left free and cap height fixed, so a wordmark stays a wordmark
+ * instead of being squeezed into the same square as an icon.
+ */
+function renderStack(): string {
+  const marks = stack.marks
+    .map(
+      (mark) => `
+      <li>
+        <img src="/logos/${mark.slug}.png" alt="${escape(mark.label)}" title="${escape(
+          mark.label,
+        )}" width="88" height="88" loading="lazy" decoding="async" />
+      </li>`,
+    )
+    .join('');
+
+  return section({
+    id: 'stack',
+    marker: 'Stack',
+    labelledBy: 'stack-title',
+    body: `
+      <p class="eyebrow">Built on</p>
+      <h2 class="section__title" id="stack-title">${escape(stack.title)}</h2>
+      <p class="standfirst">${escape(stack.standfirst)}</p>
+      <ul class="stack" data-reveal>${marks}</ul>`,
+  });
+}
+
 /* ------------------------------------------------------------------ work -- */
 
 function renderWork(): string {
+  /* Outcome leads and the backstory folds away. The print stylesheet already
+     took this position — it drops every beat but the outcome, on the grounds
+     that a CV is a record and the problem and the decision are what the
+     interview is for. Collapsing them on screen applies the same edit to the
+     reader who has not committed to seven case studies yet. */
   const items = work
     .map(
       (item) => `
@@ -95,9 +140,16 @@ function renderWork(): string {
           <ul class="work__stack">${item.stack.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>
         </div>
         <div class="beats">
-          <div class="beat"><p class="beat__label">Problem</p><p>${escape(item.problem)}</p></div>
-          <div class="beat"><p class="beat__label">Decision</p><p>${escape(item.decision)}</p></div>
-          <div class="beat beat--outcome"><p class="beat__label">Outcome</p><p>${escape(item.outcome)}</p></div>
+          <div class="beat beat--outcome"><p class="beat__label">Outcome</p><p>${escape(
+            item.outcome,
+          )}</p></div>
+          <details class="backstory">
+            <summary><span>Problem and decision</span></summary>
+            <div class="backstory__body">
+              <div class="beat"><p class="beat__label">Problem</p><p>${escape(item.problem)}</p></div>
+              <div class="beat"><p class="beat__label">Decision</p><p>${escape(item.decision)}</p></div>
+            </div>
+          </details>
         </div>
       </article>`,
     )
@@ -302,6 +354,7 @@ export function renderBody(): string {
   ${renderHero()}
   <main id="main">
     ${renderPositioning()}
+    ${renderStack()}
     ${renderWork()}
     ${renderMetrics()}
     ${renderTimeline()}

@@ -28,6 +28,13 @@
   --brass-bright: #d9a45c;
   --brass-wash: rgba(192, 138, 62, 0.12);
 
+  /* Logo tile. The one light plane in the composition, and it is not a
+     decorative choice: vendor marks are drawn for white grounds, several of
+     these have no light variant, and a couple carry an opaque white plate.
+     Desaturating them onto the dark ground made half the strip vanish. Warm
+     rather than pure white so it sits in the same neutral family as the type. */
+  --tile: #f0eee7;
+
   /* Cool counterpart — state chips and the "structured" pole of the hero.
      Chroma is deliberate: the first green tried here failed the data-viz
      chroma floor and read as grey next to the brass. */
