@@ -12,6 +12,15 @@ import {
   work,
 } from '../data/content.ts';
 import { renderFigures } from './charts.ts';
+import {
+  allTimeTotal,
+  buildRange,
+  currentStreak,
+  formatDate,
+  formatNumber,
+  longestStreak,
+  rangeIds,
+} from '../data/activity.ts';
 
 /**
  * The whole document body, built as a string at build time by
@@ -196,6 +205,82 @@ function renderMetrics(): string {
   });
 }
 
+/* -------------------------------------------------------------- activity -- */
+
+/** The flat calendar the 3D map replaces: also the no-WebGL, no-JS final state. */
+function renderFlatCalendar(range: ReturnType<typeof buildRange>): string {
+  const pitch = 13;
+  const cell = 10.5;
+  const width = range.weeks * pitch;
+  const height = 7 * pitch;
+  const cells = range.days
+    .map(
+      (d) =>
+        `<rect x="${d.week * pitch}" y="${d.weekday * pitch}" width="${cell}" height="${cell}" rx="2" class="lvl-${d.level}"><title>${d.count} contributions on ${formatDate(d.date)}</title></rect>`,
+    )
+    .join('');
+  return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Contribution calendar, ${escape(range.label)}">${cells}</svg>`;
+}
+
+function renderActivity(): string {
+  const last = buildRange('last');
+  const current = currentStreak();
+  const longest = longestStreak();
+  const pct = Math.round((last.active / last.span) * 100);
+
+  const counters = [
+    { value: last.total, suffix: '', label: 'contributions in 12 months', detail: `${formatNumber(allTimeTotal())} since joining GitHub` },
+    { value: current.length, suffix: '', label: 'day streak, running', detail: current.start ? `every day since ${formatDate(current.start)}` : 'starts today' },
+    { value: longest.length, suffix: '', label: 'day longest streak', detail: longest.start && longest.end ? `${formatDate(longest.start)} → ${formatDate(longest.end)}` : '' },
+    { value: pct, suffix: '%', label: 'of days active', detail: `${last.active} of the last ${last.span} days` },
+  ]
+    .map(
+      (c) => `
+      <div class="counter" data-reveal>
+        <p class="counter__value" data-count="${c.value}" data-suffix="${escape(c.suffix)}">${formatNumber(c.value)}${escape(c.suffix)}</p>
+        <p class="counter__label">${escape(c.label)}</p>
+        <p class="counter__detail">${escape(c.detail)}</p>
+      </div>`,
+    )
+    .join('');
+
+  const buttons = rangeIds()
+    .map(
+      (r) =>
+        `<button type="button" data-range="${r.id}" aria-pressed="${r.id === 'last'}">${escape(r.label)}</button>`,
+    )
+    .join('');
+
+  return section({
+    id: 'activity',
+    marker: 'Activity',
+    labelledBy: 'activity-title',
+    body: `
+      <p class="eyebrow eyebrow--sea">Shipping cadence</p>
+      <h2 class="section__title" id="activity-title">${formatNumber(last.total)} contributions in twelve months. Almost all of them private.</h2>
+      <p class="standfirst">The platform work lives in Snetor's private repositories, so the contribution calendar is its only public trace. It is pulled from GitHub at every deploy and every night. Each column is a week, each bar a day.</p>
+      <div class="counters counters--activity">${counters}</div>
+      <div class="activity" data-reveal>
+        <div class="activity__bar">
+          <div class="activity__ranges" role="group" aria-label="Period shown">${buttons}</div>
+          <p class="activity__hint">Drag to orbit · hover a bar · <button type="button" data-reset>reset view</button></p>
+        </div>
+        <div class="activity__stage">
+          <div class="activity__poster">${renderFlatCalendar(last)}</div>
+          <canvas class="activity__canvas" role="img" aria-label="Three-dimensional contribution calendar. Bar height follows the number of contributions that day."></canvas>
+          <div class="activity__months" aria-hidden="true"></div>
+          <div class="activity__tooltip" role="status" hidden></div>
+        </div>
+        <dl class="activity__figures">
+          <div><dt>Contributions · <span data-stat="label">${escape(last.label)}</span></dt><dd data-stat="total">${formatNumber(last.total)}</dd></div>
+          <div><dt>Active days</dt><dd data-stat="active">${last.active} / ${last.span}</dd></div>
+          <div><dt>Best day · <span data-stat="best-date">${formatDate(last.best.date)}</span></dt><dd data-stat="best">${formatNumber(last.best.count)}</dd></div>
+          <div><dt>Longest streak · <span data-stat="longest-dates">${last.longest.start && last.longest.end ? `${formatDate(last.longest.start)} → ${formatDate(last.longest.end)}` : '—'}</span></dt><dd data-stat="longest">${last.longest.length} days</dd></div>
+        </dl>
+      </div>`,
+  });
+}
+
 /* -------------------------------------------------------------- timeline -- */
 
 function renderTimeline(): string {
@@ -333,6 +418,7 @@ function renderTopbar(): string {
     ['position', 'Position'],
     ['work', 'Now'],
     ['evidence', 'Evidence'],
+    ['activity', 'Activity'],
     ['track-record', 'Before'],
     ['notes', 'Notes'],
     ['contact', 'Contact'],
@@ -357,6 +443,7 @@ export function renderBody(): string {
     ${renderStack()}
     ${renderWork()}
     ${renderMetrics()}
+    ${renderActivity()}
     ${renderTimeline()}
     ${renderNotes()}
     ${renderProjects()}
@@ -364,6 +451,6 @@ export function renderBody(): string {
   </main>
   <footer class="shell colophon">
     <p>${escape(meta.name)} — ${escape(meta.location)}</p>
-    <p>Built with TypeScript, three.js and no analytics.</p>
+    <p>Built with TypeScript, raw WebGL2 and no analytics.</p>
   </footer>`;
 }

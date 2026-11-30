@@ -20,8 +20,12 @@ poster gradient underneath is the final state.
 | `src/sections/render.ts` | Markup, assembled at build time. |
 | `src/sections/charts.ts` | The three figures, hand-built as inline SVG. |
 | `src/hero/` | Particle field, shaders, and the guards that decide whether to load it. |
+| `src/activity/` | The 3D contribution map (raw WebGL2, instanced boxes, CPU picking) and its controls. |
+| `src/data/activity.ts` | Ranges, levels and streaks, computed from the calendar snapshot. |
+| `src/data/contributions.ts` | Generated snapshot of the public contribution calendar. |
 | `src/styles/` | Tokens, base, sections, print. |
 | `scripts/prerender.mjs` | Writes `index.html`. |
+| `scripts/fetch-contributions.mjs` | Refreshes the contribution snapshot (`npm run fetch:contributions`). |
 | `scripts/check-confidential.mjs` | Publication gate — see below. |
 
 `index.html` is generated and git-ignored. Never edit it by hand.
@@ -45,4 +49,5 @@ npm run preview  # serve the built site
 ## Deployment
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds and publishes to
-GitHub Pages. A failing confidentiality gate blocks the deploy.
+GitHub Pages. It also runs nightly, refreshing the contribution snapshot first so the
+activity section follows the calendar; if that fetch fails, the committed snapshot is used. A failing confidentiality gate blocks the deploy.

@@ -31,12 +31,14 @@ function barPath(x: number, y: number, w: number, h: number, r = 4): string {
   ].join(' ');
 }
 
+// The wrapper carries the hiding: a table ignores width: 1px and sizes to its
+// content, which pushed the page 64 px wider than a phone screen.
 function table(caption: string, headers: string[], rows: string[][]): string {
-  return `<table class="visually-hidden"><caption>${caption}</caption><thead><tr>${headers
+  return `<div class="visually-hidden"><table><caption>${caption}</caption><thead><tr>${headers
     .map((h) => `<th scope="col">${h}</th>`)
     .join('')}</tr></thead><tbody>${rows
     .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${c}</th>` : `<td>${c}</td>`)).join('')}</tr>`)
-    .join('')}</tbody></table>`;
+    .join('')}</tbody></table></div>`;
 }
 
 /* ------------------------------------------------------- stage volumes -- */

@@ -48,6 +48,15 @@
   --ramp-3: #a67534;
   --ramp-4: #c08a3e;
 
+  /* Contribution ramp — GitHub's own dark-theme greens, used only by the
+     activity section so the calendar reads as the calendar people know. Level
+     0 is lifted off the ground so empty days still draw the grid. */
+  --gh-0: #1b221f;
+  --gh-1: #0e4429;
+  --gh-2: #006d32;
+  --gh-3: #26a641;
+  --gh-4: #39d353;
+
   /* Type */
   --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
   --font-text: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;

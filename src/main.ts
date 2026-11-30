@@ -10,6 +10,7 @@ import './styles/print.css';
 
 import Lenis from 'lenis';
 
+import { mountActivity } from './activity/index.ts';
 import { mountHero } from './hero/index.ts';
 
 /**
@@ -106,8 +107,11 @@ const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
 function initCounters(): void {
   const nodes = document.querySelectorAll<HTMLElement>('[data-count]');
 
+  const format = (value: number, decimals: number): string =>
+    value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
   const settle = (node: HTMLElement, target: number, decimals: number, suffix: string) => {
-    node.textContent = `${target.toFixed(decimals)}${suffix}`;
+    node.textContent = `${format(target, decimals)}${suffix}`;
   };
 
   nodes.forEach((node) => {
@@ -120,7 +124,7 @@ function initCounters(): void {
       return;
     }
 
-    node.textContent = `${(0).toFixed(decimals)}${suffix}`;
+    node.textContent = `${format(0, decimals)}${suffix}`;
 
     observeOnce([node], () => {
       const duration = 1300;
@@ -128,7 +132,7 @@ function initCounters(): void {
 
       const step = (now: number) => {
         const t = Math.min((now - start) / duration, 1);
-        node.textContent = `${(target * easeOutCubic(t)).toFixed(decimals)}${suffix}`;
+        node.textContent = `${format(target * easeOutCubic(t), decimals)}${suffix}`;
         if (t < 1) requestAnimationFrame(step);
         else settle(node, target, decimals, suffix);
       };
@@ -200,3 +204,6 @@ initHero();
 initReveals();
 initCounters();
 initChrome();
+
+const activity = document.querySelector<HTMLElement>('#activity');
+if (activity) mountActivity(activity);

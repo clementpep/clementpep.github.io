@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "prerender": "node scripts/prerender.mjs",
+    "fetch:contributions": "node scripts/fetch-contributions.mjs",
     "dev": "npm run prerender && vite",
     "build": "npm run prerender && tsc --noEmit && vite build && npm run check:confidential",
     "preview": "vite preview --port 4173",
