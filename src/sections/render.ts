@@ -1,4 +1,5 @@
-import { contact, credentials, hero, meta, metrics, notes, positioning, projects, stack, timeline, work } from '../data/content.ts';
+import { approach, contact, credentials, hero, meta, notes, positioning, projects, stack, timeline, work } from '../data/content.ts';
+import { useCases } from '../data/use-cases.ts';
 import {
   allTimeTotal,
   buildRange,
@@ -64,7 +65,7 @@ function renderHero(): string {
 
   return `<header class="hero" id="top">
     <div class="shell">
-      <p class="hero__eyebrow">${escape(meta.role)} · ${escape(meta.company)}</p>
+      <p class="hero__eyebrow"><img class="hero__brand" src="/logos/snetor.png" alt="Snetor" width="112" height="30" />${escape(meta.role)}</p>
       <h1 class="hero__title"><span class="visually-hidden">${escape(meta.name)} — </span>${lines}</h1>
       <p class="hero__about">${escape(hero.about)}</p>
       <div class="hero__cta">
@@ -87,6 +88,7 @@ function renderWork(): string {
       (w, i) => `
       <article class="card card--${i + 1}" data-reveal data-spotlight>
         <div class="card__top">
+          <span class="card__logos" aria-hidden="true">${w.logos.map((l) => `<img src="/logos/${l}.png" alt="" width="28" height="28" loading="lazy" />`).join('')}</span>
           <span class="badge badge--${w.state === 'shipped' ? 'ok' : 'wip'}">${escape(w.state === 'shipped' ? 'In production' : w.state === 'in build' ? 'In build' : 'In design')}</span>
         </div>
         <p class="card__kpi">${escape(w.kpi.value)}</p>
@@ -192,21 +194,81 @@ function renderActivity(): string {
   });
 }
 
-/* --------------------------------------------------------------- numbers -- */
+/* -------------------------------------------------------------- approach -- */
 
-function renderNumbers(): string {
-  const stats = metrics.counters.map((c) => stat(c.value, c.suffix, c.label, c.detail)).join('');
+const LEVER_LABEL: Record<string, string> = {
+  train: 'Train',
+  multiply: 'Multiply',
+  transform: 'Transform',
+  paused: 'Transform, postponed',
+  open: 'Not started',
+};
+
+/** The audit's use-case map, redrawn from positions only: no bubble carries a name. */
+function renderUseCaseMap(): string {
+  const [x0, x1, y0, y1] = [70, 980, 24, 500];
+  const px = (x: number) => x0 + x * (x1 - x0);
+  const py = (y: number) => y1 - y * (y1 - y0);
+  const midX = px(0.5);
+  const midY = py(0.5);
+  const bubbles = [...useCases]
+    .sort((a, b) => b[2] - a[2])
+    .map(
+      ([x, y, r, lever], i) =>
+        `<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="${(r * 0.62).toFixed(1)}" class="b b--${lever}" style="--i:${i}"><title>${LEVER_LABEL[lever]}</title></circle>`,
+    )
+    .join('');
+  const legend = (['train', 'multiply', 'transform', 'open'] as const)
+    .map((l) => `<li><span class="key key--${l}"></span>${LEVER_LABEL[l]}</li>`)
+    .join('');
+
+  return `<figure class="map" data-reveal>
+    <svg viewBox="0 0 1000 540" role="img" aria-labelledby="map-title map-desc">
+      <title id="map-title">${escape(approach.map.title)}</title>
+      <desc id="map-desc">${escape(approach.map.caption)}</desc>
+      <rect x="${x0}" y="${y0}" width="${midX - x0}" height="${midY - y0}" class="q" />
+      <rect x="${midX}" y="${y0}" width="${x1 - midX}" height="${midY - y0}" class="q" />
+      <line x1="${midX}" y1="${y0}" x2="${midX}" y2="${y1}" class="axis-mid" />
+      <line x1="${x0}" y1="${midY}" x2="${x1}" y2="${midY}" class="axis-mid" />
+      <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" class="axis" />
+      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" class="axis" />
+      <text x="${x1}" y="${y1 + 30}" class="al" text-anchor="end">Delivery complexity →</text>
+      <text x="${x0 - 18}" y="${y0}" class="al" text-anchor="end" transform="rotate(-90 ${x0 - 18} ${y0})">Business value →</text>
+      ${bubbles}
+      <text x="${x0 + 14}" y="${y0 + 26}" class="ql">QUICK WINS</text>
+      <text x="${x1 - 14}" y="${y0 + 26}" class="ql" text-anchor="end">STRUCTURAL PROJECTS</text>
+    </svg>
+    <figcaption><ul class="legend">${legend}</ul><p>${escape(approach.map.caption)}</p></figcaption>
+  </figure>`;
+}
+
+function renderApproach(): string {
+  const stats = approach.counters.map((c) => stat(c.value, c.suffix, c.label, c.detail)).join('');
+  const levers = approach.levers
+    .map(
+      (l, i) => `
+      <article class="lever lever--${l.id}" data-lever="${l.id}" data-reveal tabindex="0">
+        <p class="lever__index">0${i + 1}</p>
+        <h3 class="lever__name">${escape(l.name)}</h3>
+        <p class="lever__who">${escape(l.who)}</p>
+        <p class="lever__line">${escape(l.line)}</p>
+        <p class="lever__figure"><strong>${escape(l.figure.value)}</strong> ${escape(l.figure.label)}</p>
+      </article>`,
+    )
+    .join('');
   const facts = positioning.facts
     .map((f) => `<div><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`)
     .join('');
 
   return section({
-    id: 'numbers',
+    id: 'approach',
     index: '03',
-    eyebrow: 'Method',
-    title: 'Audit first, build second.',
-    lede: 'The roadmap came out of a measured entry audit, not a vendor deck. Figures are group-level and deliberately rounded.',
+    eyebrow: 'Approach',
+    title: 'Audit first. Then three levers.',
+    lede: 'Seven months from the first interview to tools in daily use. The roadmap came out of the audit, not out of a vendor deck.',
     body: `<div class="stats">${stats}</div>
+      <div class="levers" data-levers>${levers}</div>
+      ${renderUseCaseMap()}
       <dl class="facts" data-reveal>${facts}</dl>`,
   });
 }
@@ -238,7 +300,7 @@ function renderTrack(): string {
     .map(
       (e) => `
       <li class="track" data-reveal>
-        <div class="track__impact"><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
+        <div class="track__impact"><span class="org org--${e.org}" title="${e.org === 'wavestone' ? 'Wavestone' : 'Hugging Face'}">${e.org === 'wavestone' ? 'W' : 'HF'}</span><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
         <div class="track__main">
           <p class="track__meta">${escape(e.year)} · ${escape(e.context)}${e.accolade ? ` <span class="badge badge--star">${escape(e.accolade)}</span>` : ''}</p>
           <h3 class="track__title">${escape(e.title)}</h3>
@@ -348,7 +410,7 @@ function renderTopbar(): string {
   const links = [
     ['activity', 'Activity'],
     ['work', 'Work'],
-    ['numbers', 'Method'],
+    ['approach', 'Approach'],
     ['track-record', 'Before'],
     ['notes', 'Notes'],
     ['contact', 'Contact'],
@@ -371,7 +433,7 @@ export function renderBody(): string {
   <main id="main">
     ${renderActivity()}
     ${renderWork()}
-    ${renderNumbers()}
+    ${renderApproach()}
     ${renderTrack()}
     ${renderNotes()}
     ${renderProjects()}

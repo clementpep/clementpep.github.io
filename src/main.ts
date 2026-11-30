@@ -1,6 +1,4 @@
-import '@fontsource-variable/instrument-sans';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource-variable/raleway';
 
 import './styles/tokens.css';
 import './styles/base.css';
@@ -59,6 +57,22 @@ function initSpotlight(): void {
       card.style.setProperty('--mx', `${event.clientX - box.left}px`);
       card.style.setProperty('--my', `${event.clientY - box.top}px`);
     });
+  });
+}
+
+/* ---------------------------------------------------------------- levers -- */
+
+/** A lever card under the pointer or focus lights its own bubbles on the map. */
+function initLevers(): void {
+  const map = document.querySelector<HTMLElement>('.map');
+  if (!map) return;
+  document.querySelectorAll<HTMLElement>('[data-lever]').forEach((card) => {
+    const on = () => (map.dataset['focus'] = card.dataset['lever'] ?? '');
+    const off = () => delete map.dataset['focus'];
+    card.addEventListener('pointerenter', on);
+    card.addEventListener('pointerleave', off);
+    card.addEventListener('focus', on);
+    card.addEventListener('blur', off);
   });
 }
 
@@ -195,6 +209,7 @@ document.documentElement.dataset['booted'] = 'true';
 
 initScroll();
 initSpotlight();
+initLevers();
 initReveals();
 initCounters();
 initChrome();

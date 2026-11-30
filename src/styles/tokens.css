@@ -1,45 +1,50 @@
 /*
- * Design tokens.
+ * Design tokens, on the Snetor charter: Snetor green #007D36, navy #152B47,
+ * emerald #168C74, pastel green #8CCAAE, Raleway. Light ground, navy text,
+ * green spent on figures, state and links.
  *
- * One dark world, one accent. The accent is GitHub's contribution green, so
- * the figures on the page and the calendar in the activity section read as
- * the same signal. It is spent on numbers, state and links — never on chrome.
- * The light rendering is the print stylesheet: the CV.
+ * One exception, on purpose: the activity map keeps GitHub's own greens on a
+ * navy stage, so the calendar reads as the calendar people know.
  */
 
 :root {
   /* Ground */
-  --ink: #0b0d0f;
-  --ink-raised: #111418;
-  --ink-inset: #080a0c;
-  --line: #1f242b;
-  --line-bright: #2f3640;
+  --ink: #ffffff;
+  --ink-raised: #f5f7f9;
+  --ink-inset: #eef2f5;
+  --line: #d3dae2;
+  --line-bright: #aeb9c6;
 
   /* Text on ground */
-  --bone: #eef0f2;
-  --bone-muted: #a3abb5;
-  --bone-dim: #6e7781;
+  --bone: #152b47;
+  --bone-muted: #4a5a6e;
+  --bone-dim: #7e8a9a;
 
-  /* Accent: contribution green */
-  --accent: #39d353;
-  --accent-wash: rgba(57, 211, 83, 0.1);
-  --amber: #e3b341;
-  --amber-wash: rgba(227, 179, 65, 0.12);
+  /* Snetor accents */
+  --accent: #007d36;
+  --accent-strong: #00692d;
+  --accent-wash: rgba(0, 125, 54, 0.08);
+  --emerald: #168c74;
+  --pastel: #8ccaae;
+  --navy: #152b47;
+  --midnight: #1e1b2f;
+  --blue-green: #2a5458;
+  --amber: #2a5458;
+  --amber-wash: #e3efea;
 
-  /* Logo tile: vendor marks are drawn for white grounds. */
-  --tile: #f3f4f6;
+  /* Logo tile */
+  --tile: #ffffff;
 
-  /* Contribution ramp: GitHub's own dark-theme greens. Level 0 is lifted off
-     the ground so empty days still draw the grid. */
-  --gh-0: #1a1f24;
+  /* Contribution ramp: GitHub's own dark-theme greens, activity map only. */
+  --gh-0: #1d3250;
   --gh-1: #0e4429;
   --gh-2: #006d32;
   --gh-3: #26a641;
   --gh-4: #39d353;
 
   /* Type */
-  --font-text: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-text: 'Raleway Variable', Raleway, 'Segoe UI', Arial, sans-serif;
+  --font-mono: var(--font-text);
 
   /* Fluid type scale */
   --step--2: clamp(0.72rem, 0.7rem + 0.09vw, 0.78rem);

@@ -1,6 +1,6 @@
 /**
  * A field of fine dots behind the page. The pointer pushes nearby dots away;
- * they spring back to their place and tint contribution green while they are
+ * they spring back to their place and tint Snetor green while they are
  * displaced. Quiet at rest (dim dots on a regular grid), alive under the mouse.
  *
  * Only on a fine pointer (no touch) and without reduced motion. The loop runs
@@ -13,8 +13,9 @@ const PUSH = 2.4;
 const SPRING = 0.06;
 const DAMPING = 0.82;
 const DOT = 2;
-const REST = 'rgba(125, 133, 144, 0.16)';
-const GREENS = ['#006d32', '#26a641', '#39d353'] as const;
+const REST = 'rgba(21, 43, 71, 0.13)';
+/* Snetor pastel, emerald and green as a dot is pushed further. */
+const GREENS = ['#8ccaae', '#168c74', '#007d36'] as const;
 
 interface Dot {
   ox: number;
