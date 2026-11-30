@@ -300,7 +300,7 @@ function renderTrack(): string {
     .map(
       (e) => `
       <li class="track" data-reveal>
-        <div class="track__impact"><span class="org org--${e.org}" title="${e.org === 'wavestone' ? 'Wavestone' : 'Hugging Face'}">${e.org === 'wavestone' ? 'W' : 'HF'}</span><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
+        <div class="track__impact"><img class="track__org track__org--${e.org}" src="/logos/${e.org}.svg" alt="${e.org === 'wavestone' ? 'Wavestone' : 'Hugging Face'}" height="22" loading="lazy" /><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
         <div class="track__main">
           <p class="track__meta">${escape(e.year)} · ${escape(e.context)}${e.accolade ? ` <span class="badge badge--star">${escape(e.accolade)}</span>` : ''}</p>
           <h3 class="track__title">${escape(e.title)}</h3>
@@ -374,12 +374,26 @@ function renderProjects(): string {
 
 /* --------------------------------------------------------------- contact -- */
 
+/** Marks for issuers and schools, by the name used in content.ts. */
+const ISSUER_LOGO: Record<string, string> = {
+  Microsoft: 'microsoft.png',
+  'Hugging Face': 'huggingface.svg',
+  'Arts et Métiers ParisTech': 'arts-et-metiers.svg',
+  'ÉTS Montréal': 'ets.png',
+};
+
 function renderContact(): string {
   const certs = credentials.certifications
-    .map((c) => `<li><span>${escape(c.name)}</span><span class="muted">${escape(c.issuer)} · ${c.year}</span></li>`)
+    .map(
+      (c) =>
+        `<li>${ISSUER_LOGO[c.issuer] ? `<img src="/logos/${ISSUER_LOGO[c.issuer]}" alt="" width="28" height="28" loading="lazy" />` : '<span class="cred__blank"></span>'}<span>${escape(c.name)}</span><span class="muted">${escape(c.issuer)} · ${c.year}</span></li>`,
+    )
     .join('');
   const education = credentials.education
-    .map((e) => `<li><span>${escape(e.school)} — ${escape(e.degree)}</span><span class="muted">${e.year} · ${escape(e.detail)}</span></li>`)
+    .map(
+      (e) =>
+        `<li>${ISSUER_LOGO[e.school] ? `<img src="/logos/${ISSUER_LOGO[e.school]}" alt="" width="28" height="28" loading="lazy" />` : '<span class="cred__blank"></span>'}<span>${escape(e.school)} — ${escape(e.degree)}</span><span class="muted">${e.year} · ${escape(e.detail)}</span></li>`,
+    )
     .join('');
 
   return section({

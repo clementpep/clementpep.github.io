@@ -942,30 +942,32 @@
   margin-left: -0.45rem;
 }
 
-.track__impact {
-  position: relative;
-  padding-left: 3rem;
+.track__org {
+  display: block;
+  height: 1.25rem;
+  width: auto;
+  max-width: 8rem;
+  margin-bottom: 0.6rem;
+  object-fit: contain;
+  object-position: left center;
 }
 
-.org {
-  position: absolute;
-  left: 0;
-  top: 0.1rem;
-  display: grid;
-  place-items: center;
-  width: 2.1rem;
-  height: 2.1rem;
-  border-radius: 50%;
-  font-size: var(--step--2);
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  color: #fff;
-  background: var(--navy);
+.track__org--huggingface {
+  height: 1.8rem;
 }
 
-.org--huggingface {
-  color: var(--midnight);
-  background: #ffd21e;
+.creds li {
+  grid-template-columns: 1.75rem minmax(0, 1fr);
+  column-gap: 0.75rem;
+  align-items: center;
+}
+
+.creds li > img,
+.creds li > .cred__blank {
+  grid-row: span 2;
+  width: 1.75rem;
+  height: 1.75rem;
+  object-fit: contain;
 }
 
 /* --------------------------------------------------------------- levers -- */
