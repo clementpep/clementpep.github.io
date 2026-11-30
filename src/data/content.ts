@@ -8,7 +8,7 @@
  * figures appear only as orders of magnitude or as ratios.
  */
 
-export type State = 'shipped' | 'in build' | 'in design';
+export type State = 'shipped' | 'in build' | 'in design' | 'postponed';
 
 export interface Work {
   id: string;
@@ -181,13 +181,13 @@ export const work: Work[] = [
   {
     id: 'crm',
     title: 'The CRM a €2B group did not have',
-    state: 'in build',
+    state: 'postponed',
     problem:
       'Around 170 salespeople across three continents ran their pipeline in personal spreadsheets. Customer knowledge left the company whenever a person did.',
     decision:
       'Self-host an open-source CRM on the landing zone rather than buy a seat-priced SaaS. The commercial quotes were defensible on features and indefensible on total cost at this headcount — the break-even against self-hosting sat somewhere around twenty to thirty users, and we were at a hundred and seventy.',
     outcome:
-      'Live with sales teams, with Entra SSO, country-level partitioning, and version upgrades that go through the same GitOps pipeline as everything else. All-in cost lands near the price of a coffee per user per month; the avoided spend against commercial SaaS is in the mid-hundreds of thousands of euros a year.',
+      'Built and running on the landing zone, with Entra SSO, country-level partitioning, and version upgrades that go through the same GitOps pipeline as everything else. The roll-out to sales teams is postponed. Once it happens, all-in cost lands near the price of a coffee per user per month, against commercial SaaS spend in the mid-hundreds of thousands of euros a year.',
     stack: ['Twenty', 'Azure Container Apps', 'PostgreSQL', 'Entra ID SSO', 'GitOps'],
     summary:
       'Self-hosted open-source CRM instead of seat-priced SaaS, with SSO and GitOps upgrades.',

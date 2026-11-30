@@ -89,7 +89,7 @@ function renderWork(): string {
       <article class="card card--${i + 1}" data-reveal data-spotlight>
         <div class="card__top">
           <span class="card__logos" aria-hidden="true">${w.logos.map((l) => `<img src="/logos/${l}.png" alt="" width="28" height="28" loading="lazy" />`).join('')}</span>
-          <span class="badge badge--${w.state === 'shipped' ? 'ok' : 'wip'}">${escape(w.state === 'shipped' ? 'In production' : w.state === 'in build' ? 'In build' : 'In design')}</span>
+          <span class="badge badge--${w.state === 'shipped' ? 'ok' : 'wip'}">${escape(w.state === 'shipped' ? 'In production' : w.state === 'in build' ? 'In build' : w.state === 'postponed' ? 'Postponed' : 'In design')}</span>
         </div>
         <p class="card__kpi">${escape(w.kpi.value)}</p>
         <p class="card__kpi-label">${escape(w.kpi.label)}</p>
