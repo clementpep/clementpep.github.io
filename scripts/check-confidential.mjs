@@ -27,7 +27,7 @@ const RULES = [
   ['Internal hostname or mailbox', /\b(?:litellm|ai-hub|pim)\.snetor\.com\b|\btravel-report@snetor\.com\b/],
   ['Non-public client or entity', /\b(?:alstom|casalla|ozyance|egyplast|applium|snfr|snov)\b/],
   ['Evaluated vendor under NDA', /\b(?:akeneo|inriver|pimcore|neoledge|specialchem|datasolution|ionicpim|varonis|gentour|italonic)\b/],
-  ['Colleague name', /\b(?:leygue|aubourg|illouz|guillermain|lagache|peponnet\s+angela)\b/],
+  ['Colleague name', /\b(?:leygue|aubourg|illouz|guillermain|lagache|peponnet\s+angela|abdelkader|erdem)\b/],
   ['Security finding reference', /\bCVE-\d{4}-\d{4,7}\b/],
   ['Credential-shaped string', /\b(?:gh[posu]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|FOOTBALLDATA_TOKEN)\b/],
   ['Internal file path', /\b[A-Z]:\\\\?(?:Users|LATAM)\b|\bOneDrive - SNETOR\b/],

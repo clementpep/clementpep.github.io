@@ -1,7 +1,4 @@
-import '@fontsource/instrument-serif/latin-400.css';
-import '@fontsource-variable/instrument-sans';
-import '@fontsource/ibm-plex-mono/latin-400.css';
-import '@fontsource/ibm-plex-mono/latin-500.css';
+import '@fontsource-variable/raleway';
 
 import './styles/tokens.css';
 import './styles/base.css';
@@ -10,7 +7,8 @@ import './styles/print.css';
 
 import Lenis from 'lenis';
 
-import { mountHero } from './hero/index.ts';
+import { mountActivity } from './activity/index.ts';
+import { mountCursorParticles } from './cursor/particles.ts';
 
 /**
  * Page behaviour. Deliberately dependency-light: the reveals, the hero entry
@@ -48,23 +46,34 @@ function initScroll(): void {
   });
 }
 
-/* ------------------------------------------------------------- hero field -- */
+/* -------------------------------------------------------------- spotlight -- */
 
-function initHero(): void {
-  const canvas = document.querySelector<HTMLCanvasElement>('.hero__canvas');
-  const hero = document.querySelector<HTMLElement>('.hero');
-  if (!canvas || !hero) return;
+/** Cards follow the pointer with a soft light: two custom properties, no layout. */
+function initSpotlight(): void {
+  if (!window.matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      card.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+  });
+}
 
-  const handle = mountHero(canvas, hero);
+/* ---------------------------------------------------------------- levers -- */
 
-  const update = () => {
-    const height = hero.offsetHeight || window.innerHeight;
-    handle.setProgress(Math.min(Math.max(window.scrollY / height, 0), 1));
-  };
-
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+/** A lever card under the pointer or focus lights its own bubbles on the map. */
+function initLevers(): void {
+  const map = document.querySelector<HTMLElement>('.map');
+  if (!map) return;
+  document.querySelectorAll<HTMLElement>('[data-lever]').forEach((card) => {
+    const on = () => (map.dataset['focus'] = card.dataset['lever'] ?? '');
+    const off = () => delete map.dataset['focus'];
+    card.addEventListener('pointerenter', on);
+    card.addEventListener('pointerleave', off);
+    card.addEventListener('focus', on);
+    card.addEventListener('blur', off);
+  });
 }
 
 /* ---------------------------------------------------------- scroll reveals */
@@ -106,8 +115,11 @@ const easeOutCubic = (t: number): number => 1 - (1 - t) ** 3;
 function initCounters(): void {
   const nodes = document.querySelectorAll<HTMLElement>('[data-count]');
 
+  const format = (value: number, decimals: number): string =>
+    value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+
   const settle = (node: HTMLElement, target: number, decimals: number, suffix: string) => {
-    node.textContent = `${target.toFixed(decimals)}${suffix}`;
+    node.textContent = `${format(target, decimals)}${suffix}`;
   };
 
   nodes.forEach((node) => {
@@ -120,7 +132,7 @@ function initCounters(): void {
       return;
     }
 
-    node.textContent = `${(0).toFixed(decimals)}${suffix}`;
+    node.textContent = `${format(0, decimals)}${suffix}`;
 
     observeOnce([node], () => {
       const duration = 1300;
@@ -128,7 +140,7 @@ function initCounters(): void {
 
       const step = (now: number) => {
         const t = Math.min((now - start) / duration, 1);
-        node.textContent = `${(target * easeOutCubic(t)).toFixed(decimals)}${suffix}`;
+        node.textContent = `${format(target * easeOutCubic(t), decimals)}${suffix}`;
         if (t < 1) requestAnimationFrame(step);
         else settle(node, target, decimals, suffix);
       };
@@ -196,7 +208,12 @@ function initChrome(): void {
 document.documentElement.dataset['booted'] = 'true';
 
 initScroll();
-initHero();
+initSpotlight();
+initLevers();
 initReveals();
 initCounters();
 initChrome();
+mountCursorParticles();
+
+const activity = document.querySelector<HTMLElement>('#activity');
+if (activity) mountActivity(activity);

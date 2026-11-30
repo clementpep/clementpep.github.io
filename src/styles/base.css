@@ -1,4 +1,4 @@
-/* Reset, element defaults and the shared layout shell. */
+/* Reset, element defaults, the layout shell and the shared components. */
 
 *,
 *::before,
@@ -26,10 +26,8 @@ body {
   color: var(--bone);
   font-family: var(--font-text);
   font-size: var(--step-0);
-  line-height: 1.62;
-  font-synthesis-weight: none;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
@@ -42,36 +40,30 @@ canvas {
 
 a {
   color: inherit;
-  text-decoration-color: var(--line-bright);
-  text-underline-offset: 0.22em;
-  text-decoration-thickness: 1px;
-  transition: color var(--dur-fast) var(--ease-out),
-    text-decoration-color var(--dur-fast) var(--ease-out);
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
 }
 
 a:hover {
-  color: var(--brass-bright);
-  text-decoration-color: var(--brass);
+  color: var(--accent);
 }
 
 :focus-visible {
-  outline: 2px solid var(--brass-bright);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 2px;
+  border-radius: 4px;
 }
 
 ::selection {
-  background: var(--brass);
-  color: var(--ink);
+  background: var(--accent);
+  color: #fff;
 }
 
 h1,
 h2,
-h3,
-h4 {
-  font-family: var(--font-display);
-  font-weight: 400;
-  line-height: 1.04;
+h3 {
+  font-weight: 700;
+  line-height: 1.1;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -94,6 +86,37 @@ button {
   cursor: pointer;
 }
 
+.muted {
+  color: var(--bone-dim);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 100;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  background: var(--accent);
+  color: #fff;
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+}
+
 /* ---------------------------------------------------------------- shell -- */
 
 .shell {
@@ -103,218 +126,244 @@ button {
   padding-inline: var(--shell-pad);
 }
 
-/* The technical rail: a hairline down the left margin carrying the section
-   marker, echoing the margin of an engineering drawing. It only appears when
-   there is real margin to spare. */
 .section {
   position: relative;
-  padding-block: var(--space-3xl);
-  border-top: 1px solid var(--line);
+  padding-top: var(--space-3xl);
 }
 
-.section:first-of-type {
-  border-top: none;
+.section__head {
+  max-width: 46rem;
+  margin-bottom: var(--space-xl);
 }
-
-.section__inner {
-  display: grid;
-  grid-template-columns: var(--rail-w) minmax(0, 1fr);
-  gap: 0 var(--space-l);
-}
-
-.section__marker {
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--bone-dim);
-  position: sticky;
-  top: var(--space-xl);
-  align-self: start;
-  padding-top: 0.55em;
-  display: none;
-}
-
-@media (min-width: 62rem) {
-  .section__marker {
-    display: block;
-  }
-
-  .section__marker::before {
-    content: '';
-    display: block;
-    width: 1.75rem;
-    height: 1px;
-    background: var(--line-bright);
-    margin-bottom: var(--space-2xs);
-  }
-}
-
-.section__body {
-  grid-column: 2;
-  min-width: 0;
-}
-
-@media (max-width: 61.999rem) {
-  .section__inner {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .section__body {
-    grid-column: 1;
-  }
-}
-
-/* --------------------------------------------------------------- typography */
 
 .eyebrow {
+  display: flex;
+  align-items: center;
   font-family: var(--font-mono);
   font-size: var(--step--2);
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--brass);
+  color: var(--bone-dim);
+  margin-bottom: var(--space-s);
+}
+
+.eyebrow__index {
+  color: var(--accent);
+}
+
+.eyebrow__index::after {
+  content: '';
+  display: inline-block;
+  width: 2rem;
+  height: 1px;
+  margin: 0 0.85em;
+  vertical-align: middle;
+  background: var(--line-bright);
 }
 
 .section__title {
   font-size: var(--step-4);
-  max-width: 18ch;
-  margin-block: var(--space-xs) 0;
 }
 
-.standfirst {
-  max-width: 54ch;
-  margin-top: var(--space-m);
-  color: var(--bone-muted);
+.section__lede {
+  margin-top: var(--space-s);
+  max-width: var(--measure);
   font-size: var(--step-1);
   line-height: 1.5;
+  color: var(--bone-muted);
 }
 
-.section__title + .prose,
-.section__title + .standfirst {
-  margin-top: var(--space-m);
-}
+/* ------------------------------------------------------------ components -- */
 
-.prose p {
-  max-width: var(--measure);
-}
-
-.prose p + p {
-  margin-top: var(--space-s);
-}
-
-.num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: 'zero' 1;
-}
-
-/* ------------------------------------------------------------------ utils */
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-.skip-link {
-  position: absolute;
-  left: var(--space-s);
-  top: var(--space-s);
-  z-index: 100;
-  padding: var(--space-2xs) var(--space-s);
-  background: var(--ink-raised);
-  border: 1px solid var(--brass);
-  font-family: var(--font-mono);
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.7em 1.2em;
+  border: 1px solid var(--line-bright);
+  border-radius: 999px;
   font-size: var(--step--1);
-  transform: translateY(-200%);
-  transition: transform var(--dur-fast) var(--ease-out);
+  font-weight: 500;
+  color: var(--bone);
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
-.skip-link:focus-visible {
-  transform: translateY(0);
+.btn:hover {
+  color: var(--bone);
+  border-color: var(--bone-dim);
+  background: var(--ink-raised);
 }
 
-/* Scroll-reveal. The hiding rule is scoped to `.js`, which an inline script in
-   the document head adds. With JS disabled the class never lands, the rule
-   never matches, and every element is visible from the first paint. */
-.js [data-reveal] {
-  opacity: 0;
-  transform: translateY(1.5rem);
-  transition: opacity var(--dur-slow) var(--ease-out),
-    transform var(--dur-slow) var(--ease-out);
+.btn--primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
 }
 
-.js [data-reveal='in'] {
-  opacity: 1;
-  transform: none;
+.btn--primary:hover {
+  color: #fff;
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
 }
 
-/* Hero entry. Pure CSS so it starts on first paint rather than waiting for the
-   module graph — the headline is the one thing that must never arrive late. */
-.js .hero__line > span {
-  animation: line-rise 1.05s var(--ease-out) both;
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
 }
 
-.js .hero__line:nth-child(2) > span {
-  animation-delay: 80ms;
+.chips li {
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  color: var(--bone-muted);
+  padding: 0.18em 0.6em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--ink-inset);
 }
 
-.js .hero__line:nth-child(3) > span {
-  animation-delay: 160ms;
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-family: var(--font-mono);
+  font-size: var(--step--2);
+  letter-spacing: 0.04em;
+  padding: 0.2em 0.65em;
+  border-radius: 999px;
 }
 
-.js .hero .eyebrow,
-.js .hero__standfirst,
-.js .hero__cue {
-  animation: fade-rise 0.75s var(--ease-out) both;
-  animation-delay: 520ms;
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
 }
 
-.js .hero__standfirst {
-  animation-delay: 600ms;
+.badge--ok {
+  color: var(--accent);
+  background: var(--accent-wash);
 }
 
-.js .hero__cue {
-  animation-delay: 680ms;
+.badge--wip,
+.badge--star {
+  color: var(--amber);
+  background: var(--amber-wash);
 }
 
-@keyframes line-rise {
-  from {
-    transform: translateY(108%);
+.badge--star::before {
+  display: none;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2.4s var(--ease-out) infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 125, 54, 0.5);
   }
-  to {
-    transform: none;
-  }
-}
-
-@keyframes fade-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.9rem);
-  }
-  to {
-    opacity: 1;
-    transform: none;
+  70%,
+  100% {
+    box-shadow: 0 0 0 8px rgba(0, 125, 54, 0);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .js [data-reveal],
-  .js [data-reveal='in'] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-
-  .js .hero__line > span,
-  .js .hero .eyebrow,
-  .js .hero__standfirst,
-  .js .hero__cue {
+  .dot {
     animation: none;
   }
+}
+
+/* Cards that light up under the pointer. --mx/--my are set by main.ts. */
+[data-spotlight] {
+  position: relative;
+  isolation: isolate;
+}
+
+[data-spotlight]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  opacity: 0;
+  background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, 0%), rgba(0, 125, 54, 0.07), transparent 45%);
+  transition: opacity var(--dur) var(--ease-out);
+}
+
+[data-spotlight]:hover::before {
+  opacity: 1;
+}
+
+/* Expandable story behind a card or an entry. */
+.story summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  font-size: var(--step--1);
+  font-weight: 500;
+  color: var(--bone-muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.story summary::-webkit-details-marker {
+  display: none;
+}
+
+.story summary::after {
+  content: '+';
+  font-family: var(--font-mono);
+  color: var(--accent);
+  transition: rotate var(--dur-fast) var(--ease-out);
+}
+
+.story[open] summary::after {
+  rotate: 45deg;
+}
+
+.story summary:hover {
+  color: var(--bone);
+}
+
+/* ------------------------------------------------------------- reveals -- */
+
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 18px;
+  transition:
+    opacity var(--dur-slow) var(--ease-out),
+    translate var(--dur-slow) var(--ease-out);
+}
+
+.js [data-reveal='in'] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+  }
+}
+
+/* Pointer particle field (src/cursor/particles.ts): behind everything, never hit-tested. */
+.cursor-field {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
 }

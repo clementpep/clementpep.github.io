@@ -1,70 +1,62 @@
 /*
- * Design tokens.
+ * Design tokens, on the Snetor charter: Snetor green #007D36, navy #152B47,
+ * emerald #168C74, pastel green #8CCAAE, Raleway. Light ground, navy text,
+ * green spent on figures, state and links.
  *
- * The page commits to a single dark world on purpose: the hero is a live
- * WebGL field and a light variant would either wash it out or force a second,
- * weaker composition. The light rendering exists — it is the print stylesheet,
- * which is what anyone actually needs on paper.
- *
- * Neutrals are biased green-grey rather than pure, so the ground sits with the
- * brass accent instead of underneath it.
+ * One exception, on purpose: the activity map keeps GitHub's own greens on a
+ * navy stage, so the calendar reads as the calendar people know.
  */
 
 :root {
   /* Ground */
-  --ink: #0a0c0b;
-  --ink-raised: #101413;
-  --ink-inset: #070908;
-  --line: #232a27;
-  --line-bright: #36423e;
+  --ink: #ffffff;
+  --ink-raised: #f5f7f9;
+  --ink-inset: #eef2f5;
+  --line: #d3dae2;
+  --line-bright: #aeb9c6;
 
-  /* Ink on ground */
-  --bone: #e7e5de;
-  --bone-muted: #a8ada8;
-  --bone-dim: #7c8480;
+  /* Text on ground */
+  --bone: #152b47;
+  --bone-muted: #4a5a6e;
+  --bone-dim: #7e8a9a;
 
-  /* Accent — oxidised brass. Spent on state, links and figures only. */
-  --brass: #c08a3e;
-  --brass-bright: #d9a45c;
-  --brass-wash: rgba(192, 138, 62, 0.12);
+  /* Snetor accents */
+  --accent: #007d36;
+  --accent-strong: #00692d;
+  --accent-wash: rgba(0, 125, 54, 0.08);
+  --emerald: #168c74;
+  --pastel: #8ccaae;
+  --navy: #152b47;
+  --midnight: #1e1b2f;
+  --blue-green: #2a5458;
+  --amber: #2a5458;
+  --amber-wash: #e3efea;
 
-  /* Logo tile. The one light plane in the composition, and it is not a
-     decorative choice: vendor marks are drawn for white grounds, several of
-     these have no light variant, and a couple carry an opaque white plate.
-     Desaturating them onto the dark ground made half the strip vanish. Warm
-     rather than pure white so it sits in the same neutral family as the type. */
-  --tile: #f0eee7;
+  /* Logo tile */
+  --tile: #ffffff;
 
-  /* Cool counterpart — state chips and the "structured" pole of the hero.
-     Chroma is deliberate: the first green tried here failed the data-viz
-     chroma floor and read as grey next to the brass. */
-  --sea: #3fbf95;
-  --sea-wash: rgba(63, 191, 149, 0.12);
-
-  /* Sequential ramp for ordered figures. Validated light-end contrast and
-     adjacent lightness gaps against the ground above, not chosen by eye. */
-  --ramp-1: #6b4a20;
-  --ramp-2: #8c6229;
-  --ramp-3: #a67534;
-  --ramp-4: #c08a3e;
+  /* Contribution ramp: GitHub's own dark-theme greens, activity map only. */
+  --gh-0: #1d3250;
+  --gh-1: #0e4429;
+  --gh-2: #006d32;
+  --gh-3: #26a641;
+  --gh-4: #39d353;
 
   /* Type */
-  --font-display: 'Instrument Serif', 'Iowan Old Style', Georgia, serif;
-  --font-text: 'Instrument Sans Variable', 'Instrument Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --font-text: 'Raleway Variable', Raleway, 'Segoe UI', Arial, sans-serif;
+  --font-mono: var(--font-text);
 
-  /* Fluid type scale, ~1.22 small / ~1.30 large */
-  --step--2: clamp(0.7rem, 0.68rem + 0.09vw, 0.76rem);
-  --step--1: clamp(0.82rem, 0.79rem + 0.14vw, 0.9rem);
-  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
-  --step-1: clamp(1.22rem, 1.15rem + 0.35vw, 1.46rem);
-  --step-2: clamp(1.49rem, 1.37rem + 0.6vw, 1.9rem);
-  --step-3: clamp(1.82rem, 1.62rem + 1vw, 2.47rem);
-  --step-4: clamp(2.22rem, 1.9rem + 1.6vw, 3.2rem);
-  --step-5: clamp(2.71rem, 2.19rem + 2.6vw, 4.16rem);
-  --step-6: clamp(3.05rem, 2.1rem + 4.8vw, 6.5rem);
+  /* Fluid type scale */
+  --step--2: clamp(0.72rem, 0.7rem + 0.09vw, 0.78rem);
+  --step--1: clamp(0.84rem, 0.81rem + 0.14vw, 0.92rem);
+  --step-0: clamp(1rem, 0.96rem + 0.2vw, 1.1rem);
+  --step-1: clamp(1.18rem, 1.12rem + 0.3vw, 1.38rem);
+  --step-2: clamp(1.45rem, 1.33rem + 0.6vw, 1.85rem);
+  --step-3: clamp(1.8rem, 1.6rem + 1vw, 2.45rem);
+  --step-4: clamp(2.2rem, 1.85rem + 1.7vw, 3.3rem);
+  --step-5: clamp(2.6rem, 2rem + 3vw, 4.6rem);
 
-  /* Space, 4px base on an increasing scale */
+  /* Space */
   --space-3xs: 0.25rem;
   --space-2xs: 0.5rem;
   --space-xs: 0.75rem;
@@ -73,17 +65,16 @@
   --space-l: 2.25rem;
   --space-xl: 3.5rem;
   --space-2xl: 5.5rem;
-  --space-3xl: clamp(6rem, 4rem + 9vw, 11rem);
+  --space-3xl: clamp(5rem, 3.5rem + 7vw, 9rem);
 
   /* Layout */
-  --measure: 64ch;
-  --shell-max: 82rem;
-  --shell-pad: clamp(1.25rem, 0.6rem + 3vw, 4rem);
-  --rail-w: clamp(0rem, -6rem + 12vw, 9rem);
+  --measure: 62ch;
+  --shell-max: 76rem;
+  --shell-pad: clamp(1rem, 0.4rem + 3vw, 3.5rem);
+  --radius: 14px;
 
   /* Motion */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast: 180ms;
   --dur: 420ms;
   --dur-slow: 900ms;
