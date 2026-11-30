@@ -319,8 +319,8 @@ button {
   }
 }
 
-/* Pointer pixel wake (src/cursor/grid.ts): behind everything, never hit-tested. */
-.cursor-grid {
+/* Pointer particle field (src/cursor/particles.ts): behind everything, never hit-tested. */
+.cursor-field {
   position: fixed;
   inset: 0;
   z-index: -1;
@@ -330,7 +330,7 @@ button {
 }
 
 @media print {
-  .cursor-grid {
+  .cursor-field {
     display: none;
   }
 }
