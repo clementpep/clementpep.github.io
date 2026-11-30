@@ -8,18 +8,15 @@ All copy lives in `src/data/content.ts`. `scripts/prerender.mjs` imports that mo
 under Node's native TypeScript stripping and writes a complete `index.html`, so the
 shipped page is readable with scripting disabled — the JavaScript only adds motion.
 
-The hero is a WebGL particle field that resolves from a disordered cloud into a
-node-and-edge lattice as you scroll. `three.js` is loaded through a dynamic import
-during browser idle time and never blocks first paint. It is skipped entirely when
-the visitor prefers reduced motion or the device has no WebGL2, in which case the
-poster gradient underneath is the final state.
+Every block opens on a figure and one sentence of value; the problem, the call
+and the trade-off sit one click deeper, in `<details>`, and print open. Behind the
+page, a field of dots reacts to the mouse (desktop only, off under reduced motion).
 
 | Path | What it holds |
 | --- | --- |
 | `src/data/content.ts` | Every string on the site. Edit here, nowhere else. |
 | `src/sections/render.ts` | Markup, assembled at build time. |
-| `src/sections/charts.ts` | The three figures, hand-built as inline SVG. |
-| `src/hero/` | Particle field, shaders, and the guards that decide whether to load it. |
+| `src/cursor/particles.ts` | The mouse-reactive dot field behind the page. |
 | `src/activity/` | The 3D contribution map (raw WebGL2, instanced boxes, CPU picking) and its controls. |
 | `src/data/activity.ts` | Ranges, levels and streaks, computed from the calendar snapshot. |
 | `src/data/contributions.ts` | Generated snapshot of the public contribution calendar. |

@@ -21,6 +21,10 @@ export interface Work {
   /** What exists now because of it. */
   outcome: string;
   stack: string[];
+  /** One line for the card face; the three paragraphs above sit behind "read the story". */
+  summary: string;
+  /** The figure the card leads with. Taken from the paragraphs, never added here. */
+  kpi: { value: string; label: string };
 }
 
 export interface TimelineEntry {
@@ -30,6 +34,8 @@ export interface TimelineEntry {
   body: string;
   stack: string[];
   accolade?: string;
+  /** The headline figure for the entry, lifted from `body`. */
+  impact: { value: string; label: string };
 }
 
 export interface Note {
@@ -71,6 +77,16 @@ export const hero = {
   standfirst:
     'I work on the part in between: the cloud foundation, the governance, and the products that make an AI initiative something a €2B industrial group can operate on a Tuesday morning.',
   scrollCue: 'Scroll',
+  tagline: 'Most enterprise AI dies between the demo and the run. I build the part in between.',
+  about:
+    'Head of AI at Snetor, a ~€2B polymer trading group. I own the AI strategy and I write the code: cloud foundation, governance, and the products that run on them.',
+  /** Headline figures, each one stated again in `work` or `metrics` below. */
+  figures: [
+    { value: '4', label: 'AI and data applications in production' },
+    { value: '0.65 FTE', label: 'to run all of them' },
+    { value: '1 day', label: 'to ship the platform, against a 1–2 week estimate' },
+    { value: '170', label: 'salespeople moved off spreadsheets' },
+  ],
 } as const;
 
 export const positioning = {
@@ -135,6 +151,9 @@ export const work: Work[] = [
     outcome:
       'Four applications now run in production on it. A full re-addressing of the network — the kind of change that normally buys a maintenance window and a rollback plan — shipped as a pull request with no downtime, because the network only exists as code.',
     stack: ['Azure', 'Terraform', 'GitHub Actions', 'OIDC', 'Container Apps', 'PostgreSQL', 'Entra ID'],
+    summary:
+      'Governed Azure foundation, all Terraform, no stored credentials. Four apps in production on it.',
+    kpi: { value: '100%', label: 'infrastructure as code' },
   },
   {
     id: 'paved-road',
@@ -147,6 +166,9 @@ export const work: Work[] = [
     outcome:
       'Designed, built, reviewed and applied in a single day against a one-to-two week estimate. Marginal cost of an application on the platform is a couple of euros a month, which removes the last honest argument for shadow deployment.',
     stack: ['Terraform', 'Azure Container Apps', 'GitHub Actions', 'YAML manifests'],
+    summary:
+      'Adding an application is one manifest and one pull request. Built in a day; a couple of euros a month per app.',
+    kpi: { value: '1 YAML', label: 'per application' },
   },
   {
     id: 'crm',
@@ -159,6 +181,9 @@ export const work: Work[] = [
     outcome:
       'Live with sales teams, with Entra SSO, country-level partitioning, and version upgrades that go through the same GitOps pipeline as everything else. All-in cost lands near the price of a coffee per user per month; the avoided spend against commercial SaaS is in the mid-hundreds of thousands of euros a year.',
     stack: ['Twenty', 'Azure Container Apps', 'PostgreSQL', 'Entra ID SSO', 'GitOps'],
+    summary:
+      'Self-hosted open-source CRM instead of seat-priced SaaS, with SSO and GitOps upgrades.',
+    kpi: { value: '170', label: 'salespeople off spreadsheets' },
   },
   {
     id: 'gateway',
@@ -171,6 +196,9 @@ export const work: Work[] = [
     outcome:
       'Every AI application in the group now speaks to models through one endpoint. Cost per use case is a query rather than an investigation, and swapping a provider is a configuration change instead of a migration.',
     stack: ['LiteLLM', 'Azure Container Apps', 'PostgreSQL', 'Redis', 'Front Door', 'Entra ID'],
+    summary:
+      'Self-hosted LLM gateway: virtual keys, budgets and usage per caller, one endpoint for every model.',
+    kpi: { value: '1', label: 'door to every model' },
   },
   {
     id: 'pim',
@@ -183,6 +211,9 @@ export const work: Work[] = [
     outcome:
       'SAP and Fabric feed a medallion pipeline into an operational store. The extraction layer keeps AI-proposed attribute values and human-validated ones structurally separate — provenance, confidence and validator travel with every field — and nothing reaches SAP without passing the data-management gate.',
     stack: ['SAP S/4HANA', 'Microsoft Fabric', 'Azure SQL', 'Python', 'Terraform'],
+    summary:
+      'Product repository built rather than bought: SAP and Fabric feed a pipeline where AI proposals and human-validated values stay apart.',
+    kpi: { value: '776k', label: 'SAP article rows in scope' },
   },
   {
     id: 'agents',
@@ -195,6 +226,9 @@ export const work: Work[] = [
     outcome:
       'Proven end to end from inbox to CRM record, in any dictation language, with three-layer deduplication — message identity, fuzzy account aliasing, and database uniqueness constraints — so a forwarded thread does not become a duplicate customer.',
     stack: ['Azure Functions', 'Microsoft Graph', 'LiteLLM', 'GraphQL', 'Azure SQL'],
+    summary:
+      'Salespeople keep emailing their visit notes; an agent turns them into CRM records, in any dictation language.',
+    kpi: { value: '0', label: 'forms to fill' },
   },
   {
     id: 'governance',
@@ -207,6 +241,9 @@ export const work: Work[] = [
     outcome:
       'A group GenAI charter in use, licence access gated on demonstrated usage rather than on request, a published classification grid, and a weekly working rhythm with IT and security instead of an escalation every time something ships.',
     stack: ['Data classification', 'AI charter', 'Deployment lanes', 'Promotion gate'],
+    summary:
+      'Classification first, tools second: six data classes, three deployment lanes, a seven-criterion promotion gate.',
+    kpi: { value: '6', label: 'data classes' },
   },
 ];
 
@@ -262,6 +299,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Wavestone — GenAI & Agentic Senior Consultant',
     body: 'Designed and rolled out an internal agentic platform and the central AI proxy behind it, putting models, MCP servers and agents behind enterprise SSO. The same stack processed 2,000+ interviews into an agentic RAG system for the firm’s 2030 strategy exercise.',
     stack: ['LibreChat', 'LiteLLM', 'Azure', 'SSO', 'Agentic RAG'],
+    impact: { value: '6,000', label: 'consultants served' },
   },
   {
     year: '2025',
@@ -269,6 +307,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Confidential transport manufacturer — 4 months',
     body: 'A twelve-agent workflow on a governed LLM mesh, combining deterministic business rules with generative steps and a per-agent confidence score. Processing time fell by roughly 98%, and the programme became the group’s reference initiative in agentic AI.',
     stack: ['Dataiku LLM Mesh', 'Multi-agent', 'Python'],
+    impact: { value: '−98%', label: 'processing time' },
     accolade: 'Board-level showcase initiative',
   },
   {
@@ -277,6 +316,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Open competition — 600+ projects',
     body: 'A multi-agent system for continuous climate risk analysis, built on open environmental data and orchestrated across specialised agents. Placed second in the AI Agents category against more than six hundred international entries.',
     stack: ['SmolAgents', 'LiteLLM', 'Gradio', 'FastMCP'],
+    impact: { value: '2nd', label: 'of 600+ projects' },
     accolade: '2nd of 600+',
   },
   {
@@ -285,6 +325,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Confidential transport manufacturer — 4 months',
     body: 'Tech lead on three Model Context Protocol servers, built with FastMCP and deployed on Kubernetes: governed web search, Microsoft 365 read and write with automated report generation, and a sandboxed Python interpreter.',
     stack: ['FastMCP', 'Azure AKS', 'Microsoft Graph', 'Docker'],
+    impact: { value: '3', label: 'MCP servers in production' },
   },
   {
     year: '2025',
@@ -292,6 +333,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Wavestone — 4 months',
     body: 'Tech lead of five consultants on an internal product that generates formatted decks — proposals, CVs, references — from a prompt, exposed as a streamable MCP server. Industrialised on Azure with CI/CD and MCP-specific security scanning.',
     stack: ['MCP', 'Docker', 'Azure ACR', 'App Service', 'MCP Shield'],
+    impact: { value: '5', label: 'consultants led' },
   },
   {
     year: '2024',
@@ -299,6 +341,7 @@ export const timeline: TimelineEntry[] = [
     context: 'Wavestone — 13 months',
     body: 'Led five developers on a document translator that preserves style and formatting, on an architecture that keeps the model swappable. Presented to the executive committee and deployed for a major luxury group.',
     stack: ['Azure AI Foundry', 'Mistral Large', 'React', 'Flask', 'Docker'],
+    impact: { value: '13 mo', label: 'from MVP to production' },
   },
 ];
 

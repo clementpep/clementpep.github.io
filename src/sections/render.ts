@@ -1,17 +1,4 @@
-import {
-  contact,
-  credentials,
-  hero,
-  meta,
-  metrics,
-  notes,
-  positioning,
-  projects,
-  stack,
-  timeline,
-  work,
-} from '../data/content.ts';
-import { renderFigures } from './charts.ts';
+import { contact, credentials, hero, meta, metrics, notes, positioning, projects, stack, timeline, work } from '../data/content.ts';
 import {
   allTimeTotal,
   buildRange,
@@ -24,27 +11,38 @@ import {
 
 /**
  * The whole document body, built as a string at build time by
- * scripts/prerender.mjs. Nothing here runs in the browser — the shipped HTML is
- * complete and readable with scripting disabled, which is the only way the
- * "works without JS" claim can be true on a site whose copy lives in a module.
+ * scripts/prerender.mjs. The shipped HTML is complete and readable with
+ * scripting disabled: counters and reveals are already in their final state
+ * here, and the JavaScript only replays them.
+ *
+ * Editorial rule: every block opens on a figure and one sentence of value.
+ * The how — the problem, the call, the trade-off — sits one click deeper.
  */
 
 const escape = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
+const chips = (items: readonly string[]): string =>
+  `<ul class="chips">${items.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>`;
+
 interface SectionOptions {
   id: string;
-  marker: string;
+  index: string;
+  eyebrow: string;
+  title: string;
+  lede?: string;
   body: string;
-  labelledBy?: string;
 }
 
-function section({ id, marker, body, labelledBy }: SectionOptions): string {
-  const labelled = labelledBy ? ` aria-labelledby="${labelledBy}"` : '';
-  return `<section class="section" id="${id}"${labelled}>
-    <div class="shell section__inner">
-      <p class="section__marker" aria-hidden="true">${marker}</p>
-      <div class="section__body">${body}</div>
+function section({ id, index, eyebrow, title, lede, body }: SectionOptions): string {
+  return `<section class="section" id="${id}" aria-labelledby="${id}-title">
+    <div class="shell">
+      <header class="section__head" data-reveal>
+        <p class="eyebrow"><span class="eyebrow__index">${index}</span>${escape(eyebrow)}</p>
+        <h2 class="section__title" id="${id}-title">${escape(title)}</h2>
+        ${lede ? `<p class="section__lede">${escape(lede)}</p>` : ''}
+      </header>
+      ${body}
     </div>
   </section>`;
 }
@@ -52,156 +50,67 @@ function section({ id, marker, body, labelledBy }: SectionOptions): string {
 /* ------------------------------------------------------------------ hero -- */
 
 function renderHero(): string {
+  const last = buildRange('last');
+  const streak = currentStreak();
   const lines = hero.headline
-    .map((line) => `<span class="hero__line"><span>${escape(line)}</span></span>`)
+    .map((line, i) => `<span class="hero__line" style="--i:${i}"><span>${escape(line)}</span></span>`)
     .join('');
-
-  return `<header class="hero" id="top">
-    <div class="hero__poster" aria-hidden="true"></div>
-    <canvas class="hero__canvas" aria-hidden="true"></canvas>
-    <div class="hero__scrim" aria-hidden="true"></div>
-    <div class="shell">
-      <p class="eyebrow">${escape(hero.eyebrow)}</p>
-      <h1 class="hero__headline">${lines}</h1>
-      <div class="hero__foot">
-        <p class="hero__standfirst">${escape(hero.standfirst)}</p>
-        <p class="hero__cue" aria-hidden="true">${escape(hero.scrollCue)}</p>
-      </div>
-    </div>
-  </header>`;
-}
-
-/* -------------------------------------------------------------- position -- */
-
-function renderPositioning(): string {
-  const paragraphs = positioning.body.map((p) => `<p>${escape(p)}</p>`).join('');
-  const facts = positioning.facts
-    .map((f) => `<div><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`)
-    .join('');
-
-  return section({
-    id: 'position',
-    marker: 'Position',
-    labelledBy: 'position-title',
-    body: `
-      <h2 class="section__title" id="position-title">${escape(meta.name)} — ${escape(meta.role)}, ${escape(
-        meta.company,
-      )}</h2>
-      <div class="prose">${paragraphs}</div>
-      <dl class="facts">${facts}</dl>`,
-  });
-}
-
-/* ----------------------------------------------------------------- stack -- */
-
-/**
- * The logo strip.
- *
- * Marks sit on light tiles rather than being desaturated on the dark ground.
- * That is not a stylistic preference: several of these logos are dark glyphs
- * with no light variant, and a couple ship an opaque white plate, so a
- * grayscale-at-rest treatment made half the strip either invisible or a white
- * rectangle. On a light tile every mark renders as its designer intended, and
- * the strip carries brand colour permanently instead of only on hover.
- *
- * Width is left free and cap height fixed, so a wordmark stays a wordmark
- * instead of being squeezed into the same square as an icon.
- */
-function renderStack(): string {
-  const marks = stack.marks
+  const figures = hero.figures
     .map(
-      (mark) => `
-      <li>
-        <img src="/logos/${mark.slug}.png" alt="${escape(mark.label)}" title="${escape(
-          mark.label,
-        )}" width="88" height="88" loading="lazy" decoding="async" />
-      </li>`,
+      (f, i) => `<div class="figure" style="--i:${i}"><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`,
     )
     .join('');
 
-  return section({
-    id: 'stack',
-    marker: 'Stack',
-    labelledBy: 'stack-title',
-    body: `
-      <p class="eyebrow">Built on</p>
-      <h2 class="section__title" id="stack-title">${escape(stack.title)}</h2>
-      <p class="standfirst">${escape(stack.standfirst)}</p>
-      <ul class="stack" data-reveal>${marks}</ul>`,
-  });
+  return `<header class="hero" id="top">
+    <div class="shell">
+      <p class="hero__eyebrow">${escape(meta.role)} · ${escape(meta.company)}</p>
+      <h1 class="hero__title"><span class="visually-hidden">${escape(meta.name)} — </span>${lines}</h1>
+      <p class="hero__about">${escape(hero.about)}</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="#work">See the work</a>
+        <a class="btn" href="${meta.linkedin}" rel="me">LinkedIn</a>
+        <a class="btn" href="${meta.github}" rel="me">GitHub</a>
+      </div>
+      <dl class="hero__figures">${figures}</dl>
+      <a class="hero__live" href="#activity"><span class="dot" aria-hidden="true"></span>${streak.length}-day streak · ${formatNumber(last.total)} contributions in the last 12 months</a>
+    </div>
+  </header>`;
 }
 
 /* ------------------------------------------------------------------ work -- */
 
 function renderWork(): string {
-  /* Outcome leads and the backstory folds away. The print stylesheet already
-     took this position — it drops every beat but the outcome, on the grounds
-     that a CV is a record and the problem and the decision are what the
-     interview is for. Collapsing them on screen applies the same edit to the
-     reader who has not committed to seven case studies yet. */
-  const items = work
+  const cards = work
     .map(
-      (item) => `
-      <article class="work" data-reveal>
-        <div class="work__head">
-          <p class="state" data-state="${item.state}">${item.state}</p>
-          <h3 class="work__title">${escape(item.title)}</h3>
-          <ul class="work__stack">${item.stack.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>
+      (w, i) => `
+      <article class="card card--${i + 1}" data-reveal data-spotlight>
+        <div class="card__top">
+          <span class="badge badge--${w.state === 'shipped' ? 'ok' : 'wip'}">${escape(w.state === 'shipped' ? 'In production' : w.state === 'in build' ? 'In build' : 'In design')}</span>
         </div>
-        <div class="beats">
-          <div class="beat beat--outcome"><p class="beat__label">Outcome</p><p>${escape(
-            item.outcome,
-          )}</p></div>
-          <details class="backstory">
-            <summary><span>Problem and decision</span></summary>
-            <div class="backstory__body">
-              <div class="beat"><p class="beat__label">Problem</p><p>${escape(item.problem)}</p></div>
-              <div class="beat"><p class="beat__label">Decision</p><p>${escape(item.decision)}</p></div>
-            </div>
-          </details>
-        </div>
+        <p class="card__kpi">${escape(w.kpi.value)}</p>
+        <p class="card__kpi-label">${escape(w.kpi.label)}</p>
+        <h3 class="card__title">${escape(w.title)}</h3>
+        <p class="card__summary">${escape(w.summary)}</p>
+        ${chips(w.stack)}
+        <details class="story">
+          <summary>How it was decided</summary>
+          <dl>
+            <dt>Before</dt><dd>${escape(w.problem)}</dd>
+            <dt>The call</dt><dd>${escape(w.decision)}</dd>
+            <dt>Result</dt><dd>${escape(w.outcome)}</dd>
+          </dl>
+        </details>
       </article>`,
     )
     .join('');
 
   return section({
     id: 'work',
-    marker: 'Now',
-    labelledBy: 'work-title',
-    body: `
-      <p class="eyebrow">Currently building</p>
-      <h2 class="section__title" id="work-title">Seven things standing where there was nothing eighteen months ago.</h2>
-      <p class="standfirst">Each of these started as a business problem someone had stopped expecting anyone to fix. The state chip is honest: not all of it is in production.</p>
-      <div class="work-list">${items}</div>`,
-  });
-}
-
-/* --------------------------------------------------------------- metrics -- */
-
-function renderMetrics(): string {
-  const counters = metrics.counters
-    .map(
-      (c) => `
-      <div class="counter" data-reveal>
-        <p class="counter__value" data-count="${c.value}" data-suffix="${escape(c.suffix)}">${
-          c.value
-        }${escape(c.suffix)}</p>
-        <p class="counter__label">${escape(c.label)}</p>
-        <p class="counter__detail">${escape(c.detail)}</p>
-      </div>`,
-    )
-    .join('');
-
-  return section({
-    id: 'evidence',
-    marker: 'Evidence',
-    labelledBy: 'evidence-title',
-    body: `
-      <p class="eyebrow">Measured</p>
-      <h2 class="section__title" id="evidence-title">${escape(metrics.title)}</h2>
-      <p class="standfirst">${escape(metrics.standfirst)}</p>
-      <div class="counters">${counters}</div>
-      ${renderFigures()}`,
+    index: '01',
+    eyebrow: 'Work at Snetor',
+    title: 'What runs because of it.',
+    lede: 'Seven pieces of one platform. Each one started from a business cost, and each one is judged on a number.',
+    body: `<div class="bento">${cards}</div>`,
   });
 }
 
@@ -222,27 +131,28 @@ function renderFlatCalendar(range: ReturnType<typeof buildRange>): string {
   return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Contribution calendar, ${escape(range.label)}">${cells}</svg>`;
 }
 
+function stat(value: number, suffix: string, label: string, detail: string): string {
+  const decimals = Number.isInteger(value) ? 0 : 2;
+  const shown = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+  return `<div class="stat" data-reveal>
+    <p class="stat__value"><span data-count="${value}" data-suffix="${escape(suffix)}">${shown}${escape(suffix)}</span></p>
+    <p class="stat__label">${escape(label)}</p>
+    <p class="stat__detail">${escape(detail)}</p>
+  </div>`;
+}
+
 function renderActivity(): string {
   const last = buildRange('last');
   const current = currentStreak();
   const longest = longestStreak();
   const pct = Math.round((last.active / last.span) * 100);
 
-  const counters = [
-    { value: last.total, suffix: '', label: 'contributions in 12 months', detail: `${formatNumber(allTimeTotal())} since joining GitHub` },
-    { value: current.length, suffix: '', label: 'day streak, running', detail: current.start ? `every day since ${formatDate(current.start)}` : 'starts today' },
-    { value: longest.length, suffix: '', label: 'day longest streak', detail: longest.start && longest.end ? `${formatDate(longest.start)} → ${formatDate(longest.end)}` : '' },
-    { value: pct, suffix: '%', label: 'of days active', detail: `${last.active} of the last ${last.span} days` },
-  ]
-    .map(
-      (c) => `
-      <div class="counter" data-reveal>
-        <p class="counter__value" data-count="${c.value}" data-suffix="${escape(c.suffix)}">${formatNumber(c.value)}${escape(c.suffix)}</p>
-        <p class="counter__label">${escape(c.label)}</p>
-        <p class="counter__detail">${escape(c.detail)}</p>
-      </div>`,
-    )
-    .join('');
+  const stats = [
+    stat(last.total, '', 'contributions in 12 months', `${formatNumber(allTimeTotal())} since joining GitHub`),
+    stat(current.length, '', 'day streak, running', current.start ? `every day since ${formatDate(current.start)}` : 'starts today'),
+    stat(longest.length, '', 'day longest streak', longest.start && longest.end ? `${formatDate(longest.start)} → ${formatDate(longest.end)}` : ''),
+    stat(pct, '%', 'of days active', `${last.active} of the last ${last.span} days`),
+  ].join('');
 
   const buttons = rangeIds()
     .map(
@@ -253,13 +163,12 @@ function renderActivity(): string {
 
   return section({
     id: 'activity',
-    marker: 'Activity',
-    labelledBy: 'activity-title',
+    index: '02',
+    eyebrow: 'Activity',
+    title: 'Hands on the code, every day.',
+    lede: 'The platform lives in private repositories, so the GitHub calendar is its only public trace. Refreshed every night — drag it around.',
     body: `
-      <p class="eyebrow eyebrow--sea">Shipping cadence</p>
-      <h2 class="section__title" id="activity-title">${formatNumber(last.total)} contributions in twelve months. Almost all of them private.</h2>
-      <p class="standfirst">The platform work lives in Snetor's private repositories, so the contribution calendar is its only public trace. It is pulled from GitHub at every deploy and every night. Each column is a week, each bar a day.</p>
-      <div class="counters counters--activity">${counters}</div>
+      <div class="stats">${stats}</div>
       <div class="activity" data-reveal>
         <div class="activity__bar">
           <div class="activity__ranges" role="group" aria-label="Period shown">${buttons}</div>
@@ -281,32 +190,76 @@ function renderActivity(): string {
   });
 }
 
-/* -------------------------------------------------------------- timeline -- */
+/* --------------------------------------------------------------- numbers -- */
 
-function renderTimeline(): string {
+function renderNumbers(): string {
+  const stats = metrics.counters.map((c) => stat(c.value, c.suffix, c.label, c.detail)).join('');
+  const facts = positioning.facts
+    .map((f) => `<div><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`)
+    .join('');
+
+  return section({
+    id: 'numbers',
+    index: '03',
+    eyebrow: 'Method',
+    title: 'Audit first, build second.',
+    lede: 'The roadmap came out of a measured entry audit, not a vendor deck. Figures are group-level and deliberately rounded.',
+    body: `<div class="stats">${stats}</div>
+      <dl class="facts" data-reveal>${facts}</dl>`,
+  });
+}
+
+/* ----------------------------------------------------------------- stack -- */
+
+function renderStack(): string {
+  const tiles = stack.marks
+    .map(
+      (m) =>
+        `<li class="logo"><img src="/logos/${m.slug}.png" alt="" width="36" height="36" loading="lazy" decoding="async" /><span>${escape(m.label)}</span></li>`,
+    )
+    .join('');
+
+  return section({
+    id: 'stack',
+    index: '04',
+    eyebrow: 'Stack',
+    title: 'Chosen for the run, not the demo.',
+    lede: stack.standfirst,
+    body: `<div class="marquee" data-reveal>
+      <ul class="marquee__track">${tiles}</ul>
+      <ul class="marquee__track" aria-hidden="true">${tiles}</ul>
+    </div>`,
+  });
+}
+
+/* ------------------------------------------------------------- track record */
+
+function renderTrack(): string {
   const entries = timeline
     .map(
-      (entry) => `
-      <article class="entry" data-reveal>
-        <p class="entry__year num">${escape(entry.year)}</p>
-        <div>
-          <h3 class="entry__title">${escape(entry.title)}</h3>
-          <p class="entry__context">${escape(entry.context)}</p>
-          <p class="entry__body">${escape(entry.body)}</p>
-          ${entry.accolade ? `<p class="entry__accolade">${escape(entry.accolade)}</p>` : ''}
+      (e) => `
+      <li class="track" data-reveal>
+        <div class="track__impact"><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
+        <div class="track__main">
+          <p class="track__meta">${escape(e.year)} · ${escape(e.context)}${e.accolade ? ` <span class="badge badge--star">${escape(e.accolade)}</span>` : ''}</p>
+          <h3 class="track__title">${escape(e.title)}</h3>
+          <details class="story story--inline">
+            <summary>Details</summary>
+            <p>${escape(e.body)}</p>
+          </details>
+          ${chips(e.stack)}
         </div>
-      </article>`,
+      </li>`,
     )
     .join('');
 
   return section({
     id: 'track-record',
-    marker: 'Before',
-    labelledBy: 'track-title',
-    body: `
-      <p class="eyebrow">Track record</p>
-      <h2 class="section__title" id="track-title">Four years shipping GenAI into organisations that do not enjoy surprises.</h2>
-      <div class="timeline">${entries}</div>`,
+    index: '05',
+    eyebrow: 'Before Snetor',
+    title: 'Four years shipping GenAI for large enterprises.',
+    lede: 'At Wavestone, from first MVP to production, with the executive committee in the room.',
+    body: `<ol class="tracks">${entries}</ol>`,
   });
 }
 
@@ -315,98 +268,77 @@ function renderTimeline(): string {
 function renderNotes(): string {
   const items = notes
     .map(
-      (note) => `
-      <details class="note" id="${note.id}">
+      (n) => `
+      <details class="note" data-reveal>
         <summary>
-          <div>
-            <h3 class="note__title">${escape(note.title)}</h3>
-            <p class="note__standfirst">${escape(note.standfirst)}</p>
-          </div>
-          <span class="note__toggle" aria-hidden="true">Read</span>
+          <span class="note__title">${escape(n.title)}</span>
+          <span class="note__standfirst">${escape(n.standfirst)}</span>
         </summary>
-        <div class="note__body">${note.body.map((p) => `<p>${escape(p)}</p>`).join('')}</div>
+        <div class="note__body">${n.body.map((p) => `<p>${escape(p)}</p>`).join('')}</div>
       </details>`,
     )
     .join('');
 
   return section({
     id: 'notes',
-    marker: 'Notes',
-    labelledBy: 'notes-title',
-    body: `
-      <p class="eyebrow">Positions</p>
-      <h2 class="section__title" id="notes-title">Three arguments I keep having, written down once.</h2>
-      <div class="notes">${items}</div>`,
+    index: '06',
+    eyebrow: 'Point of view',
+    title: 'What I keep having to argue.',
+    body: `<div class="notes">${items}</div>`,
   });
 }
 
-/* -------------------------------------------------------------- projects -- */
+/* ------------------------------------------------------------------- oss -- */
 
 function renderProjects(): string {
-  const items = projects
+  const cards = projects
     .map(
-      (project) => `
-      <article class="project" data-reveal>
-        <a class="project__name" href="${project.repo}" rel="noopener">${escape(project.name)}</a>
-        <p>${escape(project.blurb)}</p>
-        <p class="project__stack">${project.stack.map(escape).join(' · ')}</p>
+      (p) => `
+      <article class="repo" data-reveal data-spotlight>
+        <p class="repo__name"><a href="${p.repo}">${escape(p.name)} <span aria-hidden="true">↗</span></a></p>
+        <p class="repo__blurb">${escape(p.blurb)}</p>
+        ${chips(p.stack)}
       </article>`,
     )
     .join('');
 
   return section({
-    id: 'projects',
-    marker: 'Side',
-    labelledBy: 'projects-title',
-    body: `
-      <p class="eyebrow">Open source</p>
-      <h2 class="section__title" id="projects-title">Things built outside working hours.</h2>
-      <div class="projects">${items}</div>`,
+    id: 'side-projects',
+    index: '07',
+    eyebrow: 'Side projects',
+    title: 'Built on weekends, used by real people.',
+    body: `<div class="repos">${cards}</div>`,
   });
 }
 
-/* ------------------------------------------------------ credentials/contact */
+/* --------------------------------------------------------------- contact -- */
 
 function renderContact(): string {
   const certs = credentials.certifications
-    .map(
-      (c) => `<li><span><b>${escape(c.name)}</b><br /><small>${escape(c.issuer)}</small></span><time>${escape(
-        c.year,
-      )}</time></li>`,
-    )
+    .map((c) => `<li><span>${escape(c.name)}</span><span class="muted">${escape(c.issuer)} · ${c.year}</span></li>`)
     .join('');
-
   const education = credentials.education
-    .map(
-      (e) => `<li><span><b>${escape(e.school)}</b><br /><small>${escape(e.degree)} — ${escape(
-        e.detail,
-      )}</small></span><time>${escape(e.year)}</time></li>`,
-    )
+    .map((e) => `<li><span>${escape(e.school)} — ${escape(e.degree)}</span><span class="muted">${e.year} · ${escape(e.detail)}</span></li>`)
     .join('');
 
   return section({
     id: 'contact',
-    marker: 'Contact',
-    labelledBy: 'contact-title',
+    index: '08',
+    eyebrow: 'Contact',
+    title: 'Let’s talk.',
+    lede: contact.body,
     body: `
-      <p class="eyebrow">Get in touch</p>
-      <h2 class="section__title" id="contact-title">${escape(contact.title)}</h2>
-      <p class="standfirst">${escape(contact.body)}</p>
-      <div class="contact__links">
-        <a class="contact__link" href="${meta.linkedin}" rel="noopener"><span>01</span>LinkedIn</a>
-        <a class="contact__link" href="mailto:${meta.email}"><span>02</span>${escape(meta.email)}</a>
-        <a class="contact__link" href="${meta.github}" rel="noopener"><span>03</span>GitHub</a>
-      </div>
-      <p class="contact__hint">${escape(contact.cvHint)}</p>
-      <div class="creds">
-        <div>
-          <h3>Certifications</h3>
-          <ul>${certs}</ul>
+      <div class="contact">
+        <div class="contact__links" data-reveal>
+          <a class="btn btn--primary" href="mailto:${meta.email}">${escape(meta.email)}</a>
+          <a class="btn" href="${meta.linkedin}" rel="me">LinkedIn</a>
+          <a class="btn" href="${meta.github}" rel="me">GitHub</a>
         </div>
-        <div>
-          <h3>Education</h3>
-          <ul>${education}</ul>
+        <div class="creds" data-reveal>
+          <div><h3>Certifications</h3><ul>${certs}</ul></div>
+          <div><h3>Education</h3><ul>${education}</ul></div>
         </div>
+        <p class="muted contact__hint">${escape(contact.cvHint)}</p>
       </div>`,
   });
 }
@@ -415,10 +347,9 @@ function renderContact(): string {
 
 function renderTopbar(): string {
   const links = [
-    ['position', 'Position'],
-    ['work', 'Now'],
-    ['evidence', 'Evidence'],
+    ['work', 'Work'],
     ['activity', 'Activity'],
+    ['numbers', 'Method'],
     ['track-record', 'Before'],
     ['notes', 'Notes'],
     ['contact', 'Contact'],
@@ -435,22 +366,21 @@ function renderTopbar(): string {
 
 export function renderBody(): string {
   return `
-  <a class="skip-link" href="#position">Skip to content</a>
+  <a class="skip-link" href="#main">Skip to content</a>
   ${renderTopbar()}
   ${renderHero()}
   <main id="main">
-    ${renderPositioning()}
-    ${renderStack()}
     ${renderWork()}
-    ${renderMetrics()}
     ${renderActivity()}
-    ${renderTimeline()}
+    ${renderNumbers()}
+    ${renderStack()}
+    ${renderTrack()}
     ${renderNotes()}
     ${renderProjects()}
     ${renderContact()}
   </main>
   <footer class="shell colophon">
-    <p>${escape(meta.name)} — ${escape(meta.location)}</p>
-    <p>Built with TypeScript, raw WebGL2 and no analytics.</p>
+    <p>${escape(meta.name)} · ${escape(meta.location)}</p>
+    <p class="muted">Built with TypeScript and raw WebGL2. No analytics, no cookies.</p>
   </footer>`;
 }

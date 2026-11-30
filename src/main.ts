@@ -1,4 +1,3 @@
-import '@fontsource/instrument-serif/latin-400.css';
 import '@fontsource-variable/instrument-sans';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
@@ -12,7 +11,6 @@ import Lenis from 'lenis';
 
 import { mountActivity } from './activity/index.ts';
 import { mountCursorParticles } from './cursor/particles.ts';
-import { mountHero } from './hero/index.ts';
 
 /**
  * Page behaviour. Deliberately dependency-light: the reveals, the hero entry
@@ -50,23 +48,18 @@ function initScroll(): void {
   });
 }
 
-/* ------------------------------------------------------------- hero field -- */
+/* -------------------------------------------------------------- spotlight -- */
 
-function initHero(): void {
-  const canvas = document.querySelector<HTMLCanvasElement>('.hero__canvas');
-  const hero = document.querySelector<HTMLElement>('.hero');
-  if (!canvas || !hero) return;
-
-  const handle = mountHero(canvas, hero);
-
-  const update = () => {
-    const height = hero.offsetHeight || window.innerHeight;
-    handle.setProgress(Math.min(Math.max(window.scrollY / height, 0), 1));
-  };
-
-  update();
-  window.addEventListener('scroll', update, { passive: true });
-  window.addEventListener('resize', update, { passive: true });
+/** Cards follow the pointer with a soft light: two custom properties, no layout. */
+function initSpotlight(): void {
+  if (!window.matchMedia('(hover: hover)').matches) return;
+  document.querySelectorAll<HTMLElement>('[data-spotlight]').forEach((card) => {
+    card.addEventListener('pointermove', (event) => {
+      const box = card.getBoundingClientRect();
+      card.style.setProperty('--mx', `${event.clientX - box.left}px`);
+      card.style.setProperty('--my', `${event.clientY - box.top}px`);
+    });
+  });
 }
 
 /* ---------------------------------------------------------- scroll reveals */
@@ -201,7 +194,7 @@ function initChrome(): void {
 document.documentElement.dataset['booted'] = 'true';
 
 initScroll();
-initHero();
+initSpotlight();
 initReveals();
 initCounters();
 initChrome();
