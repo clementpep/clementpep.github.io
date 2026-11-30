@@ -57,10 +57,12 @@
 /* ------------------------------------------------------------------ hero -- */
 
 .hero {
-  min-height: 100svh;
-  display: flex;
-  align-items: center;
-  padding-block: var(--space-2xl) var(--space-xl);
+  padding-block: clamp(6rem, 4rem + 8vh, 9rem) 0;
+}
+
+/* The activity map follows the hero closely: it is the page's best evidence. */
+#activity {
+  padding-top: var(--space-2xl);
 }
 
 .hero__eyebrow {
@@ -108,8 +110,8 @@
 
 .hero__figures {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: var(--space-2xl);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  margin-top: var(--space-xl);
   border-top: 1px solid var(--line);
 }
 
@@ -145,20 +147,34 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .figure:nth-child(3) {
+  .figure:nth-child(odd) {
     padding-left: 0;
     border-left: 0;
   }
+
+  .figure:first-child {
+    grid-column: span 2;
+  }
+
+  .figure:nth-child(2n + 2) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .figure:nth-child(2n + 3) {
+    padding-left: var(--space-m);
+    border-left: 1px solid var(--line);
+  }
 }
 
-.hero__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65em;
-  margin-top: var(--space-l);
-  font-family: var(--font-mono);
-  font-size: var(--step--2);
-  color: var(--bone-muted);
+.hero__stack {
+  margin-top: var(--space-xl);
+}
+
+.hero__stack-label {
+  font-size: var(--step--1);
+  color: var(--bone-dim);
+  margin-bottom: var(--space-s);
 }
 
 /* Hero entry: lines rise, then the rest settles. Final state without JS. */
@@ -172,7 +188,7 @@
 .js .hero__about,
 .js .hero__cta,
 .js .figure,
-.js .hero__live {
+.js .hero__stack {
   opacity: 0;
   animation: fade 0.9s var(--ease-out) forwards;
   animation-delay: 0.7s;
@@ -182,7 +198,7 @@
   animation-delay: calc(0.9s + var(--i) * 0.1s);
 }
 
-.js .hero__live {
+.js .hero__stack {
   animation-delay: 1.4s;
 }
 
@@ -209,7 +225,7 @@
   .js .hero__about,
   .js .hero__cta,
   .js .figure,
-  .js .hero__live {
+  .js .hero__stack {
     animation: none;
     opacity: 1;
     translate: none;

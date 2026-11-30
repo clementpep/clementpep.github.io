@@ -55,7 +55,8 @@ function renderHero(): string {
   const lines = hero.headline
     .map((line, i) => `<span class="hero__line" style="--i:${i}"><span>${escape(line)}</span></span>`)
     .join('');
-  const figures = hero.figures
+  const live = [{ value: formatNumber(last.total), label: `GitHub contributions in the last 12 months — ${streak.length}-day streak running` }];
+  const figures = [...live, ...hero.figures]
     .map(
       (f, i) => `<div class="figure" style="--i:${i}"><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`,
     )
@@ -67,12 +68,13 @@ function renderHero(): string {
       <h1 class="hero__title"><span class="visually-hidden">${escape(meta.name)} — </span>${lines}</h1>
       <p class="hero__about">${escape(hero.about)}</p>
       <div class="hero__cta">
-        <a class="btn btn--primary" href="#work">See the work</a>
+        <a class="btn btn--primary" href="#activity">See the activity</a>
+        <a class="btn" href="#work">The work</a>
         <a class="btn" href="${meta.linkedin}" rel="me">LinkedIn</a>
         <a class="btn" href="${meta.github}" rel="me">GitHub</a>
       </div>
       <dl class="hero__figures">${figures}</dl>
-      <a class="hero__live" href="#activity"><span class="dot" aria-hidden="true"></span>${streak.length}-day streak · ${formatNumber(last.total)} contributions in the last 12 months</a>
+      ${renderStackStrip()}
     </div>
   </header>`;
 }
@@ -106,7 +108,7 @@ function renderWork(): string {
 
   return section({
     id: 'work',
-    index: '01',
+    index: '02',
     eyebrow: 'Work at Snetor',
     title: 'What runs because of it.',
     lede: 'Seven pieces of one platform. Each one started from a business cost, and each one is judged on a number.',
@@ -163,7 +165,7 @@ function renderActivity(): string {
 
   return section({
     id: 'activity',
-    index: '02',
+    index: '01',
     eyebrow: 'Activity',
     title: 'Hands on the code, every day.',
     lede: 'The platform lives in private repositories, so the GitHub calendar is its only public trace. Refreshed every night — drag it around.',
@@ -211,7 +213,8 @@ function renderNumbers(): string {
 
 /* ----------------------------------------------------------------- stack -- */
 
-function renderStack(): string {
+/** The stack as a slow logo strip at the foot of the hero. */
+function renderStackStrip(): string {
   const tiles = stack.marks
     .map(
       (m) =>
@@ -219,17 +222,13 @@ function renderStack(): string {
     )
     .join('');
 
-  return section({
-    id: 'stack',
-    index: '04',
-    eyebrow: 'Stack',
-    title: 'Chosen for the run, not the demo.',
-    lede: stack.standfirst,
-    body: `<div class="marquee" data-reveal>
-      <ul class="marquee__track">${tiles}</ul>
-      <ul class="marquee__track" aria-hidden="true">${tiles}</ul>
-    </div>`,
-  });
+  return `<div class="hero__stack" aria-label="Stack">
+      <p class="hero__stack-label">${escape(stack.standfirst)}</p>
+      <div class="marquee">
+        <ul class="marquee__track">${tiles}</ul>
+        <ul class="marquee__track" aria-hidden="true">${tiles}</ul>
+      </div>
+    </div>`;
 }
 
 /* ------------------------------------------------------------- track record */
@@ -255,7 +254,7 @@ function renderTrack(): string {
 
   return section({
     id: 'track-record',
-    index: '05',
+    index: '04',
     eyebrow: 'Before Snetor',
     title: 'Four years shipping GenAI for large enterprises.',
     lede: 'At Wavestone, from first MVP to production, with the executive committee in the room.',
@@ -281,7 +280,7 @@ function renderNotes(): string {
 
   return section({
     id: 'notes',
-    index: '06',
+    index: '05',
     eyebrow: 'Point of view',
     title: 'What I keep having to argue.',
     body: `<div class="notes">${items}</div>`,
@@ -304,7 +303,7 @@ function renderProjects(): string {
 
   return section({
     id: 'side-projects',
-    index: '07',
+    index: '06',
     eyebrow: 'Side projects',
     title: 'Built on weekends, used by real people.',
     body: `<div class="repos">${cards}</div>`,
@@ -323,7 +322,7 @@ function renderContact(): string {
 
   return section({
     id: 'contact',
-    index: '08',
+    index: '07',
     eyebrow: 'Contact',
     title: 'Let’s talk.',
     lede: contact.body,
@@ -347,8 +346,8 @@ function renderContact(): string {
 
 function renderTopbar(): string {
   const links = [
-    ['work', 'Work'],
     ['activity', 'Activity'],
+    ['work', 'Work'],
     ['numbers', 'Method'],
     ['track-record', 'Before'],
     ['notes', 'Notes'],
@@ -370,10 +369,9 @@ export function renderBody(): string {
   ${renderTopbar()}
   ${renderHero()}
   <main id="main">
-    ${renderWork()}
     ${renderActivity()}
+    ${renderWork()}
     ${renderNumbers()}
-    ${renderStack()}
     ${renderTrack()}
     ${renderNotes()}
     ${renderProjects()}

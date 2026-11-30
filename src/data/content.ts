@@ -80,12 +80,16 @@ export const hero = {
   tagline: 'Most enterprise AI dies between the demo and the run. I build the part in between.',
   about:
     'Head of AI at Snetor, a ~€2B polymer trading group. I own the AI strategy and I write the code: cloud foundation, governance, and the products that run on them.',
-  /** Headline figures, each one stated again in `work` or `metrics` below. */
+  /**
+   * Headline figures, measured on GitHub and Azure (read-only) on 2026-11-30
+   * and rounded down, so they stay true as the platform grows. Counts only:
+   * no repository, resource or tenant name ever comes with them.
+   */
   figures: [
-    { value: '4', label: 'AI and data applications in production' },
-    { value: '0.65 FTE', label: 'to run all of them' },
-    { value: '1 day', label: 'to ship the platform, against a 1–2 week estimate' },
-    { value: '170', label: 'salespeople moved off spreadsheets' },
+    { value: '2,200+', label: 'pull requests merged on the Snetor platform since May 2026' },
+    { value: '270+', label: 'Azure resources, declared in Terraform and hosted in the EU' },
+    { value: '50', label: 'apps and jobs running on one governed runtime' },
+    { value: '0', label: 'cloud secrets stored in CI — OIDC and 40 managed identities instead' },
   ],
 } as const;
 
@@ -153,7 +157,7 @@ export const work: Work[] = [
     stack: ['Azure', 'Terraform', 'GitHub Actions', 'OIDC', 'Container Apps', 'PostgreSQL', 'Entra ID'],
     summary:
       'Governed Azure foundation, all Terraform, no stored credentials. Four apps in production on it.',
-    kpi: { value: '100%', label: 'infrastructure as code' },
+    kpi: { value: '270+', label: 'Azure resources, all from code' },
   },
   {
     id: 'paved-road',
@@ -168,7 +172,7 @@ export const work: Work[] = [
     stack: ['Terraform', 'Azure Container Apps', 'GitHub Actions', 'YAML manifests'],
     summary:
       'Adding an application is one manifest and one pull request. Built in a day; a couple of euros a month per app.',
-    kpi: { value: '1 YAML', label: 'per application' },
+    kpi: { value: '1 day', label: 'to build, against a 1–2 week estimate' },
   },
   {
     id: 'crm',
@@ -198,7 +202,7 @@ export const work: Work[] = [
     stack: ['LiteLLM', 'Azure Container Apps', 'PostgreSQL', 'Redis', 'Front Door', 'Entra ID'],
     summary:
       'Self-hosted LLM gateway: virtual keys, budgets and usage per caller, one endpoint for every model.',
-    kpi: { value: '1', label: 'door to every model' },
+    kpi: { value: '100% EU', label: 'model inference, every app through one gateway' },
   },
   {
     id: 'pim',
@@ -228,7 +232,7 @@ export const work: Work[] = [
     stack: ['Azure Functions', 'Microsoft Graph', 'LiteLLM', 'GraphQL', 'Azure SQL'],
     summary:
       'Salespeople keep emailing their visit notes; an agent turns them into CRM records, in any dictation language.',
-    kpi: { value: '0', label: 'forms to fill' },
+    kpi: { value: '0', label: 'forms for salespeople: they just email' },
   },
   {
     id: 'governance',
