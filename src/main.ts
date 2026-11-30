@@ -11,6 +11,7 @@ import './styles/print.css';
 import Lenis from 'lenis';
 
 import { mountActivity } from './activity/index.ts';
+import { mountCursorGrid } from './cursor/grid.ts';
 import { mountHero } from './hero/index.ts';
 
 /**
@@ -204,6 +205,7 @@ initHero();
 initReveals();
 initCounters();
 initChrome();
+mountCursorGrid();
 
 const activity = document.querySelector<HTMLElement>('#activity');
 if (activity) mountActivity(activity);
