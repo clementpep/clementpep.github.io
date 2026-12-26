@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" />
+    <title>The Cognitive Core · Motion study</title>
+    <style>
+      body {
+        margin: 0;
+        background: #090d0f;
+        color: #f5d7b3;
+      }
+      canvas {
+        display: block;
+        width: 100vw;
+        height: 100dvh;
+      }
+    </style>
+  </head>
+  <body>
+    <canvas aria-label="The Cognitive Core · isolated WebGL study"></canvas>
+    <script type="module">
+      import { scene } from "./src/core/scene.ts";
+      const params = new URLSearchParams(location.search);
+      const canvas = document.querySelector("canvas");
+      const core = scene(canvas, Number(params.get("seed") ?? 63));
+      let value = Number(params.get("p") ?? location.search.slice(1)) || 0;
+      let time = Number(params.get("time") ?? 2);
+      function draw() {
+        core.frame(value, time, Number(params.get("camera") ?? 0));
+      }
+      function resize() {
+        core.resize(
+          params.get("q") === "low"
+            ? "low"
+            : params.get("q") === "balanced"
+              ? "balanced"
+              : "high",
+        );
+        draw();
+      }
+      window.addEventListener("resize", resize);
+      window.capture = (p, t) => {
+        value = p;
+        time = t;
+        draw();
+        return canvas.toDataURL("image/png");
+      };
+      resize();
+      if (
+        params.has("play") &&
+        !matchMedia("(prefers-reduced-motion:reduce)").matches
+      ) {
+        const start = performance.now();
+        function step(now) {
+          time = (now - start) * 0.001;
+          value = Math.min(1, time / 20);
+          draw();
+          if (time < 21) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+    </script>
+  </body>
+</html>

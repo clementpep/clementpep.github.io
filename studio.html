@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The Cognitive Core · Étude du mouvement</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --warm: #f0b37d;
+        --line: #4a372b;
+        --base: #090d0f;
+        background: var(--base);
+        color: #f4efe7;
+        font:
+          14px/1.35 system-ui,
+          sans-serif;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr) auto;
+        height: 100vh;
+        height: 100dvh;
+        min-height: 320px;
+      }
+      header,
+      footer {
+        margin: 0 auto;
+        width: min(1080px, 91vw);
+      }
+      header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: clamp(12px, 3vh, 36px);
+      }
+      h1 {
+        font:
+          normal clamp(20px, 3vw, 34px)/1.1 Georgia,
+          serif;
+        letter-spacing: -0.04em;
+        margin: 0;
+      }
+      h1 i {
+        color: var(--warm);
+        font-weight: normal;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        min-height: 0;
+        mask-image: linear-gradient(transparent, black 7% 93%, transparent);
+      }
+      main {
+        min-height: 0;
+        position: relative;
+      }
+      #error {
+        position: absolute;
+        inset: 30% 12%;
+        text-align: center;
+      }
+      [hidden] {
+        display: none;
+      }
+      button,
+      select {
+        cursor: pointer;
+        min-height: 44px;
+        background: var(--base);
+        border: 0;
+        font: inherit;
+        color: inherit;
+        padding: 0 0.6em;
+      }
+      button:hover,
+      select:hover,
+      button[aria-pressed="true"] {
+        color: var(--warm);
+      }
+      :focus-visible {
+        outline: 2px solid var(--warm);
+        outline-offset: 1px;
+      }
+      output {
+        font: 500 11px/1.25 monospace;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+        color: var(--warm);
+      }
+      nav {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      nav button {
+        font:
+          normal clamp(14px, 1.8vw, 20px)/1 Georgia,
+          serif;
+        letter-spacing: -0.02em;
+        color: #d4c9bd;
+        padding: 0;
+      }
+      nav span {
+        display: inline-block;
+        font: 11px/1 monospace;
+        color: var(--warm);
+        margin-right: 0.7em;
+      }
+      #frame {
+        margin: 0;
+        width: 100%;
+        height: 36px;
+        accent-color: var(--warm);
+        cursor: ew-resize;
+      }
+      footer {
+        padding-bottom: max(1.7vh, env(safe-area-inset-bottom));
+      }
+      .transport {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        border-top: 1px solid var(--line);
+        padding-top: 8px;
+      }
+      .transport button {
+        min-width: 52px;
+        white-space: nowrap;
+      }
+      #play::before {
+        content: "";
+        display: inline-block;
+        vertical-align: 0;
+        margin-right: 0.55em;
+        border-left: 0.61em solid currentColor;
+        border-top: 0.39em solid transparent;
+        border-bottom: 0.39em solid transparent;
+      }
+      #play[data-active]::before {
+        border: 0;
+        border-inline: 2px solid currentColor;
+        width: 0.28em;
+        height: 0.74em;
+      }
+      #play {
+        text-align: left;
+        color: var(--warm);
+        min-width: 92px;
+      }
+      #readout {
+        margin-left: auto;
+        white-space: nowrap;
+      }
+      #readout small {
+        color: #bea997;
+        font-size: inherit;
+      }
+      #current {
+        display: none;
+      }
+      @media (max-width: 840px) {
+        .transport {
+          gap: 4px;
+          font-size: 13px;
+        }
+        #readout small {
+          display: none;
+        }
+        nav button {
+          font-size: 16px;
+        }
+        nav span {
+          display: none;
+        }
+      }
+      @media (max-width: 660px) {
+        nav button {
+          font-size: 0;
+          min-width: 32px;
+        }
+        nav span {
+          display: inline-block;
+          font-size: 14px;
+          color: #c9c4bb;
+          margin-right: 0;
+        }
+        nav button[aria-pressed="true"] span {
+          color: var(--warm);
+          border-bottom: 1px solid var(--warm);
+          padding: 4px 0;
+        }
+        #current {
+          display: block;
+          font:
+            italic 21px/1 Georgia,
+            serif;
+          text-align: center;
+          color: #f5d7b3;
+        }
+        #play {
+          min-width: 74px;
+          padding: 0;
+        }
+        .transport {
+          gap: 2px;
+          justify-content: space-between;
+        }
+        .transport button,
+        .transport select {
+          padding: 0 3px;
+          min-width: auto;
+        }
+        #readout {
+          font-size: 10px;
+          margin-left: 0;
+          letter-spacing: 0;
+        }
+      }
+      @media (max-width: 410px) {
+        footer {
+          position: relative;
+        }
+        #current {
+          text-align: left;
+          min-height: 22px;
+        }
+        #readout {
+          position: absolute;
+          right: 0;
+          top: 5px;
+          font-size: 12px;
+        }
+        .transport > * {
+          flex-shrink: 0;
+        }
+      }
+      @media (max-height: 520px) {
+        header {
+          padding-top: 6px;
+        }
+        footer {
+          padding-bottom: 2px;
+        }
+        .transport {
+          padding: 0;
+        }
+        #current {
+          display: none;
+        }
+        #readout {
+          display: none;
+        }
+        nav button {
+          min-height: 34px;
+        }
+      }
+      canvas {
+        touch-action: none;
+        cursor: grab;
+      }
+      canvas[data-grab] {
+        cursor: grabbing;
+      }
+      #still {
+        padding: 0;
+        color: #d4c9bd;
+        font-size: clamp(12px, 1.3vw, 15px);
+        white-space: nowrap;
+      }
+      #still::before {
+        content: "";
+        display: inline-block;
+        width: 0.67em;
+        height: 0.67em;
+        transform: rotate(45deg);
+        border: 1px solid var(--warm);
+        margin-right: 0.75em;
+      }
+      #still[aria-pressed="true"] {
+        color: var(--warm);
+      }
+      #still[aria-pressed="true"]::before {
+        background: var(--warm);
+        box-shadow: 0 0 11px #d977579c;
+      }
+      .hint {
+        position: absolute;
+        bottom: 100%;
+        left: 0;
+        right: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: #c7bbb0;
+        pointer-events: none;
+      }
+      footer {
+        position: relative;
+      }
+      #home {
+        color: var(--warm);
+        padding: 0;
+        pointer-events: auto;
+        background: transparent;
+      }
+      @media (max-width: 540px) {
+        .hint {
+          font-size: 11px;
+        }
+        .hint span {
+          max-width: 175px;
+        }
+        .transport {
+          font-size: 12px;
+        }
+      }
+      @media (max-height: 520px) {
+        .hint span {
+          visibility: hidden;
+        }
+        .hint {
+          bottom: 96%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>The <i>Cognitive</i> Core</h1>
+      <button
+        id="still"
+        aria-pressed="false"
+        title="Garder la pose et laisser le verre et les fils en mouvement"
+      >
+        Matière seule
+      </button>
+    </header>
+    <main>
+      <canvas
+        tabindex="0"
+        aria-label="Cristal en verre ambré. Utilisez les flèches pour tourner, plus et moins pour zoomer, Début pour recentrer."
+      ></canvas>
+      <p id="error" hidden>
+        WebGL 2 est indisponible. Ouvrez cette étude dans un navigateur avec
+        l’accélération graphique activée, ou consultez le film joint.
+      </p>
+    </main>
+    <footer>
+      <div class="hint">
+        <span>Glisser pour tourner · Molette ou pincement pour zoomer</span>
+        <button id="home">Recentrer</button>
+      </div>
+      <div id="current"></div>
+      <nav aria-label="Positions clés">
+        <button data-frame="0"><span>01</span>Éveil</button>
+        <button data-frame="90"><span>02</span>Trajectoire</button>
+        <button data-frame="190"><span>03</span>Dépliage</button>
+        <button data-frame="250"><span>04</span>Torsion</button>
+        <button data-frame="310"><span>05</span>Réseau</button>
+        <button data-frame="410"><span>06</span>Tissage</button>
+        <button data-frame="450"><span>07</span>Diaphragme</button>
+        <button data-frame="500"><span>08</span>Retour</button>
+      </nav>
+      <input
+        id="frame"
+        aria-label="Image Blender"
+        type="range"
+        min="0"
+        max="500"
+        step="1"
+        value="0"
+      />
+      <div class="transport">
+        <button id="play">Lecture</button>
+        <button id="reverse" aria-pressed="false">Inverser</button>
+        <select id="speed" aria-label="Vitesse de lecture">
+          <option value="0.25">¼ ×</option>
+          <option value="0.5">½ ×</option>
+          <option value="1" selected>1 ×</option>
+          <option value="2">2 ×</option>
+        </select>
+        <select id="quality" aria-label="Finesse du rendu">
+          <option value="high">Fin</option>
+          <option value="balanced">Moyen</option>
+          <option value="low">Léger</option>
+        </select>
+        <output id="readout" for="frame" aria-live="off"
+          ><small>Image </small><span id="counter">000</span> / 500</output
+        >
+      </div>
+    </footer>
+    <script type="module" src="/src/core/studio.ts"></script>
+  </body>
+</html>

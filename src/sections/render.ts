@@ -1,46 +1,35 @@
-import { approach, contact, credentials, hero, meta, notes, positioning, projects, stack, timeline, work } from '../data/content.ts';
+import { renderWork, renderTrack, renderProjects } from './briefs.ts';
+import { perspectives } from '../data/briefs.ts';
+import { activitySummary } from './aggregate.ts';
+import { approach, credentials, meta } from '../data/content.ts';
 import { useCases } from '../data/use-cases.ts';
-import {
-  allTimeTotal,
-  buildRange,
-  currentStreak,
-  formatDate,
-  formatNumber,
-  longestStreak,
-  rangeIds,
-} from '../data/activity.ts';
 
-/**
- * The whole document body, built as a string at build time by
- * scripts/prerender.mjs. The shipped HTML is complete and readable with
- * scripting disabled: counters and reveals are already in their final state
- * here, and the JavaScript only replays them.
- *
- * Editorial rule: every block opens on a figure and one sentence of value.
- * The how — the problem, the call, the trade-off — sits one click deeper.
- */
-
+// The full public selection is readable with scripting disabled.
 const escape = (value: string): string =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-
-const chips = (items: readonly string[]): string =>
-  `<ul class="chips">${items.map((s) => `<li>${escape(s)}</li>`).join('')}</ul>`;
 
 interface SectionOptions {
   id: string;
   index: string;
   eyebrow: string;
-  title: string;
+  title: readonly [string, string];
   lede?: string;
   body: string;
 }
 
-function section({ id, index, eyebrow, title, lede, body }: SectionOptions): string {
+function section({
+  id,
+  index,
+  eyebrow,
+  title,
+  lede,
+  body,
+}: SectionOptions): string {
   return `<section class="section" id="${id}" aria-labelledby="${id}-title">
     <div class="shell">
       <header class="section__head" data-reveal>
         <p class="eyebrow"><span class="eyebrow__index">${index}</span>${escape(eyebrow)}</p>
-        <h2 class="section__title" id="${id}-title">${escape(title)}</h2>
+        <h2 class="section__title" id="${id}-title">${escape(title[0])} <em>${escape(title[1])}</em></h2>
         ${lede ? `<p class="section__lede">${escape(lede)}</p>` : ''}
       </header>
       ${body}
@@ -50,325 +39,132 @@ function section({ id, index, eyebrow, title, lede, body }: SectionOptions): str
 
 /* ------------------------------------------------------------------ hero -- */
 
+const arrow = `<svg class="arrow" width="38" height="14" viewBox="0 0 38 14" fill="none" stroke="currentColor" stroke-width="1.25" aria-hidden="true"><path d="M0 7h36M29 1l7 6-7 6"/></svg>`;
+const external = `<svg width="11" height="11" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1 11 11 1M2 1h9v9"/></svg>`;
+
+const signature = `<svg class="signature" viewBox="0 0 42 46" width="42" height="46" fill="currentColor" aria-hidden="true">
+  <path d="M30 4.5v9h-.8C28 6.8 23.8 4 17.7 4 9 4 6.1 12.2 6.1 19.7 6.1 29.5 10 35 17.8 35 23 35 28 31.7 30 25.7h.9L30 33.6c-3.1 1-7.5 2.7-12.5 2.7C8.7 36.3 2 29.2 2 19.9 2 10.4 8.8 2.7 17.5 2.7 24.7 2.7 28 6.4 29.3 4.5Z"/>
+  <path fill-rule="evenodd" d="M13 11h15c7.6 0 12 3.3 12 8.5 0 6-5.3 9.5-12.6 9.5H22v10c0 3 1 3.4 6 3.6v.9H13v-.9c4.9-.2 5.5-.6 5.5-3.6V15.7c0-3.2-.6-3.6-5.5-3.8Zm9 1.2v15.6h5.3c5.8 0 8.7-3.1 8.7-8.3 0-5-3.6-7.3-8-7.3Z"/>
+</svg>`;
+
 function renderHero(): string {
-  const last = buildRange('last');
-  const streak = currentStreak();
-  const lines = hero.headline
-    .map((line, i) => `<span class="hero__line" style="--i:${i}"><span>${escape(line)}</span></span>`)
-    .join('');
-  const live = [{ value: formatNumber(last.total), label: `GitHub contributions in the last 12 months — ${streak.length}-day streak running` }];
-  const figures = [...live, ...hero.figures]
+  const stats = [
+    ['2k+', 'pull requests merged across the platform'],
+    ['250+', 'cloud resources managed as code'],
+  ]
     .map(
-      (f, i) => `<div class="figure" style="--i:${i}"><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`,
+      ([value, label]) =>
+        `<div class="figure"><dt>${label}</dt><dd>${value}</dd></div>`,
     )
     .join('');
-
   return `<header class="hero" id="top">
     <div class="shell">
-      <p class="hero__eyebrow"><img class="hero__brand" src="/logos/snetor.png" alt="Snetor" width="112" height="30" />${escape(meta.role)}</p>
-      <h1 class="hero__title"><span class="visually-hidden">${escape(meta.name)} — </span>${lines}</h1>
-      <p class="hero__about">${escape(hero.about)}</p>
-      <div class="hero__cta">
-        <a class="btn btn--primary" href="#activity">See the activity</a>
-        <a class="btn" href="#work">The work</a>
-        <a class="btn" href="${meta.linkedin}" rel="me">LinkedIn</a>
-        <a class="btn" href="${meta.github}" rel="me">GitHub</a>
+      <div class="intro">
+        <p class="hero__eyebrow">${escape(meta.role)} · ${escape(meta.company)}<span>${escape(meta.location)}</span></p>
+        <h1 class="hero__title">Clément <em>Peponnet</em></h1>
+        <p class="hero__about">I lead AI strategy at Snetor and build the systems behind product search and sales reporting.</p>
+        <div class="hero__cta"><a class="focus-link" href="#work">The work ${arrow}</a><a class="quiet-link" href="#activity">See the activity</a></div>
+        <div class="intro__foot">
+          <div class="social">
+            <a href="${meta.linkedin}" rel="me">LinkedIn ${external}</a>
+            <a href="${meta.github}" rel="me">GitHub ${external}</a>
+          </div>
+        </div>
       </div>
-      <dl class="hero__figures">${figures}</dl>
-      ${renderStackStrip()}
+      <dl class="hero__figures">${stats}</dl><p class="snapshot">Snetor platform · November 2026</p>
     </div>
   </header>`;
 }
 
-/* ------------------------------------------------------------------ work -- */
-
-function renderWork(): string {
-  const cards = work
-    .map(
-      (w, i) => `
-      <article class="card card--${i + 1}" data-reveal data-spotlight>
-        <div class="card__top">
-          <span class="card__logos" aria-hidden="true">${w.logos.map((l) => `<img src="/logos/${l}.png" alt="" width="28" height="28" loading="lazy" />`).join('')}</span>
-          <span class="badge badge--${w.state === 'shipped' ? 'ok' : 'wip'}">${escape(w.state === 'shipped' ? 'In production' : w.state === 'in build' ? 'In build' : w.state === 'postponed' ? 'Postponed' : 'In design')}</span>
-        </div>
-        <p class="card__kpi">${escape(w.kpi.value)}</p>
-        <p class="card__kpi-label">${escape(w.kpi.label)}</p>
-        <h3 class="card__title">${escape(w.title)}</h3>
-        <p class="card__summary">${escape(w.summary)}</p>
-        ${chips(w.stack)}
-        <details class="story">
-          <summary>How it was decided</summary>
-          <dl>
-            <dt>Before</dt><dd>${escape(w.problem)}</dd>
-            <dt>The call</dt><dd>${escape(w.decision)}</dd>
-            <dt>Result</dt><dd>${escape(w.outcome)}</dd>
-          </dl>
-        </details>
-      </article>`,
-    )
-    .join('');
-
-  return section({
-    id: 'work',
-    index: '02',
-    eyebrow: 'Work at Snetor',
-    title: 'What runs because of it.',
-    lede: 'Seven pieces of one platform. Each one started from a business cost, and each one is judged on a number.',
-    body: `<div class="bento">${cards}</div>`,
-  });
-}
-
-/* -------------------------------------------------------------- activity -- */
-
-/** The flat calendar the 3D map replaces: also the no-WebGL, no-JS final state. */
-function renderFlatCalendar(range: ReturnType<typeof buildRange>): string {
-  const pitch = 13;
-  const cell = 10.5;
-  const width = range.weeks * pitch;
-  const height = 7 * pitch;
-  const cells = range.days
-    .map(
-      (d) =>
-        `<rect x="${d.week * pitch}" y="${d.weekday * pitch}" width="${cell}" height="${cell}" rx="2" class="lvl-${d.level}"><title>${d.count} contributions on ${formatDate(d.date)}</title></rect>`,
-    )
-    .join('');
-  return `<svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="Contribution calendar, ${escape(range.label)}">${cells}</svg>`;
-}
-
-function stat(value: number, suffix: string, label: string, detail: string): string {
-  const decimals = Number.isInteger(value) ? 0 : 2;
-  const shown = value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
-  return `<div class="stat" data-reveal>
-    <p class="stat__value"><span data-count="${value}" data-suffix="${escape(suffix)}">${shown}${escape(suffix)}</span></p>
-    <p class="stat__label">${escape(label)}</p>
-    <p class="stat__detail">${escape(detail)}</p>
-  </div>`;
-}
-
-function renderActivity(): string {
-  const last = buildRange('last');
-  const current = currentStreak();
-  const longest = longestStreak();
-  const pct = Math.round((last.active / last.span) * 100);
-
-  const stats = [
-    stat(last.total, '', 'contributions in 12 months', `${formatNumber(allTimeTotal())} since joining GitHub`),
-    stat(current.length, '', 'day streak, running', current.start ? `every day since ${formatDate(current.start)}` : 'starts today'),
-    stat(longest.length, '', 'day longest streak', longest.start && longest.end ? `${formatDate(longest.start)} → ${formatDate(longest.end)}` : ''),
-    stat(pct, '%', 'of days active', `${last.active} of the last ${last.span} days`),
-  ].join('');
-
-  const buttons = rangeIds()
-    .map(
-      (r) =>
-        `<button type="button" data-range="${r.id}" aria-pressed="${r.id === 'last'}">${escape(r.label)}</button>`,
-    )
-    .join('');
-
+function renderActivity() {
   return section({
     id: 'activity',
-    index: '01',
+    index: '05',
     eyebrow: 'Activity',
-    title: 'Hands on the code, every day.',
-    lede: 'The platform lives in private repositories, so the GitHub calendar is its only public trace. Refreshed every night — drag it around.',
-    body: `
-      <div class="stats">${stats}</div>
-      <div class="activity" data-reveal>
-        <div class="activity__bar">
-          <div class="activity__ranges" role="group" aria-label="Period shown">${buttons}</div>
-          <p class="activity__hint">Drag to orbit · hover a bar · <button type="button" data-reset>reset view</button></p>
-        </div>
-        <div class="activity__stage">
-          <div class="activity__poster">${renderFlatCalendar(last)}</div>
-          <canvas class="activity__canvas" role="img" aria-label="Three-dimensional contribution calendar. Bar height follows the number of contributions that day."></canvas>
-          <div class="activity__months" aria-hidden="true"></div>
-          <div class="activity__tooltip" role="status" hidden></div>
-        </div>
-        <dl class="activity__figures">
-          <div><dt>Contributions · <span data-stat="label">${escape(last.label)}</span></dt><dd data-stat="total">${formatNumber(last.total)}</dd></div>
-          <div><dt>Active days</dt><dd data-stat="active">${last.active} / ${last.span}</dd></div>
-          <div><dt>Best day · <span data-stat="best-date">${formatDate(last.best.date)}</span></dt><dd data-stat="best">${formatNumber(last.best.count)}</dd></div>
-          <div><dt>Longest streak · <span data-stat="longest-dates">${last.longest.start && last.longest.end ? `${formatDate(last.longest.start)} → ${formatDate(last.longest.end)}` : '—'}</span></dt><dd data-stat="longest">${last.longest.length} days</dd></div>
-        </dl>
-      </div>`,
+    title: ['GitHub', 'contributions'],
+    body: activitySummary(),
   });
 }
 
-/* -------------------------------------------------------------- approach -- */
-
-const LEVER_LABEL: Record<string, string> = {
-  train: 'Train',
-  multiply: 'Multiply',
-  transform: 'Transform',
-  paused: 'Transform, postponed',
-  open: 'Not started',
-};
-
-/** The audit's use-case map, redrawn from positions only: no bubble carries a name. */
+// Each mark is a sample of the overall density, never a project, owner
+// or effort estimate. Only broad intensity bands reach the browser.
 function renderUseCaseMap(): string {
-  const [x0, x1, y0, y1] = [70, 980, 24, 500];
-  const px = (x: number) => x0 + x * (x1 - x0);
-  const py = (y: number) => y1 - y * (y1 - y0);
-  const midX = px(0.5);
-  const midY = py(0.5);
-  const bubbles = [...useCases]
-    .sort((a, b) => b[2] - a[2])
-    .map(
-      ([x, y, r, lever], i) =>
-        `<circle cx="${px(x).toFixed(1)}" cy="${py(y).toFixed(1)}" r="${(r * 0.62).toFixed(1)}" class="b b--${lever}" style="--i:${i}"><title>${LEVER_LABEL[lever]}</title></circle>`,
-    )
+  const cells = Array.from({ length: 33 * 13 }, (_, i) => {
+    const x = (i % 33) / 32,
+      y = Math.floor(i / 33) / 12;
+    const weight = useCases.reduce(
+      (sum, [u, v]) => sum + Math.exp(-((x - u) ** 2 + (y - v) ** 2) / 0.045),
+      0,
+    );
+    return { x, y, weight };
+  });
+  const peak = Math.max(...cells.map((c) => c.weight));
+  const dots = cells
+    .map(({ x, y, weight }) => {
+      const band = Math.round((weight / peak) * 6);
+      return `<circle cx="${34 + x * 544}" cy="${222 - y * 204}" r="${1 + band * 0.95}" fill="${['#283137', '#493c36', '#745441', '#a27049', '#d8945d', '#ffbf80', '#ffe2b7'][band]}"/>`;
+    })
     .join('');
-  const legend = (['train', 'multiply', 'transform', 'open'] as const)
-    .map((l) => `<li><span class="key key--${l}"></span>${LEVER_LABEL[l]}</li>`)
-    .join('');
-
-  return `<figure class="map" data-reveal>
-    <svg viewBox="0 0 1000 540" role="img" aria-labelledby="map-title map-desc">
-      <title id="map-title">${escape(approach.map.title)}</title>
-      <desc id="map-desc">${escape(approach.map.caption)}</desc>
-      <rect x="${x0}" y="${y0}" width="${midX - x0}" height="${midY - y0}" class="q" />
-      <rect x="${midX}" y="${y0}" width="${x1 - midX}" height="${midY - y0}" class="q" />
-      <line x1="${midX}" y1="${y0}" x2="${midX}" y2="${y1}" class="axis-mid" />
-      <line x1="${x0}" y1="${midY}" x2="${x1}" y2="${midY}" class="axis-mid" />
-      <line x1="${x0}" y1="${y1}" x2="${x1}" y2="${y1}" class="axis" />
-      <line x1="${x0}" y1="${y0}" x2="${x0}" y2="${y1}" class="axis" />
-      <text x="${x1}" y="${y1 + 30}" class="al" text-anchor="end">Delivery complexity →</text>
-      <text x="${x0 - 18}" y="${y0}" class="al" text-anchor="end" transform="rotate(-90 ${x0 - 18} ${y0})">Business value →</text>
-      ${bubbles}
-      <text x="${x0 + 14}" y="${y0 + 26}" class="ql">QUICK WINS</text>
-      <text x="${x1 - 14}" y="${y0 + 26}" class="ql" text-anchor="end">STRUCTURAL PROJECTS</text>
+  return `<figure class="density">
+    <svg viewBox="0 0 600 270" role="img" aria-labelledby="density-desc">
+      <title id="density-desc">The largest concentration of use cases combines higher business value with lower delivery complexity.</title>
+      ${dots}
+      <text x="0" y="0" transform="translate(14 224) rotate(-90)">Business value ↑</text>
+      <text x="580" y="258" text-anchor="end">Delivery complexity →</text>
     </svg>
-    <figcaption><ul class="legend">${legend}</ul><p>${escape(approach.map.caption)}</p></figcaption>
+    <figcaption>Brighter areas group more use cases.</figcaption>
   </figure>`;
 }
 
 function renderApproach(): string {
-  const stats = approach.counters.map((c) => stat(c.value, c.suffix, c.label, c.detail)).join('');
-  const levers = approach.levers
+  const outcomes = [
+    ['Individual coaching', 'Employees learn to use AI on their own tasks.'],
+    ['Team-built tools', 'Freight teams can compare rates in one place.'],
+    [
+      'Product search',
+      'Teams can search technical documents across the group.',
+    ],
+  ];
+  const levers = outcomes
     .map(
-      (l, i) => `
-      <article class="lever lever--${l.id}" data-lever="${l.id}" data-reveal tabindex="0">
-        <p class="lever__index">0${i + 1}</p>
-        <h3 class="lever__name">${escape(l.name)}</h3>
-        <p class="lever__who">${escape(l.who)}</p>
-        <p class="lever__line">${escape(l.line)}</p>
-        <p class="lever__figure"><strong>${escape(l.figure.value)}</strong> ${escape(l.figure.label)}</p>
-      </article>`,
+      ([name, result], i) => `
+    <article class="lever">
+      <p class="lever__index" aria-hidden="true">0${i + 1}</p>
+      <h3 class="lever__name">${name}</h3>
+      <p class="lever__figure">${result}</p>
+    </article>`,
     )
     .join('');
-  const facts = positioning.facts
-    .map((f) => `<div><dt>${escape(f.label)}</dt><dd>${escape(f.value)}</dd></div>`)
-    .join('');
-
+  const rounded = (n: number) => Math.floor(n / 10) * 10 + '+';
   return section({
     id: 'approach',
     index: '03',
     eyebrow: 'Approach',
-    title: 'Audit first. Then three levers.',
-    lede: 'Seven months from the first interview to tools in daily use. The roadmap came out of the audit, not out of a vendor deck.',
-    body: `<div class="stats">${stats}</div>
-      <div class="levers" data-levers>${levers}</div>
-      ${renderUseCaseMap()}
-      <dl class="facts" data-reveal>${facts}</dl>`,
+    title: [
+      rounded(approach.counters[0].value) + ' sessions,',
+      rounded(useCases.length) + ' use cases',
+    ],
+    lede: 'We weighed business value against delivery effort to decide where to start.',
+    body: `${renderUseCaseMap()}<div class="levers">${levers}</div>`,
   });
 }
-
-/* ----------------------------------------------------------------- stack -- */
-
-/** The stack as a slow logo strip at the foot of the hero. */
-function renderStackStrip(): string {
-  const tiles = stack.marks
-    .map(
-      (m) =>
-        `<li class="logo"><img src="/logos/${m.slug}.png" alt="" width="36" height="36" loading="lazy" decoding="async" /><span>${escape(m.label)}</span></li>`,
-    )
-    .join('');
-
-  return `<div class="hero__stack" aria-label="Stack">
-      <p class="hero__stack-label">${escape(stack.standfirst)}</p>
-      <div class="marquee">
-        <ul class="marquee__track">${tiles}</ul>
-        <ul class="marquee__track" aria-hidden="true">${tiles}</ul>
-      </div>
-    </div>`;
-}
-
-/* ------------------------------------------------------------- track record */
-
-function renderTrack(): string {
-  const entries = timeline
-    .map(
-      (e) => `
-      <li class="track" data-reveal>
-        <div class="track__impact"><img class="track__org track__org--${e.org}" src="/logos/${e.org}.svg" alt="${e.org === 'wavestone' ? 'Wavestone' : 'Hugging Face'}" height="22" loading="lazy" /><strong>${escape(e.impact.value)}</strong><span>${escape(e.impact.label)}</span></div>
-        <div class="track__main">
-          <p class="track__meta">${escape(e.year)} · ${escape(e.context)}${e.accolade ? ` <span class="badge badge--star">${escape(e.accolade)}</span>` : ''}</p>
-          <h3 class="track__title">${escape(e.title)}</h3>
-          <details class="story story--inline">
-            <summary>Details</summary>
-            <p>${escape(e.body)}</p>
-          </details>
-          ${chips(e.stack)}
-        </div>
-      </li>`,
-    )
-    .join('');
-
-  return section({
-    id: 'track-record',
-    index: '04',
-    eyebrow: 'Before Snetor',
-    title: 'Four years shipping GenAI for large enterprises.',
-    lede: 'At Wavestone, from first MVP to production, with the executive committee in the room.',
-    body: `<ol class="tracks">${entries}</ol>`,
-  });
-}
-
-/* ----------------------------------------------------------------- notes -- */
 
 function renderNotes(): string {
-  const items = notes
+  const items = perspectives
     .map(
       (n) => `
-      <details class="note" data-reveal>
-        <summary>
-          <span class="note__title">${escape(n.title)}</span>
-          <span class="note__standfirst">${escape(n.standfirst)}</span>
-        </summary>
-        <div class="note__body">${n.body.map((p) => `<p>${escape(p)}</p>`).join('')}</div>
-      </details>`,
+    <details class="note" data-reveal>
+      <summary><span class="note__title">${escape(n.title)}</span><span class="note__standfirst">${escape(n.lead)}</span></summary>
+      <div class="note__body"><p>${escape(n.body)}</p></div>
+    </details>`,
     )
     .join('');
-
   return section({
     id: 'notes',
-    index: '05',
-    eyebrow: 'Point of view',
-    title: 'What I keep having to argue.',
-    body: `<div class="notes">${items}</div>`,
-  });
-}
-
-/* ------------------------------------------------------------------- oss -- */
-
-function renderProjects(): string {
-  const cards = projects
-    .map(
-      (p) => `
-      <article class="repo" data-reveal data-spotlight>
-        <p class="repo__name"><a href="${p.repo}">${escape(p.name)} <span aria-hidden="true">↗</span></a></p>
-        <p class="repo__blurb">${escape(p.blurb)}</p>
-        ${chips(p.stack)}
-      </article>`,
-    )
-    .join('');
-
-  return section({
-    id: 'side-projects',
     index: '06',
-    eyebrow: 'Side projects',
-    title: 'Built on weekends, used by real people.',
-    body: `<div class="repos">${cards}</div>`,
+    eyebrow: 'Field notes',
+    title: ['Three', 'decisions'],
+    body: `<div class="notes">${items}</div>`,
   });
 }
 
@@ -392,7 +188,7 @@ function renderContact(): string {
   const education = credentials.education
     .map(
       (e) =>
-        `<li>${ISSUER_LOGO[e.school] ? `<img src="/logos/${ISSUER_LOGO[e.school]}" alt="" width="28" height="28" loading="lazy" />` : '<span class="cred__blank"></span>'}<span>${escape(e.school)} — ${escape(e.degree)}</span><span class="muted">${e.year} · ${escape(e.detail)}</span></li>`,
+        `<li>${ISSUER_LOGO[e.school] ? `<img src="/logos/${ISSUER_LOGO[e.school]}" alt="" width="28" height="28" loading="lazy" />` : '<span class="cred__blank"></span>'}<span>${escape(e.school)} — ${escape(e.degree)}</span><span class="muted">${e.year}</span></li>`,
     )
     .join('');
 
@@ -400,20 +196,20 @@ function renderContact(): string {
     id: 'contact',
     index: '07',
     eyebrow: 'Contact',
-    title: 'Let’s talk.',
-    lede: contact.body,
+    title: ['Let’s', 'talk.'],
+    lede: 'Get in touch about enterprise AI, infrastructure or governance.',
     body: `
       <div class="contact">
         <div class="contact__links" data-reveal>
-          <a class="btn btn--primary" href="mailto:${meta.email}">${escape(meta.email)}</a>
-          <a class="btn" href="${meta.linkedin}" rel="me">LinkedIn</a>
-          <a class="btn" href="${meta.github}" rel="me">GitHub</a>
+          <a class="focus-link" href="mailto:${meta.email}">${escape(meta.email)} ${external}</a>
+          <a class="quiet-link" href="${meta.linkedin}" rel="me">LinkedIn ${external}</a>
+          <a class="quiet-link" href="${meta.github}" rel="me">GitHub ${external}</a>
         </div>
-        <div class="creds" data-reveal>
+        <details class="story credentials"><summary>Credentials</summary><div class="creds">
           <div><h3>Certifications</h3><ul>${certs}</ul></div>
           <div><h3>Education</h3><ul>${education}</ul></div>
-        </div>
-        <p class="muted contact__hint">${escape(contact.cvHint)}</p>
+        </div></details>
+        <p class="muted contact__hint">Print this page for my CV.</p>
       </div>`,
   });
 }
@@ -422,10 +218,11 @@ function renderContact(): string {
 
 function renderTopbar(): string {
   const links = [
-    ['activity', 'Activity'],
+    ['track-record', 'Timeline'],
     ['work', 'Work'],
     ['approach', 'Approach'],
-    ['track-record', 'Before'],
+    ['side-projects', 'Hackathon'],
+    ['activity', 'Activity'],
     ['notes', 'Notes'],
     ['contact', 'Contact'],
   ]
@@ -434,8 +231,10 @@ function renderTopbar(): string {
 
   return `<div class="progress" aria-hidden="true"></div>
   <div class="topbar" data-visible="false">
-    <a class="topbar__name" href="#top">${escape(meta.name)}</a>
-    <nav class="topbar__nav" aria-label="Sections">${links}</nav>
+    <a class="topbar__name" href="#top">${signature}${escape(meta.name)}</a>
+    <nav class="topbar__nav" id="sections" aria-label="Sections">${links}</nav>
+    <button id="motion" hidden>Pause</button>
+    <button id="menu" aria-expanded="false" aria-controls="sections" hidden>Menu</button>
   </div>`;
 }
 
@@ -443,18 +242,20 @@ export function renderBody(): string {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
   ${renderTopbar()}
+  <div id="stage"><canvas aria-hidden="true"></canvas></div>
   ${renderHero()}
   <main id="main">
-    ${renderActivity()}
+    ${renderTrack()}
     ${renderWork()}
     ${renderApproach()}
-    ${renderTrack()}
-    ${renderNotes()}
     ${renderProjects()}
+    ${renderActivity()}
+    ${renderNotes()}
     ${renderContact()}
   </main>
   <footer class="shell colophon">
     <p>${escape(meta.name)} · ${escape(meta.location)}</p>
-    <p class="muted">Built with TypeScript and raw WebGL2. No analytics, no cookies.</p>
+    <p class="muted">Built with TypeScript and WebGL2. No analytics, no cookies.</p>
+    <a href="#top" class="return-link" aria-label="Return to top">${arrow}</a>
   </footer>`;
 }

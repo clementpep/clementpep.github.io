@@ -24,7 +24,7 @@
     <!-- Marks the document as scripted before first paint, so the reveal
          rules only ever hide content in a browser that can un-hide it. -->
     <script>
-      document.documentElement.classList.add('js');
+      document.documentElement.classList.add('js','assembling');setTimeout(() => document.documentElement.classList.remove('assembling'),4500);
     </script>
   </head>
   <body>

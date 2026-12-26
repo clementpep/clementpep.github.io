@@ -1,7 +1,7 @@
 import { formatDate, formatNumber, monthStarts, type RangeStats } from '../data/activity.ts';
 
 /**
- * The contribution calendar as a 3D city, on raw WebGL2 like the hero.
+ * The contribution calendar as a 3D city, using raw WebGL2.
  *
  * One instanced draw: a unit box drawn once per day, scaled by that day's
  * count. Heights grow in a diagonal wave whenever a range is shown. Picking is
@@ -9,14 +9,14 @@ import { formatDate, formatNumber, monthStarts, type RangeStats } from '../data/
  * move is cheaper than a second render pass and keeps the shader trivial.
  */
 
-/** GitHub's dark-theme ramp, with level 0 lifted to read on the page ground. */
+/** The five luminance levels match the native SVG fallback in core.css. */
 const LEVELS: [number, number, number][] = (
   [
-    [0x1b, 0x22, 0x1f],
-    [0x0e, 0x44, 0x29],
-    [0x00, 0x6d, 0x32],
-    [0x26, 0xa6, 0x41],
-    [0x39, 0xd3, 0x53],
+    [0x2a, 0x25, 0x21],
+    [0x79, 0x42, 0x2f],
+    [0xb2, 0x60, 0x3c],
+    [0xe3, 0x95, 0x5d],
+    [0xf5, 0xd7, 0xb3],
   ] as const
 ).map(([r, g, b]) => [r / 255, g / 255, b / 255]);
 
@@ -70,7 +70,7 @@ void main() {
   // Sides darken towards the ground: a cheap stand-in for occlusion.
   float occlusion = vNormal.y > 0.5 ? 1.0 : mix(0.55, 1.0, vY);
   vec3 color = vColor * (0.42 + 0.7 * diffuse) * occlusion;
-  color = mix(color, vec3(0.85, 1.0, 0.88), clamp(vGlow, 0.0, 1.0) * 0.55);
+  color = mix(color, vec3(1.0, 0.91, 0.78), clamp(vGlow, 0.0, 1.0) * 0.55);
   outColor = vec4(color, 1.0);
 }`;
 
@@ -218,7 +218,7 @@ interface Cell {
 export function createMap(
   canvas: HTMLCanvasElement,
   overlay: { tooltip: HTMLElement; labels: HTMLElement },
-  options: { reducedMotion: boolean; today: string },
+  options: { today: string },
 ): MapHandle | null {
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: true, premultipliedAlpha: true });
   if (!gl) return null;
@@ -277,6 +277,14 @@ export function createMap(
   let raf = 0;
   let active = false;
   let disposed = false;
+  const paused = () => document.documentElement.hasAttribute('data-paused');
+  const redraw = () => {
+    if (active && !disposed) loop();
+  };
+  const motion = new MutationObserver(redraw);
+  motion.observe(document.documentElement, { attributes: true, attributeFilter: ['data-paused'] });
+  const dimensions = new ResizeObserver(redraw);
+  dimensions.observe(canvas);
 
   function show(range: RangeStats): void {
     const max = Math.max(1, range.best.count);
@@ -314,7 +322,7 @@ export function createMap(
       return { el, x: m.week - halfW };
     });
 
-    shownAt = performance.now() - (options.reducedMotion ? 10_000 : 0);
+    shownAt = performance.now() - (paused() ? 10_000 : 0);
     if (active) loop();
   }
 
@@ -339,7 +347,7 @@ export function createMap(
     const narrow = aspect < 1.3;
     const dist = (narrow ? 52 : Math.max(18, Math.min(140, fit))) / zoom;
     let y = yaw + (narrow ? -0.62 : 0);
-    if (!options.reducedMotion && now - lastInteraction > 3500) {
+    if (!paused() && now - lastInteraction > 3500) {
       y += Math.sin((now - shownAt) / 1000 * 0.18) * 0.28;
     }
     const eye = [
@@ -360,7 +368,7 @@ export function createMap(
   function frame(now: number): void {
     if (!resize()) return;
     camera(now);
-    const t = (now - shownAt) / 1000;
+    const t = paused() ? WAVE + GROW : (now - shownAt) / 1000;
 
     gl!.viewport(0, 0, canvas.width, canvas.height);
     gl!.clearColor(0, 0, 0, 0);
@@ -388,8 +396,9 @@ export function createMap(
     cancelAnimationFrame(raf);
     const tick = (now: number) => {
       if (!active || disposed) return;
+      if (paused()) shownAt = Math.min(shownAt, now - (WAVE + GROW) * 1000);
       frame(now);
-      raf = requestAnimationFrame(tick);
+      if (!paused()) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
   }
@@ -407,7 +416,7 @@ export function createMap(
     const o = [a[0] / a[3], a[1] / a[3], a[2] / a[3]];
     const e = [b[0] / b[3], b[1] / b[3], b[2] / b[3]];
     const d = [e[0]! - o[0]!, e[1]! - o[1]!, e[2]! - o[2]!];
-    const t = (performance.now() - shownAt) / 1000;
+    const t = paused() ? WAVE + GROW : (performance.now() - shownAt) / 1000;
     const half = FOOTPRINT / 2;
     let best = -1;
     let bestT = Infinity;
@@ -442,6 +451,7 @@ export function createMap(
 
   function showTooltip(index: number, clientX: number, clientY: number): void {
     hover = index;
+    if (paused()) redraw();
     const tip = overlay.tooltip;
     if (index < 0) {
       tip.hidden = true;
@@ -497,6 +507,7 @@ export function createMap(
   const onWheel = (event: WheelEvent) => {
     if (!event.ctrlKey) return;
     event.preventDefault();
+    if (paused()) redraw();
     zoom = Math.min(2.6, Math.max(0.7, zoom * Math.exp(-event.deltaY * 0.0025)));
     lastInteraction = performance.now();
   };
@@ -516,6 +527,7 @@ export function createMap(
     pitch = DEFAULT_PITCH;
     zoom = 1;
     lastInteraction = -Infinity;
+    if (paused()) redraw();
   }
 
   return {
@@ -528,6 +540,8 @@ export function createMap(
     },
     dispose() {
       disposed = true;
+      dimensions.disconnect();
+      motion.disconnect();
       cancelAnimationFrame(raf);
       canvas.removeEventListener('pointerdown', onDown);
       canvas.removeEventListener('pointermove', onMove);

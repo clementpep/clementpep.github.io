@@ -10,10 +10,17 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
+import { makeStudies } from './illustrations/generate.mjs';
+await makeStudies();
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-const { renderBody } = await import(new URL('../src/sections/render.ts', import.meta.url).href);
-const { meta } = await import(new URL('../src/data/content.ts', import.meta.url).href);
+const { renderBody } = await import(
+  new URL('../src/sections/render.ts', import.meta.url).href
+);
+const { meta } = await import(
+  new URL('../src/data/content.ts', import.meta.url).href
+);
 
 const title = `${meta.name} — ${meta.role}, ${meta.company}`;
 
@@ -36,7 +43,10 @@ const jsonLd = {
   ],
 };
 
-const template = await readFile(resolve(root, 'src/index.template.html'), 'utf8');
+const template = await readFile(
+  resolve(root, 'src/index.template.html'),
+  'utf8',
+);
 
 const html = template
   .replaceAll('__TITLE__', title)
@@ -46,4 +56,6 @@ const html = template
 
 await writeFile(resolve(root, 'index.html'), html, 'utf8');
 
-console.log(`prerender: index.html written (${(html.length / 1024).toFixed(1)} kB)`);
+console.log(
+  `prerender: index.html written (${(html.length / 1024).toFixed(1)} kB)`,
+);

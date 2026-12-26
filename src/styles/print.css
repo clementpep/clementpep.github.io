@@ -19,8 +19,10 @@
     --bone: #121417;
     --bone-muted: #34383d;
     --bone-dim: #5d636a;
-    --accent: #1a7f37;
-    --accent-wash: #e6f4ea;
+    --accent: #8d4526;
+    --emerald: #d97757;
+    --navy: #283032;
+    --accent-wash: #fae9df;
     --amber: #8a6100;
     --amber-wash: #fbf2da;
     --space-3xl: 1.2rem;
@@ -50,6 +52,7 @@
   .story summary,
   .note summary::after,
   .contact__hint,
+  .return-link,
   .colophon {
     display: none !important;
   }
@@ -64,9 +67,94 @@
     animation: none !important;
   }
 
+  .section__head {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+  .card__logos {
+    display: none;
+  }
+  .levers {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lever {
+    background: transparent;
+    border-radius: 0;
+    border-top: 1px solid var(--accent);
+  }
+  .lever,
+  .lever * {
+    color: var(--bone);
+  }
+  .map,
+  .levers {
+    break-inside: avoid;
+  }
+  .map .b {
+    scale: 1 !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
   .hero {
     min-height: 0;
     padding: 0;
+  }
+
+  .hero__eyebrow span::before {
+    content: ' / ';
+  }
+
+  .bento,
+  .note summary,
+  .repo,
+  .track,
+  .note__standfirst {
+    display: block;
+  }
+
+  .card,
+  .repo,
+  .note,
+  .track {
+    margin-bottom: 1.2rem;
+    padding: 0.8rem 0;
+    border: 0;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+  }
+
+  .card__top,
+  .card__title,
+  .repo__name,
+  .note__title {
+    margin-bottom: 0.4rem;
+  }
+
+  .card__kpi,
+  .card__title,
+  .repo__name,
+  .note__title {
+    font-size: 12pt;
+  }
+
+  .story dl,
+  .note__body {
+    display: block;
+    margin-top: 0.6rem;
+    max-width: none;
+  }
+
+  .story dt {
+    margin-top: 0.4rem;
+  }
+
+  .note__standfirst {
+    margin-top: 0.3rem;
+    font-style: italic;
+  }
+
+  details::details-content {
+    content-visibility: visible;
   }
 
   .hero__title {

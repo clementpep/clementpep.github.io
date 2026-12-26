@@ -1,0 +1,796 @@
+.core-ui {
+  display: none;
+}
+@media screen {
+  .assembling body > :not(.topbar, #stage) {
+    visibility: hidden;
+  }
+  .assembling .topbar :is(nav, button) {
+    visibility: hidden;
+  }
+  .assembling #stage::before {
+    content: '';
+    position: fixed;
+    left: 50%;
+    top: 44%;
+    width: 18px;
+    height: 18px;
+    border: 1px solid var(--accent);
+    rotate: 45deg;
+    translate: -50% -50%;
+  }
+  .core-active,
+  .core-active body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    scroll-padding: 0;
+  }
+  .core-active {
+    --pad: clamp(20px, 4vw, 85px);
+    --header: clamp(72px, 11dvh, 115px);
+    --footpad: clamp(9px, 3.8dvh, 48px);
+    --rim: #966c4b;
+    --reader: 46vw;
+    --line: #544130;
+    --glint: #edb480;
+  }
+  .core-active .core-ui {
+    display: flex;
+  }
+  .core-active
+    :is(#sections, #menu, .progress, .colophon, .hero__cta, .descent) {
+    display: none !important;
+  }
+  .core-active .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: start;
+    padding: 0 var(--pad);
+    gap: 0;
+    background: linear-gradient(to bottom, #090d0fe0, transparent);
+    pointer-events: none;
+    z-index: 10;
+  }
+  .core-active .topbar > * {
+    pointer-events: auto;
+  }
+  .core-active .topbar__name {
+    margin: 0;
+    gap: 0.56em;
+    font-size: clamp(1.48rem, 2.1vw, 2.3rem);
+    color: #f8eede;
+  }
+  .core-active .byline {
+    align-items: center;
+    gap: 1.55vw;
+    color: var(--bone-muted);
+    font-size: clamp(0.65rem, 0.79vw, 0.82rem);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .core-active .byline::before {
+    content: '';
+    height: 1px;
+    width: 2.7vw;
+    margin-left: 1.65vw;
+    background: var(--rim);
+  }
+  #guide {
+    margin-left: auto;
+    justify-content: center;
+    align-items: center;
+    color: var(--accent-strong);
+    font: italic 500 1.53rem/1 var(--serif);
+    width: 44px;
+    border-radius: 50%;
+  }
+  .core-active #motion {
+    margin-left: 0.5rem;
+  }
+  .core-active #motion::after {
+    border-color: var(--rim);
+  }
+  .core-active #motion:hover::after {
+    border-color: var(--bone);
+  }
+  #guide:hover {
+    color: white;
+  }
+  .core-active #stage {
+    position: fixed;
+    inset: 0;
+    cursor: grab;
+    isolation: isolate;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  #stage canvas {
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  #stage {
+    overflow: clip;
+  }
+  #stage [data-item] {
+    will-change: transform;
+  }
+  .core-active #main:focus-visible {
+    outline: none;
+  }
+  .core-active #main:focus-visible .section__head::before {
+    content: '';
+    position: absolute;
+    left: 1.75vw;
+    width: 1px;
+    height: 2.5rem;
+    background: var(--rim);
+  }
+  .core-active #main .section__head {
+    position: static;
+  }
+  html[data-view='seed'] #stage[data-close] .opening {
+    opacity: 0;
+    transform: translateY(12px);
+    visibility: hidden;
+  }
+  #stage .opening {
+    transition:
+      opacity 0.42s,
+      transform 0.52s,
+      visibility 0s 0.4s;
+  }
+  .core-active #stage .facet:focus-visible {
+    outline-offset: 3px;
+  }
+  .core-active #stage .facet:focus:not(:focus-visible)::before {
+    border-color: transparent;
+  }
+  .core-active #stage .facet span {
+    font-variant-numeric: lining-nums;
+  }
+  #stage[data-grab],
+  #stage[data-grab] * {
+    cursor: grabbing !important;
+  }
+  #stage::after {
+    content: '';
+    position: absolute;
+    inset: 72% 0 0;
+    pointer-events: none;
+    background: linear-gradient(to top, #090d0ff2, transparent);
+  }
+  .core-active #stage::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--veil, 0);
+  }
+  .core-active #stage::after {
+    opacity: calc(1 - var(--veil, 0));
+  }
+  html[data-view='seed'] #stage::after {
+    background: linear-gradient(to top, #090d0ff7, #090d0f82 68%, transparent);
+  }
+  #stage button {
+    color: var(--accent-strong);
+    touch-action: none;
+    z-index: 2;
+  }
+  #stage :is(.facet, #seed, #return-core, [data-item]) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    padding: 0;
+    border-radius: 50%;
+  }
+  #stage :is(#seed, #return-core) {
+    cursor: pointer;
+    z-index: 1;
+  }
+  #stage :is(#seed, #return-core):focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 7px;
+  }
+  .opening {
+    pointer-events: none;
+    position: absolute;
+    z-index: 2;
+    left: 0;
+    right: 0;
+    top: 74%;
+    text-align: center;
+    transition:
+      opacity 0.4s,
+      transform 0.6s;
+    text-shadow:
+      0 2px 6px var(--ink),
+      0 0 32px var(--ink);
+  }
+  .opening h1 {
+    font: 500 clamp(54px, min(6.6vw, 9.3dvh), 124px)/1 var(--serif);
+    letter-spacing: -0.05em;
+  }
+  .opening i,
+  #how i {
+    color: var(--accent-strong);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+  }
+  #invitation {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    gap: 1rem;
+    margin-top: 1.65dvh;
+    font: 550 clamp(10px, 0.8vw, 13px)/1.2 var(--font-text);
+    color: var(--accent-strong);
+    text-transform: uppercase;
+    letter-spacing: 0.21em;
+    text-shadow: 0 1px 5px var(--ink);
+  }
+  #invitation svg {
+    width: 13px;
+    height: auto;
+    fill: var(--accent);
+    transition: transform 0.65s;
+  }
+  #seed:is(:hover, :focus-visible) ~ .opening #invitation svg,
+  #invitation:hover svg {
+    transform: rotate(0.25turn) scale(1.35);
+  }
+  #instrument {
+    position: fixed;
+    z-index: 5;
+    pointer-events: none;
+    bottom: var(--footpad);
+    left: var(--pad);
+    right: var(--pad);
+    align-items: center;
+    justify-content: space-between;
+  }
+  #instruction,
+  #instruction > span,
+  .lens {
+    display: flex;
+    align-items: center;
+  }
+  #instruction {
+    gap: clamp(16px, 2.15vw, 36px);
+    font-size: clamp(0.74rem, 0.92vw, 0.91rem);
+    font-weight: 470;
+    color: #d4c8b9;
+  }
+  #instruction > span {
+    gap: 0.6rem;
+    white-space: nowrap;
+  }
+  #instruction svg {
+    width: 19px;
+    color: var(--accent);
+  }
+  .lens {
+    pointer-events: auto;
+  }
+  .lens button {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    min-width: 44px;
+    color: var(--accent-strong);
+  }
+  .lens button:hover {
+    color: white;
+  }
+  .lens svg {
+    width: 19px;
+  }
+  #origin {
+    font: 500 1.07rem/1 var(--serif);
+    font-variant-numeric: lining-nums;
+    color: var(--bone);
+  }
+  #back {
+    position: fixed;
+    left: var(--pad);
+    top: var(--header);
+    height: 44px;
+    align-items: center;
+    gap: 12px;
+    z-index: 6;
+    color: var(--accent-strong);
+    font: 500 1.3rem/1 var(--serif);
+    letter-spacing: -0.02em;
+  }
+  #back svg {
+    width: 21px;
+    transition: transform 0.3s;
+  }
+  #back:hover svg {
+    transform: translateX(-4px);
+  }
+  html[data-view='seed'] #back,
+  html:not([data-view='seed']) #seed,
+  html.core-active:not([data-view='chapter']) #main:not([data-present]),
+  html.core-active:not([data-view='chapter'])
+    :is(#stones, #return-core, #entry-name),
+  #instrument[data-docked] #instruction {
+    display: none;
+  }
+  #instrument[data-docked] {
+    justify-content: flex-end;
+  }
+  .core-active #stage::before {
+    background:
+      linear-gradient(
+        90deg,
+        var(--ink) 0%,
+        #090d0ffe 37%,
+        #090d0ff2 43%,
+        transparent 55%
+      ),
+      linear-gradient(0deg, #090d0ff2, transparent 17%);
+  }
+  html[data-folding][data-view='seed'] .opening,
+  html:not([data-view='seed']) .opening {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(15px);
+    transition:
+      opacity 0.3s,
+      transform 0.4s,
+      visibility 0s 0.4s;
+  }
+  html[data-folding][data-view='seed'] .opening button,
+  html:not([data-view='seed']) .opening button {
+    pointer-events: none;
+  }
+  #atlas,
+  #stones {
+    transition:
+      opacity 0.42s,
+      visibility 0s;
+  }
+  #atlas[inert],
+  #stones[inert] {
+    transition:
+      opacity 0.2s,
+      visibility 0s 0.2s;
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+  }
+  html[data-folding] #main {
+    pointer-events: none;
+  }
+  html[data-paused] :is(#atlas, #stones, #stage .opening) {
+    transition: none;
+  }
+  .facet {
+    will-change: transform;
+    pointer-events: auto;
+    isolation: isolate;
+    cursor: pointer;
+  }
+  .facet::before {
+    position: absolute;
+    content: '';
+    inset: -9%;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    transition:
+      transform 0.4s,
+      border-color 0.47s;
+    transform: scale(0.7);
+  }
+  .facet:is(:hover, :focus-visible)::before {
+    border-color: #f5d7b399;
+    transform: scale(1.08);
+  }
+  .facet span {
+    display: flex;
+    gap: 0.48em;
+    align-items: baseline;
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 4px);
+    translate: calc(-50% + var(--label-shift, 0px)) 0;
+    font: 500 clamp(1.42rem, 2vw, 2.4rem)/1.12 var(--serif);
+    white-space: nowrap;
+    color: #fff4e2;
+    letter-spacing: -0.023em;
+    padding: 4px 8px 8px;
+    text-shadow:
+      0 1px 5px #090d0f,
+      0 0 15px #090d0f,
+      0 1px 5px #090d0f;
+  }
+  .facet small {
+    font: 500 0.54em/1 var(--serif);
+    font-variant-numeric: lining-nums;
+    letter-spacing: 0.035em;
+    color: var(--glint);
+  }
+  .facet span:after {
+    content: '';
+    height: 1px;
+    left: 8px;
+    right: 8px;
+    transform: scaleX(0);
+    background: var(--rim);
+    bottom: 1px;
+    position: absolute;
+    transition: transform 0.35s;
+  }
+  .facet:is(:hover, :focus-visible) span:after {
+    transform: scaleX(1);
+  }
+  #portrait span {
+    font-style: italic;
+    color: var(--accent-strong);
+  }
+  #entry-name {
+    opacity: var(--reading, 0);
+    position: absolute;
+    bottom: 6%;
+    left: 49%;
+    right: 12%;
+    text-align: center;
+    text-wrap: balance;
+    font: italic 500 clamp(1.22rem, 1.52vw, 1.67rem)/1.17 var(--serif);
+    color: var(--accent-strong);
+    z-index: 2;
+    pointer-events: none;
+  }
+  #stage button[data-item] {
+    font: 500 1rem/1 var(--serif);
+    font-variant-numeric: lining-nums;
+    isolation: isolate;
+  }
+  #stage button[data-item]::before {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 1px solid var(--rim);
+    background: #100f0fee;
+    border-radius: 50%;
+    z-index: -1;
+  }
+  #stage button[data-item]::after {
+    content: '';
+    position: absolute;
+    bottom: 50%;
+    left: 1px;
+    width: calc(100% - 2px);
+    height: var(--lead);
+    background: linear-gradient(
+        transparent 8px,
+        #f6c99185 9px,
+        #f6c99166 calc(100% - 17px),
+        transparent calc(100% - 16px)
+      )
+      center/1px 100% no-repeat;
+  }
+  #stage [data-item][data-below]::after {
+    top: 50%;
+    bottom: auto;
+    transform: scaleY(-1);
+  }
+  #stage button[data-item]:is([data-active], :hover, :focus-visible) {
+    color: var(--ink);
+  }
+  #stage button[data-item]:is([data-active], :hover, :focus-visible)::before {
+    background: var(--accent-strong);
+  }
+  .core-active #main {
+    position: fixed;
+    z-index: 4;
+    inset: calc(var(--header) + 60px) auto 0 0;
+    width: var(--reader);
+    opacity: var(--reading, 0);
+    translate: 0 calc(17px * (1 - var(--reading, 0)));
+    overflow: auto;
+    padding: 0 0 max(6rem, 15vh) var(--pad);
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: #694c36 transparent;
+    mask-image: linear-gradient(
+      transparent,
+      #000 15px,
+      #000 calc(100% - 30px),
+      transparent
+    );
+    outline-offset: -3px;
+  }
+  .core-active #main > :not([data-reading]) {
+    display: none;
+  }
+  .core-active #main .shell {
+    margin: 0;
+    width: 100%;
+    padding-right: clamp(14px, 2.2vw, 38px);
+  }
+  .core-active #main > .section,
+  .core-active #main > .hero {
+    margin: 0;
+    padding: 1.8rem 0 0;
+    min-height: 0;
+  }
+  .core-active #main .intro {
+    padding: 0;
+    min-height: 0;
+  }
+  .core-active .intro__foot {
+    position: static;
+    width: auto;
+    height: auto;
+    margin-top: 2rem;
+  }
+  .core-active .hero__title {
+    font-size: 5.15vw;
+  }
+  .core-active .section__title {
+    font-size: clamp(2.55rem, 4.05vw, 5.75rem);
+  }
+  #how {
+    width: min(90vw, 31rem);
+    max-height: 87dvh;
+    margin: auto;
+    padding: clamp(1.35rem, 4vw, 2.7rem);
+    background: #111416;
+    border: 1px solid #6f5440;
+    color: var(--bone-muted);
+  }
+  #how::backdrop {
+    background: #030507bc;
+  }
+  #how h2 {
+    color: var(--bone);
+    font: 500 clamp(1.9rem, 4vw, 2.75rem)/1.05 var(--serif);
+    letter-spacing: -0.03em;
+  }
+  #how form {
+    float: right;
+    margin: -0.6rem -0.7rem 0 0;
+  }
+  #how button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    color: var(--accent);
+  }
+  #how p {
+    font-size: 1rem;
+    margin-top: 1.2rem;
+  }
+  @media (max-width: 1050px) {
+    #instruction > span:last-child {
+      display: none;
+    }
+    #instruction {
+      gap: 14px;
+    }
+    .core-active #main .card {
+      grid-template-columns: 1fr;
+    }
+    .core-active #main .card__kpi-label {
+      border: 0;
+      padding: 0;
+    }
+  }
+  @media (max-width: 860px) and (orientation: portrait) {
+    .core-active {
+      --pad: 5.3vw;
+      --header: clamp(60px, 10dvh, 86px);
+      --reader: 100%;
+      --footpad: max(14px, env(safe-area-inset-bottom));
+    }
+    .core-active .byline {
+      position: absolute;
+      top: calc(50% + 13px);
+      left: calc(var(--pad) + 46px);
+      font-size: 9px;
+      letter-spacing: 0.1em;
+    }
+    .core-active .byline::before {
+      display: none;
+    }
+    .core-active .topbar__name {
+      font-size: 1.49rem;
+      gap: 0.47em;
+      padding-bottom: 15px;
+      margin-top: 8px;
+    }
+    .core-active .topbar__name .signature {
+      margin-top: 11px;
+      width: 35px;
+    }
+    .core-active #motion {
+      margin-left: 0;
+    }
+    .opening {
+      top: 68%;
+    }
+    .opening h1 {
+      max-width: 90vw;
+      margin: auto;
+      font-size: clamp(2.05rem, 9.56vw, 4.7rem);
+    }
+    #invitation {
+      font-size: 10px;
+      gap: 0.7rem;
+      letter-spacing: 0.15em;
+      margin-top: 1dvh;
+    }
+    .facet span {
+      font-size: clamp(1.1rem, 4.55vw, 1.5rem);
+      gap: 0.26em;
+    }
+    #back {
+      font-size: 1.07rem;
+      gap: 8px;
+    }
+    #back svg {
+      width: 18px;
+    }
+    .core-active #main {
+      top: 47dvh;
+      padding: 0 var(--pad) 90px;
+      background: var(--ink);
+    }
+    .core-active #main .shell {
+      padding: 0;
+    }
+    .core-active #main .section__title {
+      font-size: clamp(2.4rem, 9.55vw, 4.2rem);
+    }
+    .core-active #main .hero__title {
+      font-size: 11.2vw;
+    }
+    .core-active #main .intro__foot {
+      margin-top: 1.3rem;
+    }
+    .core-active #stage::before {
+      background: linear-gradient(180deg, transparent 37%, var(--ink) 47%);
+    }
+    #instrument[data-docked] {
+      top: var(--header);
+      bottom: auto;
+      right: 8px;
+    }
+    html[data-view='chapter'] #entry-name {
+      display: none;
+    }
+    #instruction > span:not(:first-child) {
+      display: none;
+    }
+    .lens button {
+      min-width: 39px;
+    }
+    #stage button[data-item]::before {
+      inset: 5px;
+    }
+  }
+  @media (max-height: 620px) {
+    .core-active {
+      --header: 56px;
+      --footpad: 3px;
+    }
+    #back {
+      font-size: 1.05rem;
+    }
+    #entry-name {
+      display: none;
+    }
+    .opening {
+      top: 73%;
+    }
+    .opening h1 {
+      font-size: 8dvh;
+    }
+    #invitation {
+      min-height: 34px;
+      margin: 0;
+      font-size: 9px;
+    }
+    #instruction > span:not(:first-child) {
+      display: none;
+    }
+    .facet span {
+      font-size: 1.12rem;
+      top: 90%;
+    }
+    .core-active #main {
+      inset-block-start: 99px;
+    }
+  }
+  @media (max-width: 860px) and (max-height: 620px) and (orientation: portrait) {
+    .core-active #main {
+      top: 48dvh;
+    }
+  }
+  @media (max-width: 720px) and (orientation: landscape) {
+    .core-active .byline {
+      display: none;
+    }
+    #instruction {
+      display: none;
+    }
+    #instrument {
+      justify-content: flex-end;
+    }
+  }
+  @media (pointer: coarse) {
+    #instruction > span:nth-child(2) {
+      display: none;
+    }
+  }
+}
+
+@media screen {
+  #stage[data-pressing] #seed::before {
+    content: '';
+    position: absolute;
+    inset: 2%;
+    border: 1px solid #ffd3a89e;
+    border-radius: 50%;
+    animation: pulse 0.66s cubic-bezier(0.17, 0.55, 0.3, 1) both;
+  }
+  @keyframes pulse {
+    0% {
+      opacity: 0;
+      transform: scale(0.72);
+    }
+    55% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: scale(1.16);
+    }
+  }
+  #lift-hint {
+    display: none;
+  }
+  [data-lifting] #lift-hint {
+    display: block;
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    bottom: 9dvh;
+    translate: -50% 0;
+    font: italic 500 clamp(1.45rem, 2.4vw, 2.7rem)/1.2 var(--serif);
+    color: var(--accent-strong);
+    text-shadow: 0 2px 6px var(--ink);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  [data-lifting] .opening {
+    opacity: 0;
+    visibility: hidden;
+  }
+  @media (pointer: coarse) and (max-width: 860px) and (orientation: portrait) {
+    #instruction {
+      display: grid;
+      gap: 4px;
+    }
+    #instruction > span:nth-child(2) {
+      display: flex;
+    }
+  }
+  @media (max-width: 355px) {
+    .core-active .topbar__name {
+      font-size: 1.2rem;
+    }
+    .core-active .byline {
+      left: calc(var(--pad) + 44px);
+    }
+  }
+}
