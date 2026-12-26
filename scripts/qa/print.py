@@ -1,0 +1,67 @@
+"""Export each three-page résumé and ensure the print job leaves the reader intact."""
+
+import argparse
+import shutil
+import subprocess
+from pathlib import Path
+
+from explore import local_url
+from playwright.sync_api import sync_playwright
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--preview", type=local_url, default="http://localhost:3000/")
+    parser.add_argument("--out", type=Path, required=True)
+    opt = parser.parse_args()
+    opt.out.mkdir(exist_ok=True, parents=True)
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(
+            executable_path=shutil.which("chromium"),
+            args=["--enable-unsafe-swiftshader", "--disable-gpu-compositing"],
+        )
+        for lang in ("en", "es", "fr"):
+            page = browser.new_page(
+                viewport={"width": 1440, "height": 900}, reduced_motion="reduce"
+            )
+            page.goto(opt.preview + (lang + "/" if lang != "en" else "") + "#profile")
+            page.wait_for_selector("#top[data-reading]")
+            page.evaluate("document.fonts.ready")
+            page.locator(".headshot").evaluate("el=>el.decode()")
+            file = opt.out / f"Clement-Peponnet-{lang.upper()}.pdf"
+            assert not file.exists(), file
+            page.pdf(path=file, print_background=True, prefer_css_page_size=True)
+            page.wait_for_function(
+                'document.querySelectorAll("details[open]").length === 0'
+            )
+            assert page.locator("#top[data-reading]").count() == 1
+            if shutil.which("pdftotext"):
+                pages = (
+                    subprocess.check_output(["pdftotext", "-layout", file, "-"])
+                    .decode()
+                    .split("\f")
+                )
+                assert len([p for p in pages if p.strip()]) == 3
+                for n, terms in enumerate(
+                    [
+                        ["clément.peponnet@gmail.com", "Wavestone", "CAC 40"],
+                        ["Snetor AI Hub", "PIM", "Microsoft × ENGIE", "ServiceNow"],
+                        [
+                            "Anthropic",
+                            "Claude Code 101",
+                            "Claude Code in Action",
+                            "Quickdraw",
+                            "Terraform",
+                        ],
+                    ]
+                ):
+                    for term in terms:
+                        assert term in pages[n], (lang, n, term)
+                assert "CRM" not in "".join(pages)
+            print(lang, "PASS", file)
+            page.close()
+        browser.close()
+
+
+if __name__ == "__main__":
+    main()

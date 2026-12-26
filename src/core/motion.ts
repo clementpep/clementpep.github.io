@@ -1,3 +1,4 @@
+import type { Proximity } from './proximity.ts';
 import { ease } from './pose.ts';
 
 export const TAU = Math.PI * 2;
@@ -44,6 +45,7 @@ export class Spring {
 // separate set of meshes. Unfold it after the blades pass through the braid.
 export type View = { p: number; atlas: number; page: number };
 export type Look = View & {
+  proximity?: Proximity;
   zoom: number;
   spin: number;
   velocity: number;

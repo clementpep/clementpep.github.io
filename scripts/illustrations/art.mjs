@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const files = new URL('./marks/', import.meta.url);
 const existing = new URL('../../public/logos/', import.meta.url);
+const branded = new Set(['servicenow', 'teams', 'copilot-studio']);
 const inks = {
   kubernetes: '#588fff',
   python: '#77b9f4',
@@ -13,6 +14,11 @@ const inks = {
   gradio: '#f97316',
   mistralai: '#fa520f',
   modelcontextprotocol: '#f9f0e2',
+};
+// Copy is selected at generation time. The diagrams ship without a runtime.
+export const captions = (lang) => (en, es, fr) => {
+  if (lang === 'fr') return fr;
+  return lang === 'es' ? es : en;
 };
 export const brass = '#efb780',
   ivory = '#fff0d9',
@@ -44,8 +50,10 @@ export const key = (x, y, s, tone = brass, anchor = 'start') =>
   label(x, y, s.toUpperCase(), 16, tone, anchor, 'letter-spacing="1.8"');
 export function mark(name, x, y, width = 48, height = width) {
   const file =
-    name === 'huggingface' || name in inks ? name + '.svg' : name + '.png';
-  const src = name in inks ? files : existing;
+    name === 'huggingface' || name === 'copilot-studio' || name in inks
+      ? name + '.svg'
+      : name + '.png';
+  const src = name in inks || branded.has(name) ? files : existing;
   let bytes = readFileSync(new URL(file, src));
   if (name in inks)
     bytes = Buffer.from(

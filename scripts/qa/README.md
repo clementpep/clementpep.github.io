@@ -1,4 +1,4 @@
-# The Cognitive Core VIII · browser and motion checks
+# The Cognitive Core X · browser and motion checks
 
 The suite runs in fresh headless Chromium profiles. The production bundle contains no QA sampler. The runner accepts local HTTP origins and writes evidence to a **new directory**. Each test records errors in `report.json`. A failure sets the final exit code to 1 after the other groups finish.
 
@@ -40,27 +40,60 @@ The runner uses system Chromium when available, otherwise Playwright's installed
 
 `run.py` runs all four groups by default. Supply `--preview` explicitly to exercise a production build. Without it, `run.py` uses the development origin. The shorter entry point `explore.py` runs the same capture, UX and performance checks, defaults to port 3000 and needs no development server.
 
+## Pointer response
+
+With the development server running on port 5173, run
+`python -B scripts/qa/proximity.py --swiftshader --out /tmp/nearby`.
+The development-only combination `?q=high&seed=63&time=2&sense` holds the material
+clock at two seconds and keeps pointer input live. The comparison hides the
+interface without disabling hit testing. It measures the difference within
+150 CSS pixels of the pointer, beyond 420 pixels and after leaving. The maximum
+RGB channel change must reach 8/255 to count. The tests also check that the
+probes avoid navigation controls, hit centres remain reachable, and Pause and
+reduced motion disable the response. `comparison.jpg` shows the four active
+probes and both controls. It includes a 4× difference view.
+
+Run `python -B scripts/qa/journey.py /tmp/proximity.mp4 2 --proximity` for the
+moving-clock visit at 25 fps using the local production preview on port 3000. A small ring indicates the browser pointer on the
+recording. Measure real-time frame pacing separately with the production build.
+
+For a close-up with only the free pointer moving, run
+`python -B scripts/qa/response.py /tmp/response.mp4`. It crops the same
+1280 × 800 browser view to the crystal and the two bundles, using 25 fps.
+
 ## Illustrated selection
 
 Run `python scripts/qa/briefs.py --preview http://localhost:4173 --out /tmp/illustrated`
-to select every view at four sizes. The report measures the space left below the
-outcome and the visual in CSS pixels. It also checks focus, image decoding, zoom,
+to select every view at four sizes. The report checks the figure layout and corner
+radii, then measures the space below the outcome and visual in CSS pixels. It also checks focus, image decoding, zoom,
 the hackathon sequence, keyboard scrolling and period controls. The desktop and
 phone runs save a screenshot for each selection. Use a fresh output directory.
 
 Run `python scripts/qa/journey.py /tmp/selection.mp4 1 --cases` with the development
-server on port 5173 for the guided tour of Work and the hackathon. Chromium supplies
+server on port 5173 for the guided tour of Azure and the two hackathons. Chromium supplies
 the pixels, while a controlled clock advances the visit at 25 frames per second.
+
+For the Spanish and French cases and the cross-language browser history test, run
+
+```sh
+python scripts/qa/briefs.py --preview http://localhost:4173/es/ --out /tmp/ilustraciones
+python scripts/qa/briefs.py --preview http://localhost:4173/fr/ --out /tmp/illustrations-fr
+python scripts/qa/languages.py --preview http://localhost:4173 --out /tmp/core-languages
+```
+
+The live switch must preserve the camera, selected case, open gallery and GitHub year.
+The harness checks deep links in both directions, including Back after the language and path change.
+It also exercises native navigation without JavaScript and the plain reader without WebGL.
 
 ## Interpret the results
 
-**Capture.** The ten views are the closed sculpture, the open facets, the central profile and the seven chapters. Each receives a PNG at 1440 × 900, 768 × 1024, 390 × 844 and 320 × 640. Check the four contact sheets for framing and legibility. The runner verifies the original canvas remains mounted, the reader and page fit horizontally, only the requested section is visible and the conventional menu is hidden. Each visible facet and numbered control needs a name, a target of at least 24 CSS pixels per side and a centre that receives pointer hits. Reduced motion keeps each capture stable.
+**Capture.** The nine views are the closed sculpture, the open facets, the central profile and the six chapters. Each receives a PNG at 1440 × 900, 768 × 1024, 390 × 844 and 320 × 640. Check the four contact sheets for framing and legibility. The runner verifies the original canvas remains mounted, the reader and page fit horizontally, only the requested section is visible and the conventional menu is hidden. Each visible facet and numbered control needs a name, a target of at least 24 CSS pixels per side and a centre that receives pointer hits. Reduced motion keeps each capture stable.
 
-**UX.** Reading tests scroll only inside the open chapter. At all four sizes the suite checks that the active row and pressed piece correspond at the reading line, accounting for the scroll limit near the end. Separate keyboard and emulated touch sessions enter all eight chapters and select all 15 views. Checks cover labels, detail expansion, focus on return, notes, native links, history, reload, viewport changes, reduced motion and pause. Gestures include mouse drag, wheel, touch drag, pinch and keyboard rotation. The context-loss test reports extension support and checks restoration where possible. New contexts test the native HTML with JavaScript or canvas disabled. No external link is followed.
+**UX.** Reading tests scroll only inside the open chapter. At all four sizes the suite checks that the active row and pressed piece correspond at the reading line, accounting for the scroll limit near the end. Separate keyboard and emulated touch sessions enter six chapters and the profile and select all 16 views. Checks cover labels, detail expansion, focus on return, certifications, native links, history, reload, viewport changes, reduced motion and pause. Gestures include mouse drag, wheel, touch drag, pinch and keyboard rotation. The context-loss test reports extension support and checks restoration where possible. New contexts test the native HTML with JavaScript or canvas disabled. No external link is followed.
 
 Edition V replaces the separate theatre and detail dialogs with direct control over the sculpture and an inline reader. Run `hold.py` separately with animation enabled. It tests press, partial lift, reversal, release, completed opening, Escape, help and canvas identity on desktop and a touch emulator.
 
-**Performance.** The sampler records 1440 × 900 and 390 × 844 at DPR 1 via loopback, without network throttling. After 2.2 seconds of warm-up, each of four phases lasts the requested number of seconds. The phases are rest, orbit, zoom and opening into the facets. Opening includes the remaining time at rest. The report includes raw frame intervals, median, nearest-rank p95, intervals over 50 ms, canvas buffer changes, renderer and layout shifts. Thresholds are 55 fps on desktop and 30 fps on mobile, LCP 2500 ms and CLS 0.1. A null metric means no observation. Browser animation callbacks cannot establish physical GPU rendering time, field vitals or INP.
+**Performance.** The sampler records 1440 × 900 and 390 × 844 at DPR 1 via loopback, without network throttling. After 2.2 seconds of warm-up, each phase lasts the requested number of seconds. Both sizes cover rest, orbit, zoom and opening into the facets. Desktop also includes a continuous free pointer sweep immediately after rest. Opening includes the remaining time at rest. The report includes raw frame intervals, median, nearest-rank p95, intervals over 50 ms, canvas buffer changes, renderer and layout shifts. Thresholds are 55 fps on desktop and 30 fps on mobile, LCP 2500 ms and CLS 0.1. A null metric means no observation. Browser animation callbacks cannot establish physical GPU rendering time, field vitals or INP.
 
 Pass `--baseline http://localhost:4180` for a separately served earlier build. Capture produces paired first views. Performance records the earlier design's idle and vertical scroll workloads without applying candidate thresholds. Only the idle workload is shared.
 
@@ -78,7 +111,7 @@ python scripts/qa/cinema.py /tmp/Metamorphose.mp4
 python scripts/qa/continuity.py /tmp/Metamorphose.mp4 /tmp/core-continuity
 ```
 
-The guided visit records the live DOM and WebGL canvas at 1280 × 800 and 25 fps using a virtual clock. It follows rotation, zoom, lifting, selecting Work and Hackathon, then opening Contact. A cursor marks pointer events in the recording. The motion study follows all 501 Blender frames at 1280 × 720 and 25 fps with the sculpture clock advancing. Use these films to inspect motion, attachments and light. Measure real-time cadence in the separate performance run.
+The guided visit records the live DOM and WebGL canvas at 1280 × 800 and 25 fps using a virtual clock. It follows rotation, zoom, lifting, selecting Snetor and Hackathons, then opening Certifications. The proximity tour ends on the profile after a live switch into Spanish. A cursor marks pointer events in the recording. The motion study follows all 501 Blender frames at 1280 × 720 and 25 fps with the sculpture clock advancing. Use these films to inspect motion, attachments and light. Measure real-time cadence in the separate performance run.
 
 Open `review.jpg` to inspect five consecutive frames around each marked frame of the motion study. Frames start at zero. The script analyses a 320-pixel-wide downsample and reports the two largest non-adjacent peaks of each signal. For centre and full-frame luma it measures the absolute deviation from the mean of the two neighbouring frames. The central square is 20% of the shorter dimension. The light centroid uses weights clipped between luma 53 and 171. Its distance from the midpoint of the two neighbours is given in source pixels. The last measure compares the larger adjacent mean absolute pixel change with its local median. The raw series is in `report.json`.
 
@@ -93,7 +126,7 @@ node scripts/qa/portfolio.mjs /tmp/Portfolio.html
 node scripts/qa/studio.mjs /tmp/Diaphragme.html
 ```
 
-The first file embeds the interactive portfolio, styles, fonts, scripts and logos. The second isolates the sculpture for frame-by-frame review. Both files work without a server in a browser that allows local HTML and WebGL2. The external portfolio links still need a network connection. Neither review file belongs in dist.
+The first file embeds all three languages, the images, styles, fonts, scripts and logos. Run `python scripts/qa/offline.py /tmp` to test Portfolio.html in an offline context. The second isolates the sculpture for frame-by-frame review. Both files work without a server in a browser that allows local HTML and WebGL2. The external portfolio links still need a network connection. Neither review file belongs in dist.
 
 To compare two 501-frame motion studies on Linux, put the older film first and specify a new output path. The script uses FFmpeg with drawtext, the installed Cormorant Garamond font and system DejaVu Sans.
 
@@ -183,3 +216,11 @@ sh scripts/qa/slow.sh /tmp/slow-VI.mp4 /tmp/slow-VII.mp4 /tmp/Ralenti.mp4
 ```
 
 The four movements each take 180 intervals at 60 Hz. At each end the study holds the pose for a quarter second. The fibres and glass keep their own clock. Each rendered frame is shown once at 30 fps. Both lenses are centred with no editorial offset or external camera turn. Use Comparaison.mp4 for the real page layout and timings.
+
+## Print and contact
+
+Run `python scripts/qa/print.py --preview http://localhost:4173 --out /tmp/print`.
+Chromium prints the complete portfolio once from each of the three language URLs. Poppler's
+`pdftotext`, when available, checks the page breaks and the presence of the contact,
+both employers, the hackathons, credentials, GitHub and Azure. The DOM check
+confirms the print job leaves the reader in the same chapter with its details closed.

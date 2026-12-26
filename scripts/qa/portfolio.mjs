@@ -20,10 +20,20 @@ const css = files.find(
 );
 if (!js || !css || files.length !== 2)
   throw Error("Expected only the script and the stylesheet.");
-let html = await readFile("index.html", "utf8");
 const entry = '<script type="module" src="/src/main.ts"></script>';
-if (!html.includes(entry))
+const english = await readFile("index.html", "utf8");
+if (!english.includes(entry))
   throw Error("Run npm run prerender before bundling.");
+// Keep one WebGL context. Only the alternate reader content is inert.
+const templates = await Promise.all(
+  ["es", "fr"].map(async (lang) => {
+    const page = await readFile(lang + "/index.html", "utf8");
+    const body = page.match(/<body>([\s\S]*?)<\/body>/)?.[1];
+    if (!body?.includes(entry)) throw Error("Missing " + lang + " reader");
+    return `<template data-translation="${lang}">${body.replace(entry, "").trim()}</template>`;
+  }),
+);
+let html = english.replace(entry, () => templates.join("\n") + entry);
 const licenses = await Promise.all(
   [
     "three",
@@ -31,21 +41,33 @@ const licenses = await Promise.all(
     "@fontsource/cormorant-garamond",
   ].map((path) => readFile("node_modules/" + path + "/LICENSE", "utf8")),
 );
-const references = new Set(
-  Array.from(
-    html.matchAll(/(?:src|href)="(\/(?:(?:logos|screens|studies)\/[^"]+|favicon.svg))"/g),
-    (m) => m[1],
-  ),
-);
-for (const path of references) {
-  if (!/^\/(?:(?:logos|screens|studies)\/)?[\w.-]+\.(?:png|svg)$/.test(path)) throw Error(path);
+const references =
+  /(?:src|href)="(\/(?:(?:logos|profile|badges|events|studies)\/[^"]+|favicon\.svg))"/g;
+const images = new Map();
+for (const [, path] of html.matchAll(references)) {
+  if (images.has(path)) continue;
+  if (
+    !/^\/(?:favicon\.svg|(?:logos|profile|badges|events|studies(?:\/(?:es|fr))?)\/[\w.-]+\.(?:png|jpe?g|svg))$/.test(
+      path,
+    )
+  )
+    throw Error(path);
   const bytes = await readFile("public" + path);
-  const mime = path.endsWith(".svg") ? "image/svg+xml" : "image/png";
-  html = html.replaceAll(
-    '"' + path + '"',
-    '"data:' + mime + ";base64," + bytes.toString("base64") + '"',
+  const mime = path.endsWith(".svg")
+    ? "svg+xml"
+    : path.endsWith(".png")
+      ? "png"
+      : "jpeg";
+  images.set(
+    path,
+    "data:image/" + mime + ";base64," + bytes.toString("base64"),
   );
 }
+html = html.replace(references, (attr, path) =>
+  attr.replace(path, images.get(path)),
+);
+if (/<img\b[^>]*\bsrc="(?!data:image\/)/i.test(html))
+  throw Error("An image still needs an external resource.");
 const notice = licenses.join("\n\n").replaceAll("--", "–");
 html = html
   .replace("</head>", () => "<style>" + css.source + "</style></head>")

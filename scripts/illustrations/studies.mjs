@@ -1,4 +1,5 @@
 import {
+  captions,
   brass,
   ivory,
   teal,
@@ -22,7 +23,8 @@ import {
   plate,
 } from './art.mjs';
 
-function consultants() {
+function consultants(lang) {
+  const t = captions(lang);
   const user = (x, y, tint, c) =>
     group(
       x,
@@ -36,28 +38,39 @@ function consultants() {
     user(120, 146, 'url(#gold)', brass);
   return plate(
     people +
-      label(121, 237, 'Consultants', 21) +
+      label(121, 237, t('Consultants', 'Consultores', 'Consultants'), 21) +
       track(210, 257, 119) +
       dot(299, 118, 35, '#193134', teal) +
       label(299, 126, 'SSO', 21) +
       track(340, 383, 119) +
       chip(430, 119, 'litellm', 78) +
       label(430, 201, 'LiteLLM', 21) +
-      ['Models', 'Agents', 'MCP tools']
+      t(
+        ['Models', 'Agents', 'MCP tools'],
+        ['Modelos', 'Agentes', 'Recursos MCP'],
+        ['Modèles', 'Agents', 'Outils MCP'],
+      )
         .map((l, i) => {
           const y = 62 + i * 71;
           return (
             trace(`M470 119C512 119 504 ${y} 555 ${y}`, teal) +
-            glass(554, y - 23, 133, 46, 8) +
-            label(620, y + 7, l, 20)
+            glass(535, y - 23, 152, 46, 11) +
+            label(611, y + 7, l, 20)
           );
         })
         .join('') +
-      key(360, 270, 'Enterprise access', slate, 'middle'),
+      key(
+        360,
+        270,
+        t('Enterprise access', 'Acceso corporativo', 'Connexion unique'),
+        slate,
+        'middle',
+      ),
     '#263543',
   );
 }
-function procurement() {
+function procurement(lang) {
+  const t = captions(lang);
   const request = group(
     97,
     149,
@@ -75,14 +88,28 @@ function procurement() {
         line('M-14-6l4 4 7-8 M-14 8l4 4 7-8', teal, 2.2) +
           line('M3-6h14M3 8h14', slate, 2.8),
       ) +
-      label(-53, 7, 'Business rules', 21, ivory, 'start'),
+      label(
+        -53,
+        7,
+        t('Business rules', 'Reglas de compra', 'Règles d’achat'),
+        20,
+        ivory,
+        'start',
+      ),
   );
   const agents = group(
     394,
     214,
     glass(-119, -32, 238, 64, 7) +
       mark('dataiku', -87, 0, 36) +
-      label(-53, 7, 'AI confidence', 21, ivory, 'start'),
+      label(
+        -53,
+        7,
+        t('AI confidence', 'Confianza de la IA', 'Fiabilité estimée'),
+        20,
+        ivory,
+        'start',
+      ),
   );
   const flow = [82, 214]
     .map(
@@ -100,12 +127,13 @@ function procurement() {
       dot(623, 149, 64, 'url(#lit)') +
       dot(623, 149, 45, '#10232b', brass) +
       line('M601 148l14 15 29-31', teal, 5) +
-      label(97, 261, 'Request', 22) +
-      label(624, 261, 'Review', 22),
+      label(97, 261, t('Request', 'Solicitud', 'Demande'), 22) +
+      label(624, 261, t('Review', 'Revisión', 'Contrôle'), 22),
     '#23363d',
   );
 }
-function hackathon() {
+function hackathon(lang) {
+  const t = captions(lang);
   // A contour study, not a geographical forecast.
   const contour = many(15, (i) => {
     const t = i / 14;
@@ -130,20 +158,26 @@ function hackathon() {
       dot(122, 140, 21, '#12282c', brass) +
       light(122, 140, brass, 5) +
       line('M122 120v-14M122 160v14M102 140H88M142 140h14', brass, 1.5) +
-      label(127, 277, 'Local risks', 20) +
+      label(
+        127,
+        277,
+        t('Local risks', 'Riesgos locales', 'Risques locaux'),
+        20,
+      ) +
       track(266, 313, 139) +
       mark('huggingface', 361, 139, 71) +
-      label(361, 207, 'Agents', 21) +
+      label(361, 207, t('Agents', 'Agentes', 'Agents'), 21) +
       track(405, 467, 139) +
       glass(483, 56, 190, 166) +
       mark('gradio', 520, 95, 35) +
       label(553, 103, 'Gradio', 21, ivory, 'start') +
       line('M504 132h140m-140 20h122m-122 20h81', slate, 5, 0.75) +
       check(642, 190, 13) +
-      label(577, 265, 'Guidance', 20),
+      label(577, 265, t('Guidance', 'Consejos', 'Conseils'), 20),
   );
 }
-function services() {
+function services(lang) {
+  const t = captions(lang);
   return plate(
     chip(109, 145, 'kubernetes', 95) +
       label(109, 235, 'Kubernetes', 21) +
@@ -165,7 +199,11 @@ function services() {
           label(
             454,
             y + 7,
-            ['Web search', 'Reports', 'Python sandbox'][i],
+            t(
+              ['Web search', 'Reports', 'Python sandbox'],
+              ['Búsqueda web', 'Informes', 'Python aislado'],
+              ['Recherche web', 'Rapports', 'Python isolé'],
+            )[i],
             21,
             ivory,
             'start',
@@ -195,7 +233,8 @@ function document(x, y, title, other = false) {
       ),
   );
 }
-function slides() {
+function slides(lang) {
+  const t = captions(lang);
   const deck = (x, y, n, art) =>
     group(
       x,
@@ -215,7 +254,7 @@ function slides() {
   return plate(
     glass(43, 95, 162, 94) +
       mark('modelcontextprotocol', 124, 124, 39) +
-      label(124, 168, 'Prompt', 21) +
+      label(124, 168, t('Prompt', 'Instrucción', 'Consigne'), 21) +
       track(219, 283, 142) +
       deck(
         443,
@@ -239,7 +278,14 @@ function slides() {
         146,
         1,
         line('M21 25H76', brass, 2) +
-          label(21, 62, 'Proposal', 29, ivory, 'start') +
+          label(
+            21,
+            62,
+            t('Proposal', 'Propuesta', 'Proposition'),
+            29,
+            ivory,
+            'start',
+          ) +
           line('M21 80H135', slate, 3),
       ) +
       mark('azure', 635, 205, 51) +
@@ -247,18 +293,73 @@ function slides() {
     '#2d3840',
   );
 }
-function translation() {
+function translation(lang) {
+  const t = captions(lang);
   return plate(
-    document(133, 150, 'Overview') +
+    document(133, 150, t('Synthèse', 'Overview', 'Overview')) +
       track(232, 306, 151) +
       chip(359, 150, 'mistralai', 74) +
       label(359, 221, 'Mistral', 20) +
       track(411, 487, 151) +
-      document(592, 150, 'Synthèse', true),
+      document(592, 150, t('Overview', 'Resumen', 'Synthèse'), true),
     '#40352f',
   );
 }
+function engie(lang) {
+  const t = captions(lang);
+  const tickets = group(
+    86,
+    139,
+    many(3, (i) =>
+      box(
+        -37 + (i - 1) * 8,
+        -36 - (i - 1) * 9,
+        74,
+        72,
+        15,
+        'url(#glass)',
+        slate,
+      ),
+    ) + mark('servicenow', 8, -9, 45),
+  );
+  const inference =
+    dot(276, 138, 88, 'url(#lit)') +
+    dot(276, 138, 59, '#111f2a', brass, 'stroke-width="1.5"') +
+    dot(
+      276,
+      138,
+      51,
+      'none',
+      brass,
+      'stroke-dasharray="1 6" stroke-width="2"',
+    ) +
+    dot(276, 138, 44, '#c7dce0') +
+    mark('azure-ai-foundry', 276, 138, 67);
+  const title = t(
+    'Ticket resolution patterns',
+    'Patrones de resolución',
+    'Solutions récurrentes aux incidents',
+  );
+  return plate(
+    key(360, 43, title, slate, 'middle') +
+      tickets +
+      track(142, 207, 138) +
+      inference +
+      track(345, 408, 138, teal) +
+      chip(457, 138, 'copilot-studio', 81) +
+      track(507, 581, 138, teal) +
+      chip(632, 138, 'teams', 81) +
+      label(87, 234, 'ServiceNow', 21) +
+      label(276, 234, 'Azure AI Foundry', 21) +
+      label(276, 262, 'RAG', 18, brass) +
+      label(457, 234, 'Copilot Studio', 21) +
+      label(632, 234, 'Teams', 21),
+    '#22394b',
+  );
+}
+
 export const studies = {
+  engie,
   consultants,
   procurement,
   hackathon,

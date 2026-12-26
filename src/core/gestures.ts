@@ -1,3 +1,4 @@
+import { Proximity } from './proximity.ts';
 import { clamp, Spring, nearestTurn, smooth } from './motion.ts';
 
 type ViewName = 'seed' | 'atlas' | 'chapter';
@@ -24,15 +25,14 @@ export function gestures(
     vy = 0,
     pinch = 0,
     activity = 0;
-  let hover = 0,
-    timer = 0,
+  let timer = 0,
     held = false,
     holdY = 0;
   function cancelHold() {
     clearTimeout(timer);
     stage.removeAttribute('data-pressing');
   }
-  const pointer = new Spring();
+  const proximity = new Proximity();
   const opts = { signal };
   function activeAxis() {
     return mode() === 'atlas' ? roll : turn;
@@ -59,6 +59,7 @@ export function gestures(
     wake();
   }
   function home() {
+    proximity.leave();
     // During a fold the base of each leaf rotates by roll * expansion.
     // Whole turns are equivalent only at the two ends of the actual path,
     // even if the destination has changed or a previous glide is active.
@@ -96,6 +97,7 @@ export function gestures(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return;
+      proximity.leave();
       takeOver();
       if (!fingers.size) {
         travel = 0;
@@ -138,8 +140,13 @@ export function gestures(
     (e) => {
       const f = fingers.get(e.pointerId);
       if (!f) {
-        if (!still() && e.pointerType !== 'touch') {
-          hover = (e.clientX / window.innerWidth) * 2 - 1;
+        if (
+          !still() &&
+          e.pointerType !== 'touch' &&
+          !e.buttons &&
+          !fingers.size
+        ) {
+          proximity.move(e.clientX, e.clientY);
           wake();
         }
         return;
@@ -261,7 +268,7 @@ export function gestures(
   stage.addEventListener(
     'pointerleave',
     () => {
-      hover = 0;
+      proximity.leave();
     },
     opts,
   );
@@ -274,7 +281,8 @@ export function gestures(
   );
   signal.addEventListener('abort', cancelHold);
   function update(dt: number) {
-    pointer.target = hover;
+    if (still()) proximity.reset();
+    else proximity.update(dt);
     if (still()) returning = null;
     if (returning) {
       const glide = returning;
@@ -298,12 +306,11 @@ export function gestures(
       fingers.size ? 39 : 10.4,
       fingers.size ? 38 : 9.6,
       15,
-      5.5,
     ];
     let i = 0;
-    for (const spring of [turn, tilt, roll, zoom, pointer]) {
-      if (still()) spring.set(spring === pointer ? 0 : spring.target);
-      else if (!returning || spring === pointer) spring.follow(dt, rates[i]!);
+    for (const spring of axes) {
+      if (still()) spring.set(spring.target);
+      else if (!returning) spring.follow(dt, rates[i]!);
       i++;
     }
     activity = clamp((turn.speed + roll.speed) * 0.34, -1, 1);
@@ -317,7 +324,7 @@ export function gestures(
     tilt,
     roll,
     zoom,
-    pointer,
+    proximity,
     home,
     update,
     zoomBy,

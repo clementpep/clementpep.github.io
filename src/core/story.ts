@@ -1,3 +1,4 @@
+import { currentLanguage, say } from "../language";
 import { detailControl, type Detail } from "./pacing";
 import {
   atlas,
@@ -14,7 +15,20 @@ import type { scene } from "./scene";
 
 const root = document.documentElement;
 const get = (id: string) => document.getElementById(id)!;
-const route = () => location.hash.slice(1) || "top";
+const route = () => {
+  const aliases: Record<string, string> = {
+    notes: "certifications",
+    approach: "work",
+    contact: "profile",
+    snetor: "work",
+    wavestone: "track-record",
+    hackathons: "side-projects",
+    github: "activity",
+    azure: "infra",
+  };
+  const key = location.hash.slice(1);
+  return Object.hasOwn(aliases, key) ? aliases[key]! : key || "top";
+};
 type Mode = "seed" | "atlas" | "chapter";
 
 export function start() {
@@ -41,11 +55,16 @@ export function start() {
   });
   const sync = () => {
     root.toggleAttribute("data-paused", paused);
-    motion.title = paused ? "Play animation" : "Pause animation";
-    motion.textContent = paused ? "Play" : "Pause";
+    motion.title = paused
+      ? say("Play animation", "Reanudar animación", "Reprendre l’animation")
+      : say("Pause animation", "Pausar animación", "Pause de l’animation");
+    motion.textContent = paused
+      ? say("Play", "Reanudar", "Reprendre")
+      : say("Pause", "Pausa", "Pause");
     motion.setAttribute("aria-label", motion.title);
   };
   sync();
+  document.addEventListener("portfolio:language", sync);
   motion.hidden = false;
   motion.onclick = () => {
     paused = !paused;
@@ -60,7 +79,11 @@ export function start() {
     get("main").removeAttribute("tabindex");
     const skip = document.querySelector<HTMLAnchorElement>(".skip-link")!;
     skip.href = "#main";
-    skip.textContent = "Skip to content";
+    skip.textContent = say(
+      "Skip to content",
+      "Saltar al contenido",
+      "Aller au contenu",
+    );
     requestAnimationFrame(() =>
       document.getElementById(route())?.scrollIntoView({ behavior: "instant" }),
     );
@@ -153,7 +176,8 @@ export function start() {
     let group: (typeof parts)[keyof typeof parts] | undefined;
     let rows: HTMLElement[] = [],
       targets: HTMLButtonElement[] = [];
-    const still = () => paused || freeze;
+    // In the local inspection mode the clock and pointer can be isolated.
+    const still = () => paused || (freeze && !params.has("sense"));
     const lift = new Spring();
     const dragHint = get("lift-hint");
     let previewing = false;
@@ -184,7 +208,17 @@ export function start() {
         }
         lift.target = clamp(0.19 + amount * 0.81, 0, 1);
         dragHint.textContent =
-          lift.target < 0.49 ? "Lift to unfold" : "Release to explore";
+          lift.target < 0.49
+            ? say(
+                "Lift to unfold",
+                "Desliza para abrir",
+                "Glissez vers le haut",
+              )
+            : say(
+                "Release to explore",
+                "Suelta para explorar",
+                "Relâchez pour explorer",
+              );
         wake();
       },
       () => view.atlas,
@@ -192,6 +226,8 @@ export function start() {
     function wake() {
       if (!raf && !lost && !document.hidden) raf = requestAnimationFrame(draw);
     }
+    const title = (i: number) =>
+      rows[i]?.querySelector("h3")?.textContent ?? "";
     function select(i: number) {
       active = i;
       rows.forEach((row, n) => row.toggleAttribute("data-active", i === n));
@@ -199,8 +235,7 @@ export function start() {
         b.toggleAttribute("data-active", i === n);
         b.setAttribute("aria-pressed", String(i === n));
       });
-      caption.textContent =
-        group && i >= 0 ? number(i) + " / " + group.labels[i] : "";
+      caption.textContent = group && i >= 0 ? number(i) + " / " + title(i) : "";
       wake();
     }
     function choose(i: number) {
@@ -216,8 +251,11 @@ export function start() {
         row.getBoundingClientRect().top -
         main.getBoundingClientRect().top +
         main.scrollTop;
+      // Keep the chapter figures in view if the expanded result also fits.
+      const showHeading =
+        !i && top + row.offsetHeight + 20 <= main.clientHeight;
       main.scrollTo({
-        top: top - 10,
+        top: showHeading ? 0 : top - 15,
         behavior: still() ? "instant" : "smooth",
       });
     }
@@ -230,9 +268,9 @@ export function start() {
         const btn = document.createElement("button");
         btn.textContent = number(i);
         btn.dataset.item = String(i);
-        btn.setAttribute("aria-label", number(i) + " · " + group!.labels[i]);
+        btn.setAttribute("aria-label", number(i) + " · " + title(i));
         btn.setAttribute("aria-pressed", "false");
-        btn.title = group!.labels[i]!;
+        btn.title = title(i);
         btn.onclick = () => choose(i);
         btn.onpointerenter = btn.onfocus = () => {
           hovered = i;
@@ -289,17 +327,28 @@ export function start() {
         );
       if (c) cameraUI();
       skip.href = c ? "#main" : mode === "atlas" ? "#portrait" : "#seed";
-      skip.textContent = c ? "Skip to chapter" : "Skip to sculpture";
+      skip.textContent = c
+        ? say("Skip to chapter", "Saltar al capítulo", "Aller au chapitre")
+        : say(
+            "Skip to sculpture",
+            "Saltar a la escultura",
+            "Aller à la sculpture",
+          );
       main.inert = !c;
       if (c) main.scrollTop = 0;
-      main.setAttribute("aria-label", c?.name ?? "Portfolio");
+      main.setAttribute(
+        "aria-label",
+        c?.[currentLanguage()] ?? say("Portfolio", "Portafolio", "Portfolio"),
+      );
       if (c)
         main.setAttribute(
           "aria-labelledby",
           c.id === "profile" ? "bio-title" : c.id + "-title",
         );
       else main.removeAttribute("aria-labelledby");
-      back.querySelector("span")!.textContent = c ? "All facets" : "Close core";
+      back.querySelector("span")!.textContent = c
+        ? say("All facets", "Todas las facetas", "Toutes les facettes")
+        : say("Close core", "Cerrar núcleo", "Refermer le cœur");
       if (c || !view.page) prepare(key);
       table.inert = mode !== "atlas" || progress < 1;
       cells.inert = mode !== "chapter" || progress < 1;
@@ -321,19 +370,36 @@ export function start() {
       const coarse = matchMedia("(pointer:coarse)").matches;
       action.textContent =
         mode === "seed" && !still()
-          ? "Hold and lift"
+          ? say(
+              "Hold and lift",
+              "Mantén y desliza",
+              "Maintenez et glissez vers le haut",
+            )
           : coarse
-            ? "Tap to open"
-            : "Click to open";
+            ? say("Tap to open", "Toca para abrir", "Touchez pour ouvrir")
+            : say(
+                "Click to open",
+                "Haz clic para abrir",
+                "Cliquez pour ouvrir",
+              );
       get("invitation").querySelector("span")!.textContent = coarse
         ? still()
-          ? "Tap to unfold"
-          : "Tap or hold and lift"
-        : "Click to unfold";
+          ? say("Tap to unfold", "Toca para abrir", "Touchez pour déployer")
+          : say(
+              "Tap or hold and lift",
+              "Toca o desliza hacia arriba",
+              "Touchez ou glissez vers le haut",
+            )
+        : say(
+            "Click to unfold",
+            "Haz clic para abrir",
+            "Cliquez pour déployer",
+          );
     }
     function go(key: string) {
       if (lost || route() === key) return;
       history.pushState({ core: true }, "", "#" + key);
+      document.dispatchEvent(new Event("portfolio:route"));
       enter(key);
     }
     function leave() {
@@ -343,7 +409,7 @@ export function start() {
     shortcuts.forEach((btn, i) => {
       btn.onclick = () => go(chapters[i]!.id);
       btn.onfocus = btn.onpointerenter = () => {
-        facet = i === 7 ? 0 : i + 1;
+        facet = chapters[i]!.stone;
         wake();
       };
       btn.onblur = btn.onpointerleave = () => {
@@ -356,6 +422,7 @@ export function start() {
     get("far").onclick = () => input.zoomBy(1 / 1.15);
     readout.onclick = input.home;
     get("guide").onclick = () => {
+      input.proximity.reset();
       help.showModal();
       wake();
     };
@@ -377,7 +444,12 @@ export function start() {
     document.addEventListener(
       "keydown",
       (e) => {
-        if (!lost && e.key === "Escape" && !document.querySelector("dialog[open]")) leave();
+        if (
+          !lost &&
+          e.key === "Escape" &&
+          !document.querySelector("dialog[open]")
+        )
+          leave();
       },
       { signal },
     );
@@ -400,13 +472,17 @@ export function start() {
             : main;
       el.focus({ preventScroll: !lost });
     };
-    window.addEventListener(
-      "hashchange",
-      () => {
-        if (!lost) enter(route());
-      },
-      { signal },
-    );
+    // A translated entry can change both path and fragment on traversal.
+    // Browsers need not fire hashchange in that case. Coalesce both events.
+    function restoreRoute() {
+      if (lost) return;
+      const previous =
+        chapters[section]?.id ?? (mode === "atlas" ? "core" : "top");
+      const next = route();
+      if (next !== previous) enter(next);
+    }
+    window.addEventListener("hashchange", restoreRoute, { signal });
+    window.addEventListener("popstate", restoreRoute, { signal });
     history.scrollRestoration = "manual";
     function change() {
       sync();
@@ -451,18 +527,50 @@ export function start() {
       },
       { signal, passive: true },
     );
-    const nodes = Array.from(
-      document.querySelectorAll<HTMLElement>(".card,.track,.repo"),
-    );
-    for (const node of nodes)
-      node.addEventListener(
-        "click",
-        () => {
-          const i = rows.indexOf(node);
-          if (i >= 0) select(i);
-        },
-        { signal },
+    function bindRows() {
+      const nodes = Array.from(
+        document.querySelectorAll<HTMLElement>(".feature"),
       );
+      for (const node of nodes)
+        node.addEventListener(
+          "click",
+          () => {
+            const i = rows.indexOf(node);
+            if (i >= 0) select(i);
+          },
+          { signal },
+        );
+    }
+    bindRows();
+    document.addEventListener(
+      "portfolio:language",
+      () => {
+        bindRows();
+        const c = chapters[section];
+        const index = active;
+        main.setAttribute(
+          "aria-label",
+          c?.[currentLanguage()] ?? say("Portfolio", "Portafolio", "Portfolio"),
+        );
+        if (c) {
+          prepare(c.id);
+          if (index >= 0) select(index);
+        }
+        back.querySelector("span")!.textContent = c
+          ? say("All facets", "Todas las facetas", "Toutes les facettes")
+          : say("Close core", "Cerrar núcleo", "Refermer le cœur");
+        skip.textContent = c
+          ? say("Skip to chapter", "Saltar al capítulo", "Aller au chapitre")
+          : say(
+              "Skip to sculpture",
+              "Saltar a la escultura",
+              "Aller à la sculpture",
+            );
+        updateHint();
+        wake();
+      },
+      { signal },
+    );
 
     // Project the same world coordinates rendered by the camera. The label
     // remains a real, focusable DOM control even as its crystal revolves.
@@ -506,7 +614,7 @@ export function start() {
       }
       if (mode === "atlas") {
         shortcuts.forEach((b, i) => {
-          const a = i === 7 ? core : project(i + 1);
+          const a = chapters[i]!.stone ? project(chapters[i]!.stone) : core;
           const range = clamp(a.r * 1.15, 21, Math.min(width, height) * 0.11);
           put(b, a.x, a.y, range);
           b.style.setProperty(
@@ -519,7 +627,7 @@ export function start() {
       put(central, core.x, core.y, Math.max(24, core.r * 1.12));
       if (!group) return;
       const pos = group.ids.map((id, i) => {
-        if (section === 0) {
+        if (chapters[section]?.id === "track-record") {
           const x =
             (i < 3 ? -1 : 1) * (1.12 + Math.abs(i < 3 ? 2 - i : i - 3) * 0.42);
           const k =
@@ -528,7 +636,7 @@ export function start() {
           return { x: core.x + x * k, y: core.y - x * 0.26 * k, hit: 0 };
         }
         const q = project(id),
-          dir = section === 1 || q.y > core.y ? 1 : -1;
+          dir = chapters[section]?.id === "work" || q.y > core.y ? 1 : -1;
         const hit = (q.r * 1.17 + 30) * dir;
         return { x: q.x, y: q.y + hit, hit };
       });
@@ -561,6 +669,10 @@ export function start() {
     let width = 0,
       height = 0;
     function resize() {
+      // A quality change resizes the backing buffer only. A pointer
+      // already on the canvas must keep its influence across that change.
+      if (width !== canvas.clientWidth || height !== canvas.clientHeight)
+        input.proximity.reset();
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (lost || !width || !height) return;
@@ -600,7 +712,7 @@ export function start() {
       const dt = Math.min(0.066, delta * 0.001);
       last = now;
       if (!still()) {
-        time += dt;
+        if (!freeze) time += dt;
         impulse = Math.max(0, impulse - dt / 1.28);
         if (!params.has("q")) {
           const next = adaptive(delta, progress < 1 || input.busy, detail);
@@ -653,7 +765,7 @@ export function start() {
         engine.frame(
           position,
           time,
-          Number(params.get("camera") ?? input.pointer.value * 0.48),
+          Number(params.get("camera") ?? 0),
           focus,
           still() ? 0 : delta,
           yaw,
@@ -663,6 +775,7 @@ export function start() {
             zoom,
             spin: input.roll.value,
             velocity: input.velocity,
+            proximity: input.proximity,
             impulse,
           },
         );
@@ -675,7 +788,15 @@ export function start() {
       const text = Math.round(zoom * 100) + "%";
       if (text !== readout.textContent) {
         readout.textContent = text;
-        readout.setAttribute("aria-label", text + ", reset rotation and zoom");
+        readout.setAttribute(
+          "aria-label",
+          text +
+            say(
+              ", reset rotation and zoom",
+              ", restablecer giro y zoom",
+              ", réinitialiser la rotation et le zoom",
+            ),
+        );
       }
       if (import.meta.env.DEV)
         Object.assign(window, {
@@ -715,10 +836,12 @@ export function start() {
       "visibilitychange",
       () => {
         last = 0;
+        input.proximity.reset();
         wake();
       },
       { signal },
     );
+    window.addEventListener("blur", () => input.proximity.leave(), { signal });
     window.addEventListener("resize", resize, { signal });
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);

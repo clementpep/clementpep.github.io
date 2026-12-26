@@ -1,12 +1,12 @@
 /**
- * Writes index.html from src/index.template.html plus the rendered body.
+ * Writes one static page per language from src/index.template.html plus the rendered body.
  *
  * Runs under Node's native TypeScript stripping, so the content modules are
  * imported directly rather than duplicated. Regenerate with `npm run prerender`;
  * `dev` and `build` both do it for you.
  */
 
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
@@ -22,40 +22,35 @@ const { meta } = await import(
   new URL('../src/data/content.ts', import.meta.url).href
 );
 
-const title = `${meta.name} — ${meta.role}, ${meta.company}`;
-
-const jsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: meta.name,
-  jobTitle: meta.role,
-  description: meta.description,
-  url: 'https://clementpep.github.io/',
-  email: `mailto:${meta.email}`,
-  worksFor: { '@type': 'Organization', name: meta.company },
-  sameAs: [meta.linkedin, meta.github],
-  knowsAbout: [
-    'Enterprise AI platforms',
-    'Agentic systems',
-    'Model Context Protocol',
-    'Azure landing zones',
-    'AI governance',
-  ],
-};
-
 const template = await readFile(
   resolve(root, 'src/index.template.html'),
   'utf8',
 );
-
-const html = template
-  .replaceAll('__TITLE__', title)
-  .replaceAll('__DESCRIPTION__', meta.description)
-  .replace('__JSONLD__', JSON.stringify(jsonLd, null, 2))
-  .replace('__BODY__', renderBody());
-
-await writeFile(resolve(root, 'index.html'), html, 'utf8');
-
-console.log(
-  `prerender: index.html written (${(html.length / 1024).toFixed(1)} kB)`,
-);
+const { languages, locales } = await import('../src/data/locales.ts');
+for (const lang of languages) {
+  const { path, role, description } = locales[lang];
+  const title = meta.name + ' — ' + role + ', ' + meta.company;
+  const url = 'https://clementpep.github.io' + path;
+  const folder = resolve(root, '.' + path);
+  await mkdir(folder, { recursive: true });
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: meta.name,
+    jobTitle: role,
+    description,
+    url,
+    email: 'mailto:' + meta.email,
+    worksFor: { '@type': 'Organization', name: meta.company },
+    sameAs: [meta.linkedin, meta.github],
+  };
+  const html = template
+    .replaceAll('__LANG__', lang)
+    .replaceAll('__CANONICAL__', url)
+    .replaceAll('__TITLE__', title)
+    .replaceAll('__DESCRIPTION__', description)
+    .replace('__JSONLD__', JSON.stringify(jsonLd, null, 2))
+    .replace('__BODY__', () => renderBody(lang));
+  await writeFile(resolve(folder, 'index.html'), html, 'utf8');
+  console.log('Prerender', lang, Math.round(html.length / 1024), 'kB');
+}

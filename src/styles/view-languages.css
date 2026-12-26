@@ -1,0 +1,77 @@
+@media screen {
+  #viewer .view-lang {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    position: relative;
+    padding-inline: 2px;
+  }
+  #viewer .view-lang::before {
+    content: '';
+    position: absolute;
+    inset: 4px 0;
+    border-radius: 30px;
+    border: 1px solid #e3b6834d;
+    background: #101416bb;
+    pointer-events: none;
+  }
+  #viewer .view-lang button {
+    isolation: isolate;
+    position: relative;
+    min-width: 43px;
+    border-radius: 24px;
+    font: 600 0.73rem var(--font-text);
+    letter-spacing: 0.075em;
+    color: var(--bone-muted);
+  }
+  #viewer .view-lang button::before {
+    content: '';
+    position: absolute;
+    inset: 7px 1px;
+    z-index: -1;
+    border-radius: 22px;
+  }
+  #viewer .view-lang [aria-current] {
+    color: #26190e;
+  }
+  #viewer .view-lang [aria-current]::before {
+    background: linear-gradient(114deg, #f9debc, #e8ae76);
+  }
+  #viewer .view-lang button:not([aria-current]):hover::before {
+    background: #fff0d515;
+  }
+}
+@media screen and (max-width: 580px) {
+  /* Keep the title readable with room for three languages and the close button. */
+  #viewer header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.3rem 0.6rem;
+  }
+  #viewer header > div:first-child {
+    display: contents;
+  }
+  #viewer .view-type {
+    margin-bottom: 0;
+  }
+  #view-title {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  #viewer .view-lang button {
+    min-width: clamp(31px, 9vw, 40px);
+    font-size: 0.68rem;
+  }
+}
+@media screen and (max-width: 370px) {
+  #viewer .view-type {
+    font-size: 0.7rem;
+  }
+  #viewer .view-tools button[data-photo] {
+    font-size: 0.81rem;
+  }
+  #viewer .view-tools .view-pages button {
+    min-width: 37px;
+    min-height: 37px;
+  }
+}

@@ -5,26 +5,42 @@ Personal site — [clementpep.github.io](https://clementpep.github.io).
 ## How it is put together
 
 `src/data/briefs.ts` defines the illustrated selection. `scripts/prerender.mjs` imports the rendering modules
-under Node's native TypeScript stripping and writes a complete `index.html`, so the
-shipped page stays readable with scripting disabled. JavaScript drives the interactive sculpture, chapter reader and monthly charts.
+under Node's native TypeScript stripping and writes `index.html` in English, `es/index.html` in Spanish and `fr/index.html` in French. All three stay readable with scripting disabled. JavaScript drives the interactive sculpture, chapter reader and monthly charts.
 
-The crystal is the entry point. Drag to turn it, use the wheel or pinch to zoom,
+The crystal is the entry point. Move the pointer across the loose strands to
+bend them and tilt the nearby stones. Reduced motion and Pause disable that response.
+Drag to turn the crystal, use the wheel or pinch to zoom,
 then click or tap to unfold it. Hold and lift for direct control of the opening.
 Choose a stone to read a chapter, or choose the centre for the profile. Escape
 returns to the previous level. Use Tab and Enter to explore without dragging.
 The browser history and existing fragment URLs work across chapters.
 
-The reader scrolls within a chapter. Each numbered piece selects one of its entries.
-Work and Timeline contain the employer projects. The old `#side-projects` link
-now opens a single hackathon project with three views. Select an image to enlarge it.
-Use the arrows for the demo, and Escape to return. The HTML fallback uses the same
-selection and the print stylesheet groups the hackathon into one CV entry.
+Six orbiting stones open the chapters. The centre opens a profile with one figure from each chapter.
+Switch languages with EN, ES and FR in the top right. A single WebGL scene keeps the current view, zoom and selection.
+The expanded images also have a language switch. Each URL can be shared or printed as a three-page CV.
+
+| Destination | Permanent fragment | Content |
+| --- | --- | --- |
+| Wavestone | `#track-record` | AI Lab, team leadership and five consulting projects |
+| Snetor | `#work` | AI Hub, Claude and the product catalogue, autonomous agents and freight |
+| Hackathons | `#side-projects` | Gradio award, project diagram, Microsoft × ENGIE photos and ServiceNow RAG |
+| Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
+| GitHub | `#activity` | Monthly contributions, public repositories and badges |
+| Azure | `#infra` | Infrastructure, deployment and model access |
+| Profile | `#profile` | Portrait, contact and combined figures |
+
+Scroll inside a chapter or select a numbered control. Enlarge an image to inspect its details.
+Use the gallery arrows to move between hackathon entries. Press Escape to return.
+The GitHub chart can be explored by mouse, touch and arrow keys. Activity totals are computed
+at build time. The public repository and badge counts are a snapshot, maintained in
+`src/sections/achievements.ts`.
+
 See the [QA guide](scripts/qa/README.md) to reproduce the interaction and performance checks.
 
 | Path | What it holds |
 | --- | --- |
 | `src/data/content.ts` | Underlying records. Only the approved selection goes into the page. |
-| `src/data/briefs.ts` | Short outcomes, details and the hackathon story. |
+| `src/data/briefs.ts` | Trilingual outcomes, technical details and hackathons. |
 | `scripts/illustrations/` | Self-contained drawings, logo credits and screenshot provenance. |
 | `src/sections/render.ts` | Markup, assembled at build time. |
 | `src/core/` | Three.js geometry, shaders, deterministic poses, navigation and quality. |
@@ -34,11 +50,11 @@ See the [QA guide](scripts/qa/README.md) to reproduce the interaction and perfor
 | `src/data/activity.ts` | Build-time input for the monthly aggregates in `src/sections/aggregate.ts`. |
 | `src/data/contributions.ts` | Generated snapshot of the public contribution calendar. |
 | `src/styles/` | Tokens, base, sections, print. |
-| `scripts/prerender.mjs` | Writes `index.html`. |
+| `scripts/prerender.mjs` | Writes all three static pages. |
 | `scripts/fetch-contributions.mjs` | Refreshes the contribution snapshot (`npm run fetch:contributions`). |
 | `scripts/check-confidential.mjs` | Publication gate — see below. |
 
-`index.html` is generated and git-ignored. Never edit it by hand.
+All three HTML pages and the diagrams are generated and git-ignored. Edit the sources above.
 
 ## Publication gate
 
@@ -56,6 +72,8 @@ Adding a rule to `scripts/check-confidential.mjs` is cheap. Removing one needs a
 ## Commands
 
 ```bash
+npm ci           # Node 24
+npm test         # rendering, motion and content checks
 npm run dev      # prerender + vite dev server
 npm run build    # prerender + typecheck + bundle + confidentiality gate
 npm run preview  # serve the built site

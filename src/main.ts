@@ -11,6 +11,10 @@ import './styles/core.css';
 import './styles/edition.css';
 import './styles/explore.css';
 import './styles/briefs.css';
+import './styles/curves.css';
+import './styles/achievements.css';
+import './styles/edition-x.css';
+import { installLanguages } from './language.ts';
 import { mountActivity } from './activity/index.ts';
 import { start } from './core/story';
 import { installGallery } from './sections/gallery';
@@ -126,6 +130,7 @@ window.addEventListener('afterprint', () => {
   printDetails.clear();
 });
 
+installLanguages();
 start();
 installGallery();
 initReveals();

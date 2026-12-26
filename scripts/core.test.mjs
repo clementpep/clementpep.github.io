@@ -1,7 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { pose, stops } from "../src/core/pose.ts";
-import { work, projects, timeline } from "../src/data/content.ts";
+import { hero, projects, timeline } from "../src/data/content.ts";
+import { destinations } from "../src/data/navigation.ts";
 test("all seven persistent shards return to their cut and stay continuous", () => {
   for (let i = 0; i < 8; i++) {
     const path = Array.from({ length: 1001 }, (_, j) => pose(j / 1000, i));
@@ -16,11 +17,8 @@ test("all seven persistent shards return to their cut and stay continuous", () =
     }
   }
 });
-test("content fits available targets and the seven network nodes stay separate", () => {
+test("the seven network nodes stay separate through the cut", () => {
   assert.equal(stops.length, 6);
-  assert.equal(work.length, 7);
-  assert.equal(projects.length, 4);
-  assert.equal(timeline.length, 6);
   for (let i = 1; i <= 7; i++)
     for (let j = 0; j < i; j++) {
       const a = pose(0.62, i),
@@ -384,48 +382,319 @@ test("interrupting a camera reset never winds completed orbits into a fold", () 
   assert.ok(Math.abs(input.roll.value) < 0.101);
 });
 
-import { renderBody } from "../src/sections/render.ts";
-import { platform, deliveries, hackathon } from "../src/data/briefs.ts";
-import { monthlyTotals } from "../src/sections/aggregate.ts";
-import { buildRange } from "../src/data/activity.ts";
+import { Proximity } from "../src/core/proximity.ts";
 
-test("the public stories are employer work and one hackathon only", () => {
-  const page = renderBody();
-  assert.deepEqual(
-    platform.map((b) => b.key),
-    work.map((row) => row.id),
-  );
-  assert.equal(
-    deliveries.length,
-    timeline.filter((row) => row.org === "wavestone").length,
-  );
-  assert.deepEqual(
-    hackathon.map((b) => b.key),
-    ["sentinel", "query", "hackathon"],
-  );
-  assert.match(page, /data-case="crm"[^]*?Rollout on hold/);
-  assert.equal(page.match(/In development/g)?.length, 2);
-  assert.equal(page.match(/class="evidence"/g)?.length, 15);
-  for (const item of projects) {
-    assert.equal(
-      page.includes(item.repo),
-      item.name === "sentinelone-hf-hackathon",
-    );
+// Advance a fixed amount of wall time, with events at shared tick boundaries.
+function advanceHand(hand, seconds, hz = 60) {
+  for (let i = 0; i < Math.round(seconds * hz); i++) hand.update(1 / hz);
+}
+
+function assertStillAt(hand, x, y) {
+  for (const [spring, value] of [
+    [hand.x, x],
+    [hand.tailX, x],
+    [hand.y, y],
+    [hand.tailY, y],
+  ]) {
+    assert.equal(spring.value, value);
+    assert.equal(spring.speed, 0);
   }
-  assert.doesNotMatch(
-    page,
-    /fishing|game\b|amap-app|bar d.yeu|776k|\d{4}-\d\d-\d\d/i,
-  );
+}
+
+test("proximity fades in at the pointer without a wake from the origin", () => {
+  const hand = new Proximity();
+  hand.update(1 / 60);
+  assert.equal(hand.presence.value, 0);
+  hand.move(930, 285);
+  assertStillAt(hand, 930, 285);
+  assert.equal(hand.presence.value, 0);
+  for (let frame = 0; frame < 12; frame++) {
+    const before = hand.presence.value;
+    hand.update(1 / 60);
+    assert.ok(hand.presence.value > before && hand.presence.value < 1);
+    assertStillAt(hand, 930, 285);
+  }
+  assert.ok(hand.presence.value > 0.8);
 });
 
-test("results fit a short sentence and no internal metrics appear even in alt text", () => {
-  for (const b of [...platform, ...deliveries, ...hackathon]) {
-    assert.ok(b.result.split(/\s+/).length <= 15, b.key);
-    assert.ok(b.alt.length > 25, b.key);
-    const copy = [b.title, b.alt, b.result, b.detail]
-      .join(" ")
-      .replace("Microsoft 365", "");
-    assert.doesNotMatch(copy, /\d|%|€/, b.key);
+test("proximity follows the same path and velocity at 30, 60 and 120 fps", () => {
+  const run = (hz) => {
+    const hand = new Proximity();
+    const samples = [];
+    for (const point of [[220, 340], [680, 210], [360, 490], null]) {
+      if (point) hand.move(...point);
+      else hand.leave();
+      advanceHand(hand, 0.1, hz);
+      for (const spring of [
+        hand.x,
+        hand.y,
+        hand.tailX,
+        hand.tailY,
+        hand.presence,
+      ])
+        samples.push(spring.value, spring.speed);
+    }
+    return samples;
+  };
+  const expected = run(60);
+  for (const hz of [30, 120]) {
+    const samples = run(hz);
+    for (const [i, value] of samples.entries())
+      assert.ok(Math.abs(value - expected[i]) < 1e-8, `${hz} fps, sample ${i}`);
+  }
+});
+
+test("the wake lags behind both axes and settles while the pointer stays present", () => {
+  const hand = new Proximity();
+  hand.move(120, 420);
+  hand.move(520, 80);
+  advanceHand(hand, 0.1);
+  assert.ok(hand.x.speed > 0 && hand.y.speed < 0);
+  assert.ok(
+    120 < hand.tailX.value &&
+      hand.tailX.value < hand.x.value &&
+      hand.x.value < 520,
+  );
+  assert.ok(
+    420 > hand.tailY.value &&
+      hand.tailY.value > hand.y.value &&
+      hand.y.value > 80,
+  );
+  advanceHand(hand, 3);
+  assertStillAt(hand, 520, 80);
+  assert.equal(hand.presence.value, 1);
+});
+
+test("leaving fades out and re-entry after fading or reset starts locally", () => {
+  const hand = new Proximity();
+  hand.move(800, 360);
+  advanceHand(hand, 1);
+  hand.leave();
+  assert.equal(hand.presence.value, 1);
+  advanceHand(hand, 0.1);
+  assert.ok(hand.presence.value > 0 && hand.presence.value < 1);
+  advanceHand(hand, 2);
+  assert.equal(hand.presence.value, 0);
+  hand.move(45, 70);
+  assertStillAt(hand, 45, 70);
+  hand.move(660, 350);
+  advanceHand(hand, 0.1);
+  hand.reset();
+  assert.equal(hand.presence.value, 0);
+  assert.equal(hand.presence.speed, 0);
+  hand.move(73, 208);
+  assertStillAt(hand, 73, 208);
+});
+
+import { renderBody } from "../src/sections/render.ts";
+import { catalogue } from "../src/data/briefs.ts";
+import { monthlyTotals } from "../src/sections/aggregate.ts";
+import { buildRange } from "../src/data/activity.ts";
+import { checkSelection, figures } from "./check-selection.mjs";
+
+test("six distinct outer stones surround the profile in all three languages", () => {
+  assert.deepEqual(
+    destinations.map(({ id, en, es }) => [id, en, es]),
+    [
+      ["track-record", "Wavestone", "Wavestone"],
+      ["work", "Snetor", "Snetor"],
+      ["side-projects", "Hackathons", "Hackathons"],
+      ["certifications", "Certifications", "Certificaciones"],
+      ["activity", "GitHub", "GitHub"],
+      ["infra", "Azure", "Azure"],
+      ["profile", "Profile", "Perfil"],
+    ],
+  );
+  assert.deepEqual(
+    destinations.map((d) => d.fr),
+    [
+      "Wavestone",
+      "Snetor",
+      "Hackathons",
+      "Certifications",
+      "GitHub",
+      "Azure",
+      "Profil",
+    ],
+  );
+  assert.deepEqual(
+    destinations.map((d) => d.stone).sort(),
+    [0, 1, 2, 3, 4, 5, 6],
+  );
+  assert.equal(destinations.find((d) => d.id === "profile").stone, 0);
+  assert.equal(new Set(destinations.map((d) => d.p)).size, 7);
+});
+
+const casesBySection = {
+  "track-record": [
+    "consultants",
+    "procurement",
+    "mcp",
+    "slides",
+    "translation",
+  ],
+  work: ["ai-hub", "pim", "pim-agents", "freight"],
+  "side-projects": ["sentinel", "hackathon", "engie-team", "engie"],
+  infra: ["landing-zone", "paved-road", "gateway"],
+};
+
+for (const lang of ["en", "es", "fr"]) {
+  const page = renderBody(lang);
+  const sections = Object.fromEntries(
+    [
+      ...page.matchAll(
+        /<section\b[^>]* id="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g,
+      ),
+    ].map(([, id, body]) => [id, body]),
+  );
+
+  test(
+    lang + " offers six sections, a central profile and a language switch",
+    () => {
+      const outer = destinations.filter((d) => d.id !== "profile");
+      assert.deepEqual(
+        Object.keys(sections),
+        outer.map((d) => d.id),
+      );
+      for (const d of outer)
+        assert.ok(
+          page.includes('href="#' + d.id + '">' + d[lang] + "</a>"),
+          d.id,
+        );
+      const links = [...page.matchAll(/<a data-lang="(en|es|fr)"([^>]+)>/g)];
+      assert.equal(links.length, 3);
+      for (const [, code, attr] of links) {
+        assert.ok(
+          attr.includes(
+            'href="' + (code === "en" ? "/" : "/" + code + "/") + '"',
+          ),
+        );
+        assert.equal(attr.includes('aria-current="true"'), code === lang);
+      }
+      assert.ok(sections.certifications.includes("Anthropic"));
+      assert.ok(sections.activity.includes("/badges/"));
+      assert.ok(!page.includes(">CP<"));
+    },
+  );
+
+  test(
+    lang +
+      " shows only employer projects and two hackathons, each with a photo and a diagram",
+    () => {
+      const { drawings } = checkSelection(page, lang);
+      assert.equal(drawings.length, 14);
+      for (const [id, keys] of Object.entries(casesBySection)) {
+        assert.deepEqual(
+          [...sections[id].matchAll(/data-case="([^"]+)"/g)].map((m) => m[1]),
+          keys,
+          id,
+        );
+      }
+      const { deliveries } = catalogue(lang);
+      assert.equal(
+        deliveries.length,
+        timeline.filter((row) => row.org === "wavestone").length,
+      );
+      for (const b of Object.values(catalogue(lang)).flat()) {
+        assert.ok(b.result.trim().split(/\s+/).length <= 15, b.key);
+        assert.ok(b.alt.length > 25, b.key);
+      }
+      for (const item of projects)
+        assert.equal(
+          page.includes(item.repo),
+          item.name === "sentinelone-hf-hackathon",
+        );
+    },
+  );
+
+  test(
+    lang +
+      " limits chapter figures to public aggregates and carries them into the profile",
+    () => {
+      const azure =
+        Math.floor(parseInt(hero.figures[1].value, 10) / 50) * 50 + "+";
+      const expected = {
+        "track-record": ["4", "≈10"],
+        work: ["40+", "50+"],
+        "side-projects": [
+          lang === "fr" ? "2e" : lang === "es" ? "2.º" : "2nd",
+          "Top 3",
+        ],
+        infra: [azure, hero.figures[2].value],
+      };
+      for (const [key, values] of Object.entries(expected)) {
+        const stats = figures(sections[key]);
+        assert.deepEqual(
+          stats.map((stat) => stat.value),
+          values,
+          key,
+        );
+        assert.equal(new Set(stats.map((stat) => stat.label)).size, 2, key);
+      }
+      const podiums = figures(sections["side-projects"]);
+      assert.match(podiums[0].label, /Gradio/i);
+      assert.match(podiums[1].label, /ENGIE/i);
+      const issuers = sections.certifications.match(
+        /<ul class="issuers">([\s\S]*?)<\/ul>/,
+      )[1];
+      const providers = new Set(
+        [...issuers.matchAll(/<strong>([^<]+)<\/strong>/g)].map((m) => m[1]),
+      );
+      assert.equal(providers.size, 4);
+      const courses = [
+        ...issuers.matchAll(/<p class="course" lang="en">([^<]+)<\/p>/g),
+      ].map((m) => m[1]);
+      assert.equal(new Set(courses).size, 5);
+      assert.deepEqual(courses.slice(0, 2), [
+        "Claude Code 101",
+        "Claude Code in Action",
+      ]);
+      const recent = monthlyTotals().find((r) => r.id === "last");
+      const profile = figures(page.split("<main")[0]);
+      assert.deepEqual(
+        profile.map((stat) => stat.value),
+        [
+          expected["track-record"][1],
+          expected.work[0],
+          String(podiums.length),
+          String(courses.length),
+          recent.total.toLocaleString(lang),
+          azure,
+        ],
+      );
+      assert.equal(new Set(profile.map((stat) => stat.label)).size, 6);
+    },
+  );
+}
+
+test("the selection gate rejects archived content and daily activity in all three languages", () => {
+  for (const lang of ["en", "es", "fr"]) {
+    const page = renderBody(lang);
+    for (const term of [
+      "CRM",
+      "Notes",
+      "game",
+      "juego",
+      "jeu",
+      "2025-08-03",
+      "776k",
+      "270+",
+    ]) {
+      assert.throws(
+        () => checkSelection(page + term, lang),
+        /Unexpected public content/,
+      );
+    }
+    for (const [needle, replacement] of [
+      ['data-case="pim"', 'data-case="other"'],
+      ['class="result">', 'class="result">123 '],
+      ['src="/events/engie-team.jpg"', 'src="/events/gradio.jpg"'],
+      ['src="/events/gradio.jpg"', 'alt="123" src="/events/gradio.jpg"'],
+    ]) {
+      assert.throws(() =>
+        checkSelection(page.replace(needle, replacement), lang),
+      );
+    }
   }
 });
 

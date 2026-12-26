@@ -1,16 +1,8 @@
-import { buildRange, formatNumber, rangeIds, today } from '../data/activity.ts';
+import type { Lang } from '../data/briefs.ts';
+import { buildRange, rangeIds, today } from '../data/activity.ts';
 
 // Build-time only. End at the latest complete month so neither edge of a
 // rolling period can disclose a single day when the snapshot is refreshed.
-const monthName = new Intl.DateTimeFormat('en', {
-  month: 'short',
-  timeZone: 'UTC',
-});
-const peakName = new Intl.DateTimeFormat('en', {
-  month: 'long',
-  timeZone: 'UTC',
-});
-
 export function monthlyTotals() {
   const cutoff = new Date(today + 'T00:00:00Z');
   cutoff.setUTCDate(cutoff.getUTCDate() + 1);
@@ -55,42 +47,85 @@ export function monthlyTotals() {
     .filter(({ period }) => period.length > 0);
 }
 
-function chart({
-  id,
-  total,
-  period,
-}: ReturnType<typeof monthlyTotals>[number]) {
-  const first = period[0]!.date;
-  const last = period.at(-1)!.date;
-  const span = (d: Date) => monthName.format(d) + ' ' + d.getUTCFullYear();
-  const dates = first === last ? span(first) : span(first) + ' – ' + span(last);
-  const peak = Math.max(...period.map((m) => m.count));
-  const peaks = period
-    .filter((m) => m.count === peak)
-    .map((m) => peakName.format(m.date));
-  const bars = period
-    .map(({ date, count }) => {
-      const height = peak ? Math.round((count / peak) * 100) : 0;
-      return `<span><i style="height:${height}%"></i><small>${monthName.format(date)}</small></span>`;
+type Period = ReturnType<typeof monthlyTotals>[number];
+
+export function activitySummary(lang: Lang = 'en') {
+  const ranges = monthlyTotals();
+  const es = lang === 'es';
+  const fr = lang === 'fr';
+  const compact = new Intl.DateTimeFormat(lang, {
+    month: 'short',
+    timeZone: 'UTC',
+  });
+  const full = new Intl.DateTimeFormat(lang, {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+  const format = new Intl.NumberFormat(lang);
+  const title = fr
+    ? 'Contributions mensuelles'
+    : es
+      ? 'Contribuciones mensuales'
+      : 'Monthly contributions';
+  const plural = es ? 'contribuciones' : 'contributions';
+  // The three-letter prefix of juin and juillet would be the same.
+  const short = (d: Date) => {
+    if (fr && d.getUTCMonth() === 5) return 'juin';
+    if (fr && d.getUTCMonth() === 6) return 'juil';
+    if (fr && d.getUTCMonth() === 7) return 'août';
+    return compact.format(d).slice(0, 3);
+  };
+  const span = (d: Date) => short(d) + ' ' + d.getUTCFullYear();
+
+  function chart({ id, total, period }: Period) {
+    const first = period[0]!.date;
+    const last = period.at(-1)!.date;
+    const dates =
+      first === last ? span(first) : span(first) + ' – ' + span(last);
+    const peak = Math.max(...period.map((m) => m.count));
+    const busiest = period.findIndex((m) => m.count === peak);
+    const bars = period
+      .map(({ date, count }, index) => {
+        const height = peak ? Math.round((count / peak) * 10000) / 100 : 0;
+        const unit =
+          count === 1 || (fr && count === 0)
+            ? es
+              ? 'contribución'
+              : 'contribution'
+            : plural;
+        const label =
+          full.format(date) + ', ' + format.format(count) + ' ' + unit;
+        return `<li style="--col:${index}" data-month="${span(date)}" data-amount="${count}" title="${label}">
+        ${count ? `<div class="prism" style="height:${height}%"><i></i><i></i><i></i></div>` : ''}
+        <small aria-hidden="true">${short(date)}</small>
+        <span class="visually-hidden">${label}</span>
+      </li>`;
+      })
+      .join('');
+
+    return `<figure class="annual" id="period-${id}" ${id === 'last' ? '' : 'hidden'}>
+      <figcaption><strong data-stat="total">${format.format(total)}</strong><span>${plural}<br>${dates}</span></figcaption>
+      <div class="monthly-bars" style="--slots:${period.length}">
+        <ol role="list" aria-label="${title}">${bars}</ol>
+        <input type="range" min="0" max="${period.length - 1}" value="${busiest}" hidden aria-label="${title}">
+        <div class="month-reading" aria-hidden="true"></div>
+      </div>
+    </figure>`;
+  }
+  const buttons = ranges
+    .map(({ id, label, total }) => {
+      const name =
+        id === 'last' && fr
+          ? '12 mois'
+          : es && id === 'last'
+            ? '12 meses'
+            : label;
+      return `<button type="button" data-range="${id}" aria-controls="period-${id}" aria-pressed="${id === 'last'}" aria-label="${name} · ${format.format(total)} ${plural}">${name}</button>`;
     })
     .join('');
-
-  return `<figure class="annual" id="period-${id}" ${id === 'last' ? '' : 'hidden'}>
-    <figcaption><strong data-stat="total">${formatNumber(total)}</strong><span>contributions<br>${dates}</span></figcaption>
-    <div class="monthly-bars" role="img" aria-label="Monthly contributions, relative to the busiest month. ${peak ? 'Peak in ' + peaks.join(', ') + '.' : 'No activity.'}">${bars}</div>
-  </figure>`;
-}
-
-export function activitySummary() {
-  const ranges = monthlyTotals();
-  const buttons = ranges
-    .map(
-      ({ id, label }) =>
-        `<button type="button" data-range="${id}" aria-controls="period-${id}" aria-pressed="${id === 'last'}">${label}</button>`,
-    )
-    .join('');
   return `<div class="activity" data-reveal>
-    <div class="activity__ranges" role="group" aria-label="Period shown">${buttons}</div>
-    <div class="activity-summary" aria-live="polite" aria-atomic="true">${ranges.map(chart).join('')}</div>
+    <div class="activity__ranges" role="group" aria-label="${fr ? 'Période' : es ? 'Periodo' : 'Period shown'}">${buttons}</div>
+    <div class="activity-summary">${ranges.map(chart).join('')}</div>
   </div>`;
 }

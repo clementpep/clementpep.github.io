@@ -124,7 +124,7 @@
   .core-active #main:focus-visible .section__head::before {
     content: '';
     position: absolute;
-    left: 1.75vw;
+    left: calc(-0.5 * var(--pad));
     width: 1px;
     height: 2.5rem;
     background: var(--rim);

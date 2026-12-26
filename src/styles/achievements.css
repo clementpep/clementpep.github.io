@@ -1,0 +1,84 @@
+@media screen {
+  .gh-awards {
+    container-type: inline-size;
+    margin-top: var(--inset);
+    color: var(--bone-muted);
+  }
+  .gh-counts {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.6em;
+    padding-inline: 1cqw;
+    font-size: clamp(0.78rem, 3.8cqw, 1rem);
+  }
+  .gh-counts a,
+  .gh-handle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6em;
+    min-height: 44px;
+    line-height: 1.18;
+  }
+  .gh-counts strong {
+    color: var(--accent-strong);
+    font: 500 clamp(2rem, 9.5cqw, 3.4rem)/1 var(--serif);
+    letter-spacing: -0.035em;
+    font-variant-numeric: lining-nums;
+  }
+  .gh-awards ul {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    margin-block: clamp(0.4rem, 2cqw, 1rem) 0.35rem;
+  }
+  .gh-awards li a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    padding-block: 0.4rem;
+    border-radius: 12px;
+    height: 100%;
+  }
+  .gh-awards li a:is(:hover, :focus-visible) {
+    background: #eab1770d;
+  }
+  .gh-emblem {
+    position: relative;
+    width: clamp(44px, 16cqw, 72px);
+    max-width: 100%;
+  }
+  .gh-emblem img {
+    width: 100%;
+    height: auto;
+  }
+  .gh-emblem b {
+    position: absolute;
+    bottom: -3px;
+    right: -3px;
+    color: #28170f;
+    background: var(--accent-strong);
+    border-radius: 1rem;
+    border: 2px solid var(--ink);
+    font: 700 clamp(0.69rem, 2.8cqw, 0.8rem)/1.4 var(--font-text);
+    font-variant-numeric: lining-nums;
+    padding: 0 0.4em;
+  }
+  .gh-award-title {
+    max-width: 7em;
+    text-align: center;
+    text-wrap: balance;
+    font-size: clamp(0.72rem, 2.65cqw, 0.84rem);
+    line-height: 1.35;
+  }
+  .gh-handle {
+    color: var(--accent-strong);
+    font-size: 0.9rem;
+    padding-inline: 1cqw;
+  }
+  @container (max-width: 419px) {
+    .gh-award-title {
+      display: none;
+    }
+  }
+}

@@ -1,54 +1,188 @@
 /** Validate what Vite actually ships, including unlinked files in public/. */
 import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
-import { deliveries, hackathon, platform } from '../src/data/briefs.ts';
+import { catalogue, engieLink } from '../src/data/briefs.ts';
+import { escape } from '../src/sections/briefs.ts';
+import { renderBody } from '../src/sections/render.ts';
 
 const dist = new URL('../dist/', import.meta.url);
-const html = await readFile(new URL('index.html', dist), 'utf8');
 const read = async (dir) => (await readdir(new URL(dir + '/', dist))).sort();
-const cases = [...deliveries, ...platform, ...hackathon].map(({ key }) => key);
-assert.deepEqual(
-  [...html.matchAll(/data-case="([^"]+)"/g)].map((m) => m[1]),
-  cases,
-);
-const screenshots = ['query.png', 'sentinel.png'];
-const drawings = cases
-  .map((key) => key + '.svg')
-  .filter((file) => !screenshots.includes(file.replace('.svg', '.png')))
-  .sort();
-assert.deepEqual(await read('screens'), screenshots);
-assert.deepEqual(await read('studies'), drawings);
-const links = [
-  ...html.matchAll(/href="(https:\/\/github\.com\/clementpep\/[^"]*)"/g),
-];
-assert.equal(links.length, hackathon.length);
-for (const [, url] of links)
-  assert.match(
-    url,
-    /^https:\/\/github\.com\/clementpep\/sentinelone-hf-hackathon([/#]|$)/,
-  );
+const sentinel = 'https://github.com/clementpep/sentinelone-hf-hackathon';
+const sources = {
+  sentinel,
+  hackathon: sentinel + '#readme',
+  'engie-team': engieLink,
+  engie: engieLink,
+};
+const photos = {
+  sentinel: ['gradio.jpg'],
+  'engie-team': ['engie-team.jpg', 'engie-meet.jpg'],
+};
+
 const denied =
-  /yeu-bar-fishing|yeu-(?:plot|gauge|guide)|amap-app|clementpep\/litellm|\b(?:game|games|fishing)\b|\d{4}-\d{2}-\d{2}|776k|776,000|170 sales|80,000|6,000 consultants|270\+|98% less/i;
-for (const file of [
-  'index.html',
-  ...(await read('assets'))
-    .filter((n) => n.endsWith('.js'))
-    .map((n) => 'assets/' + n),
-]) {
-  const found = denied.exec(await readFile(new URL(file, dist), 'utf8'));
+  /yeu-bar-fishing|yeu-(?:plot|gauge|guide)|amap-app|bar d.yeu|clementpep\/litellm|\b(?:game|games|fishing|juegos?|pesca|jeux?|pêche|crm|twenty)\b|\d{4}-\d{2}-\d{2}|776k|776[,. ]000|170 sales|80[,. ]000|6[,. ]000 consult|270\+|98% less/i;
+
+function checkCopy(text, file) {
+  const found = denied.exec(text);
   if (found)
     throw Error(
       'Unexpected public content in ' + file + ' at offset ' + found.index,
     );
 }
-for (const name of drawings) {
-  const svg = await readFile(new URL('studies/' + name, dist), 'utf8');
-  const copy = [...svg.matchAll(/<(?:text|desc|title)\b[^>]*>([^<]*)</g)]
-    .map((m) => m[1])
-    .join(' ');
-  assert.doesNotMatch(copy, /\d|%|€/, name);
-  assert.doesNotMatch(svg, /<script\b|\bhref="(?:https?:|\/)/, name);
+
+export function figures(html) {
+  return [...html.matchAll(/<dt>([^<]+)<\/dt>\s*<dd>([^<]+)<\/dd>/g)].map(
+    ([, label, value]) => ({ label, value }),
+  );
 }
-console.log(
-  'Public selection verified. Professional work and SentinelOne only. No daily records or per-case metrics.',
-);
+
+// Run the same check in node:test on the renderer and after Vite on each page.
+export function checkSelection(html, lang) {
+  checkCopy(html, lang);
+  if (/\b(?:notes|notas)\b/i.test(html))
+    throw Error('Unexpected public content in ' + lang);
+  assert.match(html, /class="headshot" src="\/profile\/clement-peponnet.jpg"/);
+  assert.ok(
+    html.includes(
+      'href="mailto:clement.peponnet@gmail.com">clément.peponnet@gmail.com',
+    ),
+  );
+  const { deliveries, platform, hackathon, infrastructure } = catalogue(lang);
+  const stories = [...deliveries, ...platform, ...hackathon, ...infrastructure];
+  const cards = [
+    ...html.matchAll(
+      /<article\b[^>]*data-case="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g,
+    ),
+  ];
+  assert.equal(cards.length, 16, lang);
+  assert.deepEqual(
+    cards.map((m) => m[1]),
+    stories.map((b) => b.key),
+    lang,
+  );
+  assert.deepEqual(
+    hackathon.map((b) => b.key),
+    Object.keys(sources),
+    lang,
+  );
+  const directory = lang === 'en' ? 'studies' : 'studies/' + lang;
+  const drawings = [];
+  for (const [i, [, key, card]] of cards.entries()) {
+    const brief = stories[i];
+    const label = lang + '/' + key;
+    assert.equal(card.match(/class="evidence"/g)?.length, 1, label);
+    for (const fragment of [
+      `<h3>${escape(brief.title)}</h3>`,
+      `<p class="result">${escape(brief.result)}</p>`,
+      `<p>${escape(brief.detail)}</p>`,
+      `alt="${escape(brief.alt)}"`,
+    ]) {
+      assert.ok(card.includes(fragment), label + ' mismatched localized copy');
+    }
+    for (const [, alt] of card.matchAll(/\balt="([^"]*)"/g)) {
+      assert.doesNotMatch(alt.replace('Microsoft 365', ''), /\d|%|€/, label);
+    }
+    const images = photos[key]?.map((name) => '/events/' + name) ?? [
+      '/' + directory + '/' + key + '.svg',
+    ];
+    if (!photos[key]) drawings.push(key + '.svg');
+    assert.deepEqual(
+      [...card.matchAll(/src="(\/(?:events|studies)\/[^"]+)"/g)].map(
+        (m) => m[1],
+      ),
+      images,
+      label,
+    );
+    assert.deepEqual(
+      [...card.matchAll(/href="(https?:\/\/[^"]+)"/g)].map((m) => m[1]),
+      sources[key] ? [sources[key]] : [],
+      label,
+    );
+
+    // Event-wide counts are public. Keep them out of company stories and alt text.
+    let detail = brief.detail;
+    if (key === 'sentinel') detail = detail.replace(/\b600\b/, '');
+    if (key === 'engie-team') detail = detail.replace(/\b80\b/, '');
+    const copy = [brief.title, brief.result, brief.alt, detail, ...brief.stack]
+      .join(' ')
+      .replace('Microsoft 365', '');
+    assert.doesNotMatch(copy, /\d|%|€/, label);
+  }
+  assert.deepEqual(
+    [
+      ...html.matchAll(/href="(https:\/\/github\.com\/clementpep\/[^"]*)"/g),
+    ].map((m) => m[1]),
+    [sentinel, sentinel + '#readme'],
+    lang,
+  );
+  const badges = [...html.matchAll(/src="\/badges\/([^"]+\.png)"/g)].map(
+    (m) => m[1],
+  );
+  assert.ok(badges.length > 0, lang);
+  return { directory, drawings: drawings.sort(), badges: badges.sort() };
+}
+
+async function checkBuild() {
+  assert.ok(
+    !(await read('.')).includes('screens'),
+    'Retired screenshots in dist',
+  );
+  assert.ok(!(await read('logos')).includes('twenty.png'), 'Retired asset');
+  assert.deepEqual(await read('profile'), ['clement-peponnet.jpg']);
+  assert.deepEqual(await read('events'), Object.values(photos).flat().sort());
+  for (const lang of ['en', 'es', 'fr']) {
+    const file = lang === 'en' ? 'index.html' : lang + '/index.html';
+    const html = await readFile(new URL(file, dist), 'utf8');
+    assert.ok(html.includes('<html lang="' + lang + '"'), file);
+    const { directory, drawings, badges } = checkSelection(html, lang);
+    for (const course of ['Claude Code 101', 'Claude Code in Action']) {
+      assert.equal(html.split(course).length, 2, lang + ' · ' + course);
+    }
+    const base = 'https://clementpep.github.io/';
+    for (const code of ['en', 'es', 'fr']) {
+      const href = base + (code === 'en' ? '' : code + '/');
+      assert.ok(
+        html.includes('hreflang="' + code + '" href="' + href + '"'),
+        file,
+      );
+      if (lang === code)
+        assert.ok(html.includes('rel="canonical" href="' + href + '"'), file);
+    }
+    assert.deepEqual(figures(html), figures(renderBody(lang)), file);
+    assert.deepEqual(await read('badges'), badges, file);
+    assert.deepEqual(
+      await read(directory),
+      lang === 'en' ? [...drawings, 'es', 'fr'].sort() : drawings,
+      file,
+    );
+    for (const name of drawings) {
+      const path = directory + '/' + name;
+      const svg = await readFile(new URL(path, dist), 'utf8');
+      const copy = [
+        ...svg.matchAll(
+          /<(?:text|desc|title)\b[^>]*>([\s\S]*?)<\/(?:text|desc|title)>/g,
+        ),
+      ]
+        .map((m) => m[1].replace(/<[^>]*>/g, ''))
+        .join(' ');
+      checkCopy(copy, path);
+      assert.doesNotMatch(copy, /\d|%|€/, path);
+      assert.doesNotMatch(
+        svg,
+        /<script\b|\bhref=["'](?!data:image\/|#)/i,
+        path,
+      );
+    }
+  }
+  for (const name of await read('assets')) {
+    if (name.endsWith('.js')) {
+      const file = 'assets/' + name;
+      checkCopy(await readFile(new URL(file, dist), 'utf8'), file);
+    }
+  }
+  console.log(
+    'Verified three languages, 16 stories, two hackathons and local media. No daily records or internal case metrics.',
+  );
+}
+
+if (import.meta.main) await checkBuild();

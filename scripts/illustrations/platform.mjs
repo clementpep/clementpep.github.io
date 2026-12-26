@@ -1,4 +1,5 @@
 import {
+  captions,
   brass,
   ivory,
   teal,
@@ -23,7 +24,8 @@ import {
   plate,
 } from './art.mjs';
 
-function foundation() {
+function foundation(lang) {
+  const t = captions(lang);
   const grain = many(18, (i) =>
     line(`M${-220 + i * 66} 0l-710 310m0 -310l710 310`, '#8bd6d3', 0.8, 0.075),
   );
@@ -54,15 +56,21 @@ function foundation() {
       apps +
       layers +
       label(362, 281, 'Azure', 22) +
-      label(583, 254, 'Production apps', 22),
+      label(
+        583,
+        254,
+        t('Production apps', 'Aplicaciones', 'Applications en ligne'),
+        22,
+      ),
   );
 }
-function manifest() {
+function manifest(lang) {
+  const t = captions(lang);
   const sheet = group(
     131,
     146,
     glass(-84, -101, 168, 202) +
-      key(0, -69, 'Manifest', brass, 'middle') +
+      key(0, -69, t('Manifest', 'Manifiesto', 'Manifeste'), brass, 'middle') +
       line('M-65 -50H65', slate, 1, 0.5) +
       many(
         5,
@@ -90,7 +98,12 @@ function manifest() {
       light(352, 94) +
       port(398, 94) +
       check(465, 148, 15) +
-      label(369, 62, 'Pull request', 20) +
+      label(
+        369,
+        62,
+        t('Pull request', 'Revisión del código', 'Revue de code'),
+        20,
+      ) +
       chip(369, 205, 'terraform', 55) +
       line('M369 149v28', teal, 1.4) +
       label(369, 260, 'Terraform', 21) +
@@ -103,40 +116,8 @@ function manifest() {
     '#233b48',
   );
 }
-function crm() {
-  const screen =
-    glass(214, 49, 302, 196, 13) +
-    mark('twenty', 244, 79, 35) +
-    label(273, 86, 'Twenty', 21, ivory, 'start') +
-    line('M215 106H516', slate, 1, 0.35) +
-    many(3, (i) => {
-      const x = 233 + i * 92;
-      return group(
-        x,
-        126,
-        line('M2 0h46', i === 2 ? teal : brass, 4) +
-          many(
-            [2, 3, 1][i],
-            (j) =>
-              box(0, 13 + j * 31, 78, 25, 4, '#293943', '#53646c') +
-              dot(12, 25 + j * 31, 4, i === 2 ? teal : brass) +
-              line(`M25 ${25 + j * 31}h${j % 2 ? 34 : 41}`, slate, 3, 0.75),
-          ),
-      );
-    });
-  return plate(
-    screen +
-      chip(98, 145, 'entra-id', 72) +
-      label(98, 214, 'Entra ID', 21) +
-      track(142, 207, 146) +
-      mark('postgresql', 614, 142, 72) +
-      label(614, 214, 'PostgreSQL', 21) +
-      track(523, 568, 146, teal) +
-      key(363, 272, 'Country access', teal, 'middle'),
-    '#2d3741',
-  );
-}
-function gateway() {
+function gateway(lang) {
+  const t = captions(lang);
   const origin = many(3, (i) =>
     group(
       101,
@@ -168,8 +149,8 @@ function gateway() {
           `<ellipse rx="66" ry="${12 + i * 11}" fill="none" stroke="#84aeae" opacity=".65"/>`,
       ) +
       dot(0, 0, 34, '#0c1720', teal) +
-      label(0, 9, 'EU', 27, ivory) +
-      label(0, 100, 'Inference', 20),
+      label(0, 9, t('EU', 'UE', 'UE'), 27, ivory) +
+      label(0, 100, t('Inference', 'Inferencia', 'Inférence'), 20),
   );
   return plate(
     flow +
@@ -189,116 +170,295 @@ function gateway() {
       label(353, 261, 'LiteLLM', 22) +
       light(273, 149) +
       light(433, 149) +
-      key(353, 48, 'Per-app budgets', brass, 'middle'),
-  );
-}
-function products() {
-  return plate(
-    mark('sap', 86, 134, 92, 55) +
-      track(142, 202, 134) +
-      mark('microsoft_fabric', 248, 134, 69) +
-      track(292, 360, 134) +
-      label(85, 207, 'SAP', 20) +
-      label(248, 207, 'Fabric', 20) +
-      glass(373, 46, 292, 207) +
-      mark('azure-sql', 404, 79, 39) +
-      label(436, 86, 'Product data', 22, ivory, 'start') +
-      line('M374 111H665', slate, 1, 0.45) +
-      group(
-        396,
-        144,
-        dot(7, -6, 6, 'none', brass) +
-          label(28, 0, 'AI suggestion', 20, brass, 'start') +
-          line('M7 3v37m-5 -5 5 5 5 -5', slate, 1.6) +
-          label(28, 36, 'Human review', 20, slate, 'start') +
-          check(7, 66, 10) +
-          label(28, 73, 'Approved field', 20, teal, 'start'),
-      ),
-    '#23383d',
-  );
-}
-function reports() {
-  const mail = group(
-    119,
-    139,
-    glass(-71, -44, 142, 88, 7) +
-      shape('M-68-39L0 10L68-39V40H-68Z', '#233943', teal) +
-      line('M-68 38l54-38M68 38L14 0', teal, 1.4) +
-      shape('M-69-41H69L0 11Z', 'url(#sea)', teal) +
-      dot(0, 7, 10, '#153037', teal) +
-      line('M-4 7l3 3 6-7', ivory, 2),
-  );
-  return plate(
-    mail +
-      label(119, 222, 'Visit email', 21) +
-      track(199, 279, 138) +
-      dot(327, 138, 88, 'url(#lit)') +
-      chip(327, 138, 'azure-function', 79) +
-      label(327, 222, 'Agent', 21) +
-      many(3, (i) =>
-        trace(`M367 138C423 138 418 ${125 + i * 44} 491 ${125 + i * 44}`, teal),
-      ) +
-      glass(482, 41, 194, 216) +
-      mark('twenty', 514, 73, 35) +
-      label(544, 80, 'Twenty', 21, ivory, 'start') +
-      line('M482 101H675', slate, 1, 0.35) +
-      ['Account', 'Visit', 'Opportunity']
-        .map(
-          (l, i) =>
-            check(505, 129 + i * 44, 10) +
-            label(526, 136 + i * 44, l, 19, ivory, 'start'),
-        )
-        .join(''),
-  );
-}
-function governance() {
-  const document = group(
-    115,
-    138,
-    glass(-45, -59, 90, 118, 7) +
-      line('M-28-38h41 M-28-23h56 M-28-8h45', slate, 4, 0.85) +
-      box(-28, 12, 56, 28, 5, '#35281d', brass) +
-      line('M-16 26h32', brass, 3),
-  );
-  const shield = group(
-    602,
-    136,
-    shape('M0-57L53-36V0Q51 40 0 64Q-51 40-53 0V-36Z', 'url(#sea)', teal, 1.8) +
-      line('M0-46L43-29V0Q42 35 0 54Q-42 35-43 0V-29Z', teal, 1, 0.65) +
-      line('M-19 0l13 13 27-29', ivory, 5),
-  );
-  const choice = group(
-    355,
-    137,
-    dot(0, 0, 87, 'url(#lit)') +
-      dot(0, 0, 61, '#12242d', brass) +
-      line(
-        'M-40 0H-23 Q-5 0-5-21 Q-5-33 10-33H24 M-23 0H35 M-23 0 Q-5 0-5 21 Q-5 33 10 33H24',
+      key(
+        353,
+        48,
+        t('Per-app budgets', 'Presupuesto por app', 'Budget par application'),
         brass,
-        2,
+        'middle',
+      ),
+  );
+}
+// Port markers and weekly traces are schematic. No route, date or price
+// series comes from the operator's data.
+function freight(lang) {
+  const t = captions(lang);
+  const container = (x, y, color, edge) =>
+    group(
+      x,
+      y,
+      box(0, 0, 38, 19, 1, color, edge) +
+        many(7, (i) => line(`M${4 + i * 5} 3v13`, edge, 1, 0.56)),
+    );
+  const ship = group(
+    188,
+    152,
+    shape(
+      'M-108 -1H54L70 -12H116L97 24Q92 33 78 33H-82Q-98 32-101 20Z',
+      'url(#sea)',
+      teal,
+      1.8,
+    ) +
+      shape(
+        'M-103 15H102L96 26Q91 32 78 32H-82Q-97 32-101 20Z',
+        'url(#gold)',
+        brass,
+        1.4,
       ) +
-      port(25, -33) +
-      light(35, 0, teal, 4) +
-      port(25, 33) +
-      port(-36, 0),
+      line('M-91 8H83', slate, 1.35) +
+      dot(91, 5, 4, '#132428', teal) +
+      shape('M-92-2V-24H-97V-40H-62V-24H-67V-2Z', 'url(#glass)', ivory, 1.65) +
+      line('M-90-33h7m6 0h8M-81-40V-55M-81-53H-70', ivory, 2) +
+      line('M-105-2V-16m209 3V-26', teal, 1.5) +
+      container(-57, -23, 'url(#gold)', brass) +
+      container(-15, -23, 'url(#sea)', teal) +
+      container(27, -23, 'url(#ice)', '#8bc2ef') +
+      container(-15, -45, 'url(#ice)', '#8bc2ef') +
+      container(27, -45, 'url(#gold)', brass),
+  );
+  const journey =
+    line('M49 103Q180 -12 332 99', brass, 2, 1, 'stroke-dasharray="4 7"') +
+    line('M205 40l12 9-14 3', brass, 2.4) +
+    port(49, 103) +
+    port(332, 99) +
+    many(3, (i) =>
+      group(
+        40 + i * 18,
+        189 + i * 10,
+        many(5, (i) => line(`M${i * 57} 0q14-6 28 0t29 0`, teal, 1.7, 0.6)),
+      ),
+    );
+  const chart = group(
+    389,
+    48,
+    glass(0, 0, 284, 169, 18) +
+      many(5, (i) =>
+        line(
+          `M${28 + i * 57} 20V151`,
+          slate,
+          1,
+          0.29,
+          'stroke-dasharray="2 6"',
+        ),
+      ) +
+      many(3, (i) => line(`M18 ${43 + i * 43}H264`, slate, 1, 0.15)) +
+      trace(
+        'M28 119C56 117 64 79 85 81S118 88 142 62S181 38 199 52S230 76 256 38',
+        brass,
+      ) +
+      trace(
+        'M28 86C46 82 62 119 85 112S120 72 142 91S176 139 199 121S225 84 256 96',
+        teal,
+      ) +
+      light(85, 81, brass) +
+      light(199, 52, brass) +
+      light(85, 112, teal) +
+      light(199, 121, teal),
   );
   return plate(
-    document +
-      track(177, 277, 137) +
-      choice +
-      track(433, 533, 137, teal) +
-      shield +
-      label(115, 247, 'Data classification', 22) +
-      label(355, 247, 'Deployment path', 22) +
-      label(602, 247, 'Release checks', 22),
+    journey +
+      ship +
+      chart +
+      label(
+        190,
+        258,
+        t('Freight by port', 'Flete por puerto', 'Tarifs par port'),
+        22,
+      ) +
+      label(
+        531,
+        258,
+        t('Weekly comparison', 'Comparativa semanal', 'Évolution par semaine'),
+        22,
+      ),
+    '#1d3d4d',
+  );
+}
+
+// Read and write follow distinct paths through the same custom server.
+function products(lang) {
+  const t = captions(lang);
+  const client =
+    dot(110, 142, 106, 'url(#lit)') +
+    chip(110, 142, 'claude', 102) +
+    label(110, 234, 'Claude Enterprise', 21);
+  const server =
+    dot(360, 142, 56, '#101e25', '#719795') +
+    dot(360, 142, 49, 'none', teal, 'stroke-dasharray="1 5" stroke-width="2"') +
+    mark('modelcontextprotocol', 360, 142, 57) +
+    label(360, 234, t('MCP server', 'Servidor MCP', 'Serveur MCP'), 21);
+  const records = group(
+    606,
+    142,
+    slab(0, 15, 139, 14, 'sea', 0.39) +
+      slab(0, -7, 139, 12, 'ice', 0.39) +
+      slab(0, -29, 139, 13, 'sea', 0.39) +
+      shape(
+        'M-25 -53L0 -64L25 -53V-28L0 -17L-25 -28Z',
+        'url(#gold)',
+        brass,
+        1.6,
+      ) +
+      line('M-25 -53L0 -42L25 -53M0 -42V-17', ivory, 1.8) +
+      label(0, 92, 'PIM', 23),
+  );
+  const directions = [0, 1]
+    .map((i) => {
+      const start = i ? 160 : 552,
+        end = i ? 544 : 169,
+        h = i ? 157 : 127,
+        c = i ? teal : brass;
+      return (
+        trace(`M${start} ${h}H${end}`, c) +
+        [227, 480]
+          .map((x) =>
+            line(`M${x} ${h - 6}l${i ? 9 : -9} 6 ${i ? -9 : 9} 6`, c, 2.4),
+          )
+          .join('') +
+        label(
+          i ? 478 : 228,
+          i ? 192 : 106,
+          i ? t('Write', 'Escribir', 'Écriture') : t('Read', 'Leer', 'Lecture'),
+          21,
+          c,
+        )
+      );
+    })
+    .join('');
+  return plate(directions + client + records + server, '#2b4146');
+}
+
+// Feedback travels back from the deployed product to the teams using it.
+function improvement(lang) {
+  const t = captions(lang);
+  const feedback = group(
+    105,
+    121,
+    shape(
+      'M-43-42H41Q59-42 59-24V12Q59 30 41 30H-10L-37 49V30H-43Q-59 30-59 13V-25Q-59-42-43-42Z',
+      'url(#glass)',
+      brass,
+      1.8,
+    ) + many(3, (i) => dot(-22 + i * 22, -6, 5.5, brass)),
+  );
+  const deploy = group(
+    614,
+    123,
+    slab(0, 11, 124, 14, 'sea') +
+      slab(0, -11, 124, 11, 'sea') +
+      dot(0, -42, 30, 'url(#glass)', teal, 'stroke-width="2"') +
+      line('M0-29V-55M-12-43L0-55L12-43', teal, 3),
+  );
+  const agents =
+    dot(360, 121, 108, 'url(#lit)') +
+    many(3, (i) => {
+      const t = (i * Math.PI * 2) / 3 - Math.PI / 2;
+      const x = 360 + 69 * Math.cos(t),
+        y = 121 + 69 * Math.sin(t);
+      return (
+        trace(`M${x} ${y}L360 121`) +
+        dot(x, y, 11, '#172a30', brass) +
+        light(x, y, brass, 3)
+      );
+    }) +
+    dot(360, 121, 46, '#17262d', brass, 'stroke-width="1.6"') +
+    line(
+      'M343 111l-11 10 11 10 M377 111l11 10-11 10 M365 105l-10 32',
+      ivory,
+      3,
+    );
+  return plate(
+    trace('M614 162V189Q614 205 591 205H126Q105 205 105 186V174', teal) +
+      line('M98 183L105 174L112 183', teal, 2.4) +
+      light(360, 205, teal, 3) +
+      track(164, 272, 121) +
+      track(448, 541, 121) +
+      feedback +
+      agents +
+      deploy +
+      label(
+        112,
+        253,
+        t('Bugs &amp; ideas', 'Avisos e ideas', 'Bugs et idées'),
+        22,
+      ) +
+      label(
+        360,
+        253,
+        t('Coding agents', 'Agentes de código', 'Agents développeurs'),
+        22,
+      ) +
+      label(602, 253, t('Deployment', 'Despliegue', 'Déploiement'), 22),
+    '#1d333e',
+  );
+}
+function aiHub(lang) {
+  const t = captions(lang);
+  const book = line(
+    'M0 17Q-12 8-24 13V-18Q-12-22 0-13Q12-22 24-18V13Q12 8 0 17ZM0 17V-13',
+    teal,
+    2.6,
+  );
+  const ideas = line(
+    'M-7 11Q-6 7-11 2A15 15 0 1 1 11 2Q6 7 7 11ZM-6 17H6M-3 22H3',
+    brass,
+    2.5,
+  );
+  const lock =
+    line('M-3 3L13 19L19 13M4 10L10 4', brass, 3) +
+    dot(-10, -5, 11, 'none', brass, 'stroke-width="2.8"');
+  const rules =
+    shape(
+      'M0-22L19-15V-2Q19 13 0 24Q-19 13-19-2V-15Z',
+      'url(#sea)',
+      teal,
+      1.8,
+    ) + line('M-7 0l6 6 10-11', ivory, 2.7);
+  const relays = [
+    [103, 70, book, t('Training', 'Formación', 'Formation')],
+    [103, 204, ideas, t('Ideas', 'Ideas', 'Idées')],
+    [617, 70, lock, t('Licences', 'Licencias', 'Licences')],
+    [617, 204, rules, t('Governance', 'Gobernanza', 'Gouvernance')],
+  ]
+    .map(([x, y, icon, text], i) => {
+      const sign = x < 360 ? 1 : -1;
+      const c = i === 0 || i === 3 ? teal : brass;
+      const path = `M${x} ${y}h${sign * 74}C${x + 126 * sign} ${y} ${x + 100 * sign} 140 ${x + 167 * sign} 140H360`;
+      return (
+        trace(path, c) +
+        light(x + 74 * sign, y, c, 2.7) +
+        glass(x - 36, y - 36, 72, 72, 18) +
+        group(x, y, icon) +
+        label(x, y + 67, text, 21)
+      );
+    })
+    .join('');
+  return plate(
+    relays +
+      dot(360, 140, 132, 'url(#lit)') +
+      dot(
+        360,
+        140,
+        97,
+        'none',
+        brass,
+        'stroke-dasharray="1 6" stroke-width="2"',
+      ) +
+      dot(360, 140, 87, '#0e2028', brass, 'stroke-width="1.4"') +
+      box(293, 92, 134, 48, 13, '#fff') +
+      mark('snetor', 360, 116, 117, 35) +
+      label(360, 182, 'AI Hub', 29, ivory) +
+      light(273, 140, teal) +
+      light(447, 140, brass),
+    '#244342',
   );
 }
 export const systems = {
   'landing-zone': foundation,
   'paved-road': manifest,
-  crm,
   gateway,
   pim: products,
-  agents: reports,
-  governance,
+  'pim-agents': improvement,
+  freight,
+  'ai-hub': aiHub,
 };

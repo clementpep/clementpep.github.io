@@ -1,36 +1,11 @@
-import { meta } from '../data/content';
-import {
-  deliveries as timeline,
-  platform as work,
-  hackathon,
-} from '../data/briefs';
-export const chapters = [
-  { id: 'track-record', name: 'Timeline', p: 0.18 },
-  { id: 'work', name: 'Work', p: 0.38 },
-  { id: 'approach', name: 'Approach', p: 0.5 },
-  { id: 'side-projects', name: 'Hackathon', p: 0.62 },
-  { id: 'activity', name: 'Activity', p: 0.82 },
-  { id: 'notes', name: 'Notes', p: 0.9 },
-  { id: 'contact', name: 'Contact', p: 1 },
-  { id: 'profile', name: 'Profile', p: 0 },
-];
-
+import { destinations } from '../data/navigation.ts';
+import { currentLanguage, say } from '../language.ts';
+export const chapters = destinations;
 export const parts = {
-  'track-record': {
-    selector: '.track',
-    ids: [1, 2, 3, 4, 5],
-    labels: timeline.map((e) => e.title),
-  },
-  work: {
-    selector: '.card',
-    ids: [1, 2, 3, 4, 5, 6, 7],
-    labels: work.map((e) => e.title),
-  },
-  'side-projects': {
-    selector: '.repo',
-    ids: [1, 4, 6],
-    labels: hackathon.map((e) => e.title),
-  },
+  'track-record': { selector: '.track', ids: [1, 2, 3, 4, 5] },
+  work: { selector: '.card', ids: [1, 3, 5, 7] },
+  'side-projects': { selector: '.repo', ids: [1, 4, 6, 5] },
+  infra: { selector: '.infra-case', ids: [1, 3, 7] },
 };
 export const number = (i: number) => String(i + 1).padStart(2, '0');
 function svg(path: string) {
@@ -46,54 +21,152 @@ const select = svg('M7 3 19 14l-6 .1L10 20 7 3Z M4 8H2 M5 5 3 3 M11 3l1-2');
 const rose = svg(
   'M12 1C13 9 15 11 22 12 15 13 13 15 12 23 11 15 9 13 2 12 9 11 11 9 12 1Z',
 );
+
 export function build(stage: HTMLElement) {
   stage.setAttribute('role', 'region');
-  stage.setAttribute('aria-label', 'Interactive sculpture');
   document.querySelector('.topbar')!.setAttribute('role', 'banner');
-  const html = `<button id="seed" aria-label="Open the core to discover the portfolio" aria-describedby="instruction"></button>
-    <div id="atlas" role="group" aria-label="Choose a facet">
-    ${chapters.map((c, i) => `<button ${i < 7 ? `data-chapter="${c.id}"` : 'id="portrait"'} aria-controls="${i < 7 ? c.id : 'top'}" class="facet"><span>${i === 7 ? '' : `<small>${number(i)}</small>`}${c.name}</span></button>`).join('')}
-    </div>
-    <div id="stones" role="group" aria-label="Select an entry"></div>
-    <button id="return-core" aria-label="Return to the seven facets"></button>
-    <div class="opening"><h1>The <i>Cognitive Core</i></h1>
-      <button id="invitation" tabindex="-1">${rose}<span>Click to unfold</span>${rose}</button>
-    </div>
-    <div id="lift-hint" aria-hidden="true"></div>
-    <div id="entry-name" aria-hidden="true"></div>`;
-  stage.insertAdjacentHTML('beforeend', html);
-  if (matchMedia('(pointer:coarse)').matches) {
-    document.querySelector('#invitation span')!.textContent = 'Tap to unfold';
-  }
-  const motion = document.getElementById('motion')!;
-  motion.insertAdjacentHTML(
-    'beforebegin',
-    `
-    <span class="byline core-ui">${meta.role} — ${meta.company}</span>
-    <button id="guide" class="core-ui" aria-label="How to explore" aria-haspopup="dialog">?</button>`,
+  stage.insertAdjacentHTML(
+    'beforeend',
+    `<button id="seed" aria-describedby="instruction"></button>
+    <div id="atlas" role="group">${chapters.map((c, i) => `<button ${c.stone ? `data-chapter="${c.id}"` : 'id="portrait"'} aria-controls="${c.stone ? c.id : 'top'}" class="facet"><span>${c.stone ? `<small>${number(i)}</small>` : ''}<b></b></span></button>`).join('')}</div>
+    <div id="stones" role="group"></div><button id="return-core"></button>
+    <div class="opening"><h1 lang="en">The <i>Cognitive Core</i></h1>
+      <button id="invitation" tabindex="-1">${rose}<span></span>${rose}</button>
+    </div><div id="lift-hint" aria-hidden="true"></div><div id="entry-name" aria-hidden="true"></div>`,
   );
+  document
+    .getElementById('motion')!
+    .insertAdjacentHTML(
+      'beforebegin',
+      '<span class="byline core-ui"></span><button id="guide" class="core-ui" aria-haspopup="dialog">?</button>',
+    );
   stage.insertAdjacentHTML(
     'afterend',
-    `<button class="core-ui" id="back">${svg('M9 5 2 12 9 19 M2 12H22')}<span>All facets</span></button>
-    <div class="core-ui" id="instrument" role="region" aria-label="View controls">
-    <div id="instruction"><span>${drag}<span>Drag to turn</span></span><span>${z}<span>Scroll to zoom</span></span><span>${select}<span>Click to open</span></span></div>
+    `<button class="core-ui" id="back">${svg('M9 5 2 12 9 19 M2 12H22')}<span></span></button>
+    <div class="core-ui" id="instrument" role="region">
+    <div id="instruction"><span>${drag}<span></span></span><span>${z}<span></span></span><span>${select}<span></span></span></div>
     <div class="lens">
-      <button id="far" aria-label="Zoom out">${svg('M5 12h14')}</button>
-      <button id="origin" aria-label="100%, reset rotation and zoom" title="Reset view">100%</button>
-      <button id="near" aria-label="Zoom in">${svg('M5 12h14M12 5v14')}</button>
+      <button id="far">${svg('M5 12h14')}</button>
+      <button id="origin">100%</button>
+      <button id="near">${svg('M5 12h14M12 5v14')}</button>
     </div></div>
     <dialog id="how" aria-labelledby="how-title">
-      <form method="dialog"><button aria-label="Close guide">${svg('M5 5L19 19M19 5L5 19')}</button></form>
-      <h2 id="how-title">Inside the <i>core</i></h2>
-      <p>Click or tap the crystal to unfold it. For a slower reveal, hold the crystal, then drag up or down. The seven outer facets lead to different chapters. The centre opens my profile.</p>
-      <p>Drag to turn. Pinch or use the wheel to zoom. Select the percentage to reset the view. In a chapter, choose a numbered piece to read its story.</p>
-      <p>Use Tab to reach each facet, Enter to open it and Escape to go back. The arrow keys rotate the sculpture, + and − zoom, and Home resets the view.</p>
+      <form method="dialog"><button>${svg('M5 5L19 19M19 5L5 19')}</button></form>
+      <h2 id="how-title"></h2><p></p><p></p><p></p>
     </dialog>`,
   );
-  if (matchMedia('(pointer:coarse)').matches) {
-    document.querySelector('#instruction>span:nth-child(2) span')!.textContent =
-      'Pinch to zoom';
-    document.querySelector('#instruction>span:last-child span')!.textContent =
-      'Tap to open';
+  function translate() {
+    const text = (s: string, en: string, es: string, fr: string) =>
+      (document.querySelector(s)!.textContent = say(en, es, fr));
+    const label = (s: string, en: string, es: string, fr: string) =>
+      document.querySelector(s)!.setAttribute('aria-label', say(en, es, fr));
+    label(
+      '#stage',
+      'Interactive sculpture',
+      'Escultura interactiva',
+      'Sculpture interactive',
+    );
+    label(
+      '#seed',
+      'Open the core to discover the portfolio',
+      'Abre el núcleo para explorar el portafolio',
+      'Ouvrir le cœur pour explorer le portfolio',
+    );
+    label(
+      '#atlas',
+      'Choose a facet',
+      'Elige una faceta',
+      'Choisir une facette',
+    );
+    label(
+      '#stones',
+      'Select an entry',
+      'Selecciona un proyecto',
+      'Choisir un projet',
+    );
+    label(
+      '#return-core',
+      'Return to the six facets',
+      'Volver a las seis facetas',
+      'Revenir aux six facettes',
+    );
+    label(
+      '#guide',
+      'How to explore',
+      'Cómo explorar',
+      'Comment explorer la sculpture',
+    );
+    label(
+      '#instrument',
+      'View controls',
+      'Controles de vista',
+      'Commandes de la vue',
+    );
+    label('#far', 'Zoom out', 'Alejar', 'Zoom arrière');
+    label('#near', 'Zoom in', 'Acercar', 'Zoom avant');
+    label('#how button', 'Close guide', 'Cerrar guía', 'Fermer le guide');
+    const origin = document.getElementById('origin')!;
+    origin.title = say(
+      'Reset view',
+      'Restablecer vista',
+      'Réinitialiser la vue',
+    );
+    origin.setAttribute(
+      'aria-label',
+      origin.textContent +
+        say(
+          ', reset rotation and zoom',
+          ', restablecer giro y zoom',
+          ', réinitialiser la rotation et le zoom',
+        ),
+    );
+    text(
+      '.byline',
+      'Head of AI — Snetor',
+      'Director de IA — Snetor',
+      'Directeur IA — Snetor',
+    );
+    text(
+      '#how-title',
+      'Explore the core',
+      'Explora el núcleo',
+      'Explorer le cœur',
+    );
+    text(
+      '#how p:first-of-type',
+      'Move over the strands. Click or tap the crystal to open it. For a slower reveal, hold and lift. Choose a stone or open my profile in the centre.',
+      'Pasa el cursor por los hilos. Pulsa el cristal para abrirlo o mantén pulsado y desliza hacia arriba. Elige una piedra o abre mi perfil en el centro.',
+      'Survolez les fils. Touchez le cristal ou cliquez dessus pour l’ouvrir. Pour le déployer à votre rythme, maintenez l’appui et glissez vers le haut. Choisissez une pierre ou ouvrez mon profil au centre.',
+    );
+    text(
+      '#how p:nth-of-type(2)',
+      'Drag to rotate. Pinch or scroll to zoom. Select the percentage to reset. Numbered stones open projects.',
+      'Arrastra para girar. Pellizca o usa la rueda para acercar la vista. Pulsa el porcentaje para restablecerla. Las piedras numeradas abren los proyectos.',
+      'Faites glisser la sculpture pour la tourner. Zoomez avec deux doigts ou la molette. Touchez le pourcentage pour réinitialiser la vue. Les pierres numérotées ouvrent les projets.',
+    );
+    text(
+      '#how p:last-child',
+      'Use Tab to select a stone, Enter to open it and Escape to go back. Arrow keys rotate, + and − zoom, and Home resets the view.',
+      'Usa Tab para seleccionar, Intro para abrir y Esc para volver. Gira con las flechas, ajusta el zoom con + y − y pulsa Inicio para restablecer la vista.',
+      'Au clavier, sélectionnez une pierre avec Tab, ouvrez-la avec Entrée et revenez avec Échap. Les flèches font tourner la sculpture. Utilisez + et − pour zoomer et la touche Début pour réinitialiser la vue.',
+    );
+    text(
+      '#instruction > span:first-child span',
+      'Drag to turn',
+      'Arrastra para girar',
+      'Glissez pour tourner',
+    );
+    const pinch = matchMedia('(pointer:coarse)').matches;
+    text(
+      '#instruction > span:nth-child(2) span',
+      pinch ? 'Pinch to zoom' : 'Scroll to zoom',
+      pinch ? 'Pellizca para ampliar' : 'Zoom con la rueda',
+      pinch ? 'Pincez pour zoomer' : 'Zoom à la molette',
+    );
+    document
+      .querySelectorAll('#atlas .facet b')
+      .forEach((el, i) => (el.textContent = chapters[i]![currentLanguage()]));
   }
+  translate();
+  document.addEventListener('portfolio:language', translate);
 }

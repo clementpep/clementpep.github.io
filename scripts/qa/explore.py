@@ -23,12 +23,23 @@ from PIL import Image, ImageDraw, ImageFont
 from playwright.sync_api import sync_playwright
 
 SCREENS = [(1440, 900), (768, 1024), (390, 844), (320, 640)]
-COUNTS = {"track-record": 5, "work": 7, "side-projects": 3}
 HERE = Path(__file__).parent
-CHAPTERS = ('track-record', 'work', 'approach', 'side-projects', 'activity', 'notes', 'contact')
-ITEMS = {'track-record': '.track', 'work': '.card', 'side-projects': '.repo'}
+CHAPTERS = ('track-record', 'work', 'side-projects', 'certifications', 'activity', 'infra')
+ENTRIES = {
+    'track-record': ('consultants', 'procurement', 'mcp', 'slides', 'translation'),
+    'work': ('ai-hub', 'pim', 'pim-agents', 'freight'),
+    'side-projects': ('sentinel', 'hackathon', 'engie-team', 'engie'),
+    'infra': ('landing-zone', 'paved-road', 'gateway'),
+}
+COUNTS = {key: len(rows) for key, rows in ENTRIES.items()}
+ITEMS = {
+    'track-record': '#track-record .track',
+    'work': '#work .card',
+    'side-projects': '#side-projects .repo',
+    'infra': '#infra .infra-case',
+}
 ATLAS = '#atlas button[data-chapter]'
-PIECES = '#stage button[data-item]'
+PIECES = '#stones button[data-item]'
 CANVAS = '#stage canvas'
 
 
@@ -65,6 +76,23 @@ def options(timeline=False, description=__doc__):
 def require(condition, message):
     if not condition:
         raise AssertionError(message)
+
+
+def check_hackathon_links(page):
+    """The first two views share a codebase. The other pair shares the event post."""
+    links = page.locator(ITEMS['side-projects'] + ' .repository a')
+    urls = links.evaluate_all('links => links.map(a=>a.href)')
+    require(len(urls) == COUNTS['side-projects'], 'Expected one source per hackathon view')
+    for i, url in enumerate(urls):
+        address = urlparse(url)
+        path = address.path.rstrip('/')
+        if i < 2:
+            repo = '/clementpep/sentinelone-hf-hackathon'
+            valid = address.hostname == 'github.com' and (path == repo or path.startswith(repo + '/'))
+        else:
+            post = '/posts/david-thieblemont_azure-generativeai-hackaton-activity-7176991979359080449-WOLV'
+            valid = address.hostname in ('www.linkedin.com', 'linkedin.com') and path == post
+        require(address.scheme == 'https' and valid, f'Unexpected hackathon link {i + 1}: {url}')
 
 
 def board(path, entries, columns, width, height):
@@ -123,10 +151,10 @@ class Audit:
             p.goto(self.target + "#work")
             if script:
                 p.locator("html.no-core").wait_for(state="attached")
-            p.locator(".card summary").first.click()
-            require(p.locator(".card details[open]").count(), "Work detail did not open")
-            require(p.locator(".repo a").count() == COUNTS["side-projects"], "Missing project links")
-            require(p.locator('a[href^="mailto:"]').count(), "Missing contact")
+            p.locator("#work .card .story summary").first.click()
+            require(p.locator("#work .card .story[open]").count(), "Work detail did not open")
+            check_hackathon_links(p)
+            require(p.locator('#top a[href^="mailto:"]').count(), "Missing contact")
             p.screenshot(path=self.out / ("no-webgl.png" if script else "no-js.png"))
 
 
@@ -137,7 +165,7 @@ def settled(page):
 def view(page, name, chapter=None):
     page.locator(f'html.core-active[data-view="{name}"]').wait_for(state='attached')
     if chapter:
-        section = '#main .hero' if chapter == 'profile' else '#main #' + chapter
+        section = '#main #top' if chapter == 'profile' else '#main #' + chapter
         page.locator(section).wait_for()
         page.wait_for_function('id => location.hash === "#" + id', arg=chapter)
     elif name == 'atlas':
@@ -212,7 +240,9 @@ def motion(page, touch, gesture, seconds):
 
     def send(u):
         a = u * math.tau
-        if gesture == 'orbit':
+        if gesture == 'hover':
+            page.mouse.move(x+r*.44*math.sin(a), y-r*.21*math.sin(a+.6))
+        elif gesture == 'orbit':
             pos = x+r*.23*math.sin(a), y+r*.095*math.sin(2*a)
             if touch:
                 dispatch(session, 'touchMove' if u else 'touchStart', [pos])
@@ -276,7 +306,7 @@ class Exploration(Audit):
                   const d=document.documentElement, m=document.getElementById('main');
                   return {hash:location.hash, view:d.dataset.view, width:d.scrollWidth,
                     mainOverflow:m.scrollWidth-m.clientWidth,
-                    rendered:[...document.querySelectorAll('#main .section, #main .hero')].filter(e=>
+                    rendered:[...document.querySelectorAll('#main > .section, #main > #top')].filter(e=>
                       e.checkVisibility({opacityProperty:true,visibilityProperty:true})).map(e=>e.id)};
                 }""")
                 filename = self.out / f'{key}-{w}.png'
@@ -293,7 +323,16 @@ class Exploration(Audit):
                 if key == 'atlas':
                     report['targets'] = targets(page, ATLAS)
                     validate(report['targets'], len(CHAPTERS), key)
-                    validate(targets(page, '#portrait'), 1, 'portrait')
+                    order = page.locator(ATLAS).evaluate_all('nodes => nodes.map(n => n.dataset.chapter)')
+                    require(tuple(order) == CHAPTERS, f'Unexpected facet order: {order}')
+                    validate(targets(page, '#atlas #portrait'), 1, 'portrait')
+                if key == 'seed':
+                    languages = page.locator('.languages [data-lang]').evaluate_all(
+                        'nodes => nodes.map(n => n.dataset.lang)')
+                    require(sorted(languages) == ['en', 'es','fr'], 'Expected EN, ES and FR controls')
+                    selected = page.locator('.languages [aria-current="true"]').get_attribute('data-lang')
+                    require(selected == page.locator('html').get_attribute('lang'), 'Language mismatch')
+                    validate(targets(page, '.languages [data-lang]'), 3, 'languages')
 
             save('seed')
             if self.args.baseline:
@@ -307,7 +346,7 @@ class Exploration(Audit):
                 save(key)
                 activate(page.locator('#back'), mode)
                 view(page, 'atlas')
-        board(self.out / f'acts-{w}.jpg', images, 2 if w > 1000 else 5, min(780, w), min(650, h))
+        board(self.out / f'acts-{w}.jpg', images, 3, min(780, w), min(650, h))
 
     def reading(self, screen):
         """Check reader tracking independently of an explicit piece selection."""
@@ -391,6 +430,7 @@ class Exploration(Audit):
         with self.page(screen, has_touch=mode == 'touch', reduced_motion='reduce') as page:
             load(page, self.target)
             broken = page.evaluate("""[...document.links].filter(a=>a.origin===location.origin && a.hash &&
+                !['#profile', '#core'].includes(a.hash) &&
                 !document.getElementById(a.hash.slice(1))).map(a=>a.hash)""")
             require(not broken, f'Missing anchors {broken}')
             activate(page.locator('#seed'), mode)
@@ -399,11 +439,13 @@ class Exploration(Audit):
                 activate(chapter_button(page, key), mode)
                 view(page, 'chapter', key)
                 if key in ITEMS:
-                    rows = page.locator(f'#{key} {ITEMS[key]}')
+                    rows = page.locator(ITEMS[key])
                     require(rows.count() == COUNTS[key], f'Unexpected number of rows for {key}')
                     labels = self.record[key] = []
                     for i in range(COUNTS[key]):
                         btn = page.locator(PIECES + ':visible').nth(i)
+                        require(rows.nth(i).get_attribute('data-case') == ENTRIES[key][i],
+                                f'Wrong case for {key} entry {i+1}')
                         activate(btn, mode)
                         row = rows.nth(i)
                         page.wait_for_function("""([selector, i]) => {
@@ -411,31 +453,41 @@ class Exploration(Audit):
                           if (!row?.hasAttribute('data-active')) return false;
                           const r=row.getBoundingClientRect(), main=document.getElementById('main').getBoundingClientRect();
                           return Math.min(r.bottom,main.bottom,innerHeight)-Math.max(r.top,main.top,0)>10;
-                        }""", arg=[f'#{key} {ITEMS[key]}', i])
+                        }""", arg=[ITEMS[key], i])
                         label = row.locator('h3').text_content().strip()
                         require(btn.get_attribute('aria-label') == f'{i+1:02d} · {label}',
                                 f'Wrong label for {key} entry {i+1}')
                         require(btn.get_attribute('aria-pressed') == 'true', 'Selection is not announced')
                         if key != 'side-projects':
-                            require(row.locator('details[open]').count(), f'{key} entry {i+1} failed to expand')
+                            require(row.locator('.story[open]').count(), f'{key} entry {i+1} failed to expand')
                         labels.append(label)
                         require(page.evaluate('Math.abs(scrollY) < 1'), 'The whole document moved')
                     if key == 'side-projects':
-                        urls = page.locator('.repo a').evaluate_all('links => links.map(a=>a.href)')
-                        require(len(urls) == COUNTS[key] and all(s.startswith('https://github.com/clementpep/sentinelone-hf-hackathon') for s in urls),
-                                'A project no longer links to GitHub')
+                        check_hackathon_links(page)
                     else:
-                        summary = rows.last.locator('summary')
-                        if not rows.last.locator('details[open]').count():
+                        summary = rows.last.locator('.story summary')
+                        if not rows.last.locator('.story[open]').count():
                             activate(summary, mode)
-                        require(rows.last.locator('details[open]').count(), f'{key} detail failed to expand')
-                if key == 'contact':
-                    require(page.locator('#contact a[href^="mailto:"]:visible').count(), 'No email address')
-                if key == 'notes':
-                    note = page.locator('#notes details').first
-                    if not note.get_attribute('open') == '':
-                        activate(note.locator('summary'), mode)
-                    require(note.evaluate('d => d.open'), 'Could not open a note')
+                        require(rows.last.locator('.story[open]').count(), f'{key} detail failed to expand')
+                elif key == 'profile':
+                    require(page.locator('#top #contact a[href^="mailto:"]:visible').count(), 'No email address')
+                    require(page.locator('#top .hero__figures dd:visible').count() == len(CHAPTERS),
+                            'Missing consolidated figures')
+                elif key == 'certifications':
+                    issuers = page.locator('#certifications ul.issuers').first.locator('li:visible')
+                    require(issuers.count() >= 4 and issuers.filter(has_text='Anthropic').count(),
+                            'Missing visible credentials')
+                elif key == 'activity':
+                    require(page.locator('#activity .annual:visible').count() == 1, 'No active chart')
+                    badges = page.locator('#activity .gh-emblem img')
+                    require(badges.count() == 5, 'Missing GitHub badges')
+                    # They load lazily inside a clipped reader. Scroll to the
+                    # actual badges before requesting their decoded pixels.
+                    badges.last.scroll_into_view_if_needed()
+                    page.wait_for_function("""() => [...document.querySelectorAll(
+                        '#activity .gh-emblem img'
+                    )].every(img => img.complete && img.naturalWidth > 0)""")
+                    badges.evaluate_all("images => Promise.all(images.map(i => i.decode()))")
                 if mode == 'touch':
                     page.locator('#back').tap()
                 else:
@@ -455,15 +507,15 @@ class Exploration(Audit):
             view(page, 'chapter', 'work')
             page.set_viewport_size(dict(width=390, height=844))
             settled(page)
-            validate(targets(page, PIECES), 7, 'resized Work')
+            validate(targets(page, PIECES), COUNTS['work'], 'resized Work')
             page.locator('#back').click()
             view(page, 'atlas')
-            chapter_button(page, 'notes').click()
-            view(page, 'chapter', 'notes')
+            chapter_button(page, 'certifications').click()
+            view(page, 'chapter', 'certifications')
             page.go_back()
             view(page, 'atlas')
             page.go_forward()
-            view(page, 'chapter', 'notes')
+            view(page, 'chapter', 'certifications')
             self.record['hash'] = page.evaluate('location.hash')
 
     def context_loss(self):
@@ -478,7 +530,7 @@ class Exploration(Audit):
             if supported:
                 page.evaluate('loss.loseContext()')
                 page.locator('html.no-core').wait_for(state='attached')
-                page.locator('.card summary').first.wait_for()
+                page.locator('#work .card .story summary').first.wait_for()
                 page.evaluate('loss.restoreContext()')
                 page.locator('html.no-core').wait_for(state='detached')
                 view(page, 'seed')
@@ -502,12 +554,14 @@ class Exploration(Audit):
             self.record['load'] = page.evaluate('qaMetrics')
             self.record['input'] = 'touch' if touch else 'mouse'
             phases = ('idle', 'scroll') if baseline else ('idle', 'orbit', 'zoom', 'unfold')
+            if not baseline and not touch:
+                phases = ('idle', 'hover', 'orbit', 'zoom', 'unfold')
             for phase in phases:
                 page.evaluate("""args => {
                     window.sampling=qaMeasure(args);
                 }""", {'seconds': seconds, 'scroll': phase == 'scroll'})
                 events = 0
-                if phase in ('orbit', 'zoom'):
+                if phase in ('hover', 'orbit', 'zoom'):
                     events = motion(page, touch, phase, seconds)
                 elif phase == 'unfold':
                     start = time.monotonic()

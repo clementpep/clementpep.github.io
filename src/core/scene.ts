@@ -127,7 +127,9 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
   world.add(halo);
 
   const restCamera = cameraPose(0.62);
-  const pearl = [0, 3.04, 2.32, 4.02, 1.51, 5.02, 0.7, -0.16];
+  // Six alternating cuts around a single centre. The last bevel
+  // returns to the centre without changing the original Blender track.
+  const pearl = [0, 3.13, 2.12, 4.19, 1.03, 5.26, 0.01, -0.16];
   let field = 1,
     aspect = 1,
     width = 0,
@@ -179,6 +181,12 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
   const axisY = new T.Vector3(0, 1, 0),
     axisX = new T.Vector3(1, 0, 0),
     axisZ = new T.Vector3(0, 0, 1);
+  // The WebGL camera has an off-axis frustum in the reader. A ray in
+  // eye space follows the pointer through that frustum at every depth.
+  const sight = lines.uniforms.sight.value;
+  const slip = lines.uniforms.slip.value;
+  const lever = new T.Vector3();
+  const pivot = new T.Quaternion();
   function frame(
     p: number,
     t: number,
@@ -231,6 +239,22 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
       camera.position.applyAxisAngle(axisX, pitch).applyAxisAngle(axisY, yaw);
     camera.lookAt(0, 0, 0);
     camera.rotateZ(mix(cam.roll, restCamera.roll, map));
+    const hand = look?.proximity;
+    sight.w = hand?.presence.value ?? 0;
+    if (hand && sight.w > 0) {
+      camera.updateMatrixWorld();
+      const P = camera.projectionMatrix.elements;
+      const pixels = clamp(height * 0.256, 116, 288);
+      const rayX = ((2 * hand.x.value) / width - 1 + P[8]!) / P[0]!;
+      const rayY = (1 - (2 * hand.y.value) / height + P[9]!) / P[5]!;
+      sight.set(rayX, rayY, (2 * pixels) / (height * P[5]!), sight.w);
+      slip.set(
+        (hand.x.value - hand.tailX.value) / pixels,
+        (hand.tailY.value - hand.y.value) / pixels,
+      );
+      // Saturate high-speed passes without a hard change of direction.
+      slip.multiplyScalar(1 / Math.sqrt(1 + 1.8 * slip.lengthSq()));
+    }
     mist.position.copy(camera.position).normalize().multiplyScalar(-2);
     mist.quaternion.copy(camera.quaternion);
     halo.quaternion.copy(camera.quaternion);
@@ -277,7 +301,8 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
           (0.37 * Math.cos(a * 2 + 0.53) + 0.14 * drift) * Math.min(aspect, 1);
         const phase = map + strand * arc * 0.047;
         if (angle && arc) m.position.applyAxisAngle(axisZ, angle * map);
-        m.position.lerp(tmp.set(dx, dy, dz), phase);
+        if (i === 7) m.position.lerp(shards[0]!.position, phase);
+        else m.position.lerp(tmp.set(dx, dy, dz), phase);
         m.position.z += arc * (0.17 * strand + 0.12 * cx);
         const gust =
           (0.026 * Math.cos(lag) + 0.018 * Math.sin(0.53 * t + i * 0.39)) *
@@ -320,6 +345,28 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
           0.15 * Math.sin(angle) * map,
       );
       m.quaternion.multiply(turn.setFromEuler(local));
+      // Tilt in the camera's reference frame. Only the cut and its light
+      // turn towards the hand. Both the socket and the hit target stay put.
+      let attention = 0;
+      if (sight.w > 0) {
+        tmp.copy(m.position).applyMatrix4(camera.matrixWorldInverse);
+        const size = mix(q.size, i ? 0.275 : 0.492, map);
+        const reach = -tmp.z * sight.z * (i ? 0.89 : 1.25) + 0.92 * size;
+        const dx = (-tmp.z * sight.x - tmp.x) / reach;
+        const dy = (-tmp.z * sight.y - tmp.y) / reach;
+        const near = Math.max(0, 1 - dx * dx - dy * dy);
+        attention = near * near * sight.w;
+        if (attention > 0) {
+          lever.set(
+            -dy + slip.y * 0.13,
+            dx - slip.x * 0.13,
+            0.11 * (dx - dy) + 0.12 * (slip.x + slip.y),
+          );
+          const angle = lever.length() * attention * (i ? 0.78 : 0.51);
+          lever.normalize().applyQuaternion(camera.quaternion);
+          m.quaternion.premultiply(pivot.setFromAxisAngle(lever, angle));
+        }
+      }
       m.material.uniforms.orientation!.value.setFromMatrix4(
         rotation.makeRotationFromQuaternion(m.quaternion),
       );
@@ -363,6 +410,8 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
             (0.46 + 0.16 * q.spread) * charge * (1 - 0.97 * merging);
       if (i) u.power!.value *= 1 + map * 0.36;
       u.power!.value *= 1 - (i ? 0.165 : 0.1) * oblique;
+      if (i === 7) u.power!.value *= 1 - ease(0.31, 0.87, map);
+      if (attention > 0) u.power!.value *= 1 + attention * (i ? 0.25 : 0.1);
       m.visible = u.power!.value > 0.001;
     });
     const caustic = 0.89 + 0.37 * Math.sin(0.47 * t) + 0.28 * Math.sin(yaw);
@@ -401,7 +450,7 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     u.oblique.value = oblique;
     frost.material.uniforms.time!.value = t;
     frost.material.uniforms.height!.value = canvas.height;
-    highlights.update(t, open, canvas.height);
+    highlights.update(t, open, canvas.height, sight, camera.matrixWorldInverse);
     renderer.render(world, camera);
   }
   function dispose() {

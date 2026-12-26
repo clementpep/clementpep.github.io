@@ -13,6 +13,8 @@ uniform sampler2D silk;
 attribute vec3 guideSlope;
 #endif
 uniform vec3 anchor[8];
+uniform vec4 sight;
+uniform vec2 slip;
 uniform float binding,curlAmount,transfer,twine,ember,heartPhase;
 uniform float clock,tension,open,web,mouse,spread,pixel,stroke;
 uniform float emphasis[8], velocity, impulse, heightPx, atlas, oblique;
@@ -119,6 +121,23 @@ vec3 flow(float u,vec3 point,vec3 origin,vec3 delta,vec2 perp,float bind,
  return path;
 }
 
+// A compact force in the eye plane acts on the actual 3D strands. Their
+// sockets are clamped at both ends of a bridge. A fast pass leaves more
+// twist in the deep strands than in the ones nearest to the hand.
+float strokeField(inout vec3 eye, float u, float bind, float depth, float side) {
+ float span=max(.001,-eye.z*sight.z);
+ vec2 d=(eye.xy+eye.z*sight.xy)/span;
+ d+=slip*(.32+.23*depth);
+ float fall=max(0.,1.-dot(d,d));
+ float free=smoothstep(.0,.16,u)*(1.-bind*smoothstep(.82,1.,u));
+ float grip=sight.w*fall*fall*free;
+ vec2 tangent=vec2(-d.y,d.x);
+ float roll=.19*side+.14*depth;
+ eye.xy+=span*grip*(-d*(.52+.12*depth)+tangent*roll+slip*(.27-.09*depth));
+ eye.z+=span*grip*(.13+.072*depth);
+ return grip;
+}
+
 void main(){
  float u=phase.x,id=phase.y,salt=phase.z,weight=phase.w;
  float offset=detail.x;
@@ -145,6 +164,8 @@ void main(){
  // the ids follow the left-to-right project index.
  const int peer[8]=int[8](0,2,4,1,6,3,7,5);
  vec3 dest=link?anchor[peer[int(id)]]:vec3(0.);
+ // In the six-facet map close the outer loop directly from 6 to 5.
+ if(link && id==6. && atlas>0.) dest=mix(dest,anchor[5],smoothstep(.15,.94,atlas));
  vec3 delta=dest-origin;
  // Fade transverse bending into the narrow socket instead of
  // flipping the normal as projected endpoints pass through one another.
@@ -152,6 +173,8 @@ void main(){
  float bind=link?web:binding;
  vec3 center=flow(u,guide,origin,delta,perp,bind,side,k,wave,depth,id,t);
  vec4 eye=modelViewMatrix*vec4(center,1.);
+ float contact=0.;
+ if(sight.w>0.) contact=strokeField(eye.xyz,u,bind,depth,side);
  float dz=abs(eye.z+length(cameraPosition));
  const int rank[8]=int[8](0,4,3,5,2,6,1,0);
  float phaseShift=float(rank[int(id)])*.072;
@@ -189,7 +212,9 @@ void main(){
  // Slightly brighter leading strands trace the pulse in each current.
  energy+=energy*crest*crest*(.91+.17*side)*smoothstep(.35,.91,salt);
  energy*=1.-atlas*(link?.44:.355);
+ if (id==7.) energy*=1.-smoothstep(.32,.93,atlas);
  energy*=1.-.56*oblique;
+ if(contact>0.) energy*=1.+contact*(1.22+.66*crest+.73*length(slip));
  dist=offset;
  #if defined(EMBER)
    float pulse=.55+.35*sin(t*3.+wave*11.+u*17.);
@@ -205,6 +230,11 @@ void main(){
    const float h=.002;
    vec3 ahead=flow(u+h,position+h*guideSlope,origin,delta,perp,bind,side,k,wave,depth,id,t);
    vec3 along=mat3(modelViewMatrix)*(ahead-center);
+   if(sight.w>0.){
+     vec3 next=(modelViewMatrix*vec4(ahead,1.)).xyz;
+     strokeField(next,u+h,bind,depth,side);
+     along=next-eye.xyz;
+   }
    vec2 projected=along.xy-eye.xy*along.z/eye.z;
    vec2 normal=vec2(-projected.y,projected.x)*inversesqrt(dot(projected,projected)+.00000008);
    float ppw=heightPx*projectionMatrix[1][1]*.5/max(.1,-eye.z);
@@ -255,7 +285,8 @@ export function fibres(seed: number, anchors: T.Vector3[]) {
     (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const lightRows = 42,
     mediumRows = 84;
-  let lightPoints = 0, mediumPoints = 0;
+  let lightPoints = 0,
+    mediumPoints = 0;
   const count = 140,
     steps = 80;
   const data: number[] = [],
@@ -354,6 +385,8 @@ export function fibres(seed: number, anchors: T.Vector3[]) {
   silk.needsUpdate = true;
   const uniforms = {
     silk: { value: silk },
+    sight: { value: new T.Vector4(0, 0, 1, 0) },
+    slip: { value: new T.Vector2() },
     heartPhase: { value: 0 },
     atlas: { value: 0 },
     oblique: { value: 0 },

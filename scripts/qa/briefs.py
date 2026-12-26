@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import shutil
 from playwright.sync_api import sync_playwright
-from explore import local_url, COUNTS
+from explore import local_url, COUNTS, ENTRIES, ITEMS, PIECES, check_hackathon_links, settled
 
 SCREENS = [(390, 844), (1440, 900), (320, 640), (768, 1024)]
 VISIBLE = """el=>{
@@ -32,24 +32,54 @@ def exercise(browser, url, folder, w, h):
     page.wait_for_selector('html.core-active[data-view=chapter]')
     page.evaluate('document.fonts.ready')
     data = {}
-    for key in ('work', 'track-record', 'side-projects'):
+    check_hackathon_links(page)
+    for key, selector in ITEMS.items():
         page.evaluate('key=>location.hash=key', key)
         page.wait_for_selector('#' + key + '[data-reading]')
-        pieces = page.locator('#stones [data-item]')
-        assert pieces.count() == COUNTS[key]
+        settled(page)
+        # Two totals belong above the introduction. On short screens the
+        # opening description can push the image below the reader's edge.
+        lead = page.locator('#'+key).evaluate("""el=>{
+          const main=document.querySelector('#main').getBoundingClientRect();
+          const figures=[...el.querySelectorAll('.highlights dd')];
+          const feature=el.querySelector('.feature');
+          const picture=feature.querySelector('.evidence');
+          return {
+            totals:figures.map(node=>node.textContent),
+            fit:figures.every(node=>{
+              const b=node.getBoundingClientRect(), cell=node.parentElement;
+              const h=parseFloat(getComputedStyle(node).lineHeight);
+              return b.top>=main.top && b.bottom<=main.bottom &&
+                b.height<h+1 && cell.scrollWidth<=cell.clientWidth+1;
+            }),
+            intro:!!el.querySelector('.scope'),
+            space:Math.round(main.bottom-picture.getBoundingClientRect().bottom),
+            corner:parseFloat(getComputedStyle(feature).borderTopLeftRadius),
+            imageCorner:parseFloat(getComputedStyle(picture).borderTopLeftRadius)
+          };
+        }""")
+        assert len(lead['totals']) == 2 and lead['fit'], (key, lead)
+        assert lead['corner'] > lead['imageCorner'] > 0, (key, lead)
+        pieces, rows = page.locator(PIECES), page.locator(selector)
+        assert pieces.count() == rows.count() == COUNTS[key], key
         for i in range(COUNTS[key]):
             stone = pieces.nth(i)
             if mobile:
                 stone.tap()
             else:
                 stone.press('Enter')
-            item = page.locator('#'+key+' .feature').nth(i)
+            item = rows.nth(i)
             name = item.get_attribute('data-case')
+            assert name == ENTRIES[key][i], (key, i, name)
             assert item.get_attribute('data-active') is not None, name
             assert stone.get_attribute('aria-pressed') == 'true', name
-            item.locator('.evidence img').evaluate('img=>img.decode()')
-            page.evaluate("()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))")
+            images = item.locator('.evidence > img')
+            assert images.count() == (2 if name == 'engie-team' else 1), name
+            images.evaluate_all('images=>Promise.all(images.map(img=>img.decode()))')
+            settled(page)
             data[name] = offsets = item.evaluate(VISIBLE)
+            if not i:
+                offsets['lead'] = lead
             print(w, name, offsets, flush=True)
             assert offsets['overflow'] <= 1 and min(offsets['result'], offsets['title']) >= 0, name
             if w in (390, 1440):
@@ -57,6 +87,7 @@ def exercise(browser, url, folder, w, h):
             if w in (320, 768) and i not in (0, COUNTS[key]-1):
                 continue
             button = item.locator('.enlarge')
+            button.scroll_into_view_if_needed()
             top = page.locator('#main').evaluate('el=>el.scrollTop')
             if mobile:
                 button.tap()
@@ -64,10 +95,11 @@ def exercise(browser, url, folder, w, h):
                 button.press('Enter')
             dialog = page.locator('#viewer[open]')
             dialog.wait_for()
-            assert dialog.locator('img').get_attribute('alt') == item.locator('.evidence img').get_attribute('alt')
+            visual = dialog.locator('.viewport img').first
+            assert visual.get_attribute('alt') == images.first.get_attribute('alt')
             assert dialog.locator('#view-title').inner_text() == item.locator('h3').inner_text()
-            dialog.locator('img').evaluate('img=>img.decode()')
-            if name in ('landing-zone','sentinel','translation'):
+            visual.evaluate('img=>img.decode()')
+            if name in ('ai-hub','landing-zone','sentinel','engie-team','translation'):
                 page.screenshot(path=dest/(name+'-large.jpg'), quality=95)
             zoom = dialog.locator('[data-zoom]')
             zoom.click()
@@ -76,7 +108,10 @@ def exercise(browser, url, folder, w, h):
             assert dialog.locator('.viewport').evaluate('e=>e.scrollWidth<=e.clientWidth+1')
             if key == 'side-projects':
                 dialog.locator('[data-next]').click()
-                assert dialog.locator('#view-title').inner_text()==page.locator('.repo h3').nth((i+1)%3).inner_text()
+                next_row = rows.nth((i+1) % COUNTS[key])
+                assert dialog.locator('#view-title').inner_text() == next_row.locator('h3').inner_text()
+                assert visual.get_attribute('alt') == next_row.locator('.evidence > img').first.get_attribute('alt')
+                visual.evaluate('img=>img.decode()')
                 page.keyboard.press('ArrowLeft')
                 assert dialog.locator('#view-title').inner_text()==item.locator('h3').inner_text()
             page.keyboard.press('Escape')
@@ -87,17 +122,19 @@ def exercise(browser, url, folder, w, h):
                 assert button.evaluate('e=>document.activeElement===e')
             assert abs(page.locator('#main').evaluate('el=>el.scrollTop')-top)<2, name
             offsets['gallery']='PASS'
-    page.evaluate('location.hash="approach"')
-    page.wait_for_selector('#approach[data-reading]')
+    page.evaluate('location.hash="certifications"')
+    page.wait_for_selector('#certifications[data-reading]')
     reader = page.locator('#main')
     assert reader.evaluate('el=>el.tabIndex===0')
     reader.press('End')
     page.wait_for_function('document.querySelector("#main").scrollTop>0 || document.querySelector("#main").scrollHeight<=document.querySelector("#main").clientHeight')
     page.evaluate('location.hash="activity"')
     page.wait_for_selector('#activity[data-reading]')
-    for option in page.locator('#activity [data-range]').all():
+    options = page.locator('#activity [data-range]').all()
+    assert len(options) >= 2
+    for option in options:
         option.press('Enter')
-        assert page.locator('.annual:visible').get_attribute('id') == option.get_attribute('aria-controls')
+        assert page.locator('#activity .annual:visible').get_attribute('id') == option.get_attribute('aria-controls')
     assert not issues, issues
     page.close()
     return data

@@ -1,107 +1,189 @@
-import { platform, deliveries, hackathon, type Brief } from '../data/briefs.ts';
-import { work, timeline, projects, type State } from '../data/content.ts';
+import { catalogue, engieLink, type Lang, type Brief } from '../data/briefs.ts';
+import { projects, timeline, hero } from '../data/content.ts';
 
-const escape = (s: string) =>
+export const escape = (s: string) =>
   s
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
-const state: Record<State, string> = {
-  shipped: 'In production',
-  'in build': 'In development',
-  'in design': 'In design',
-  postponed: 'Rollout on hold',
-};
 const expand =
   '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg>';
-const external =
+export const external =
   '<svg aria-hidden="true" width="13" height="13" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M1 11 11 1M2 1h9v9"/></svg>';
 const two = (n: number) => String(n).padStart(2, '0');
-type View = (typeof hackathon)[number];
-function figure(b: Brief | View) {
-  const shot = b.key === 'sentinel' || b.key === 'query';
-  const src = shot ? `/screens/${b.key}.png` : `/studies/${b.key}.svg`;
-  const type = shot
-    ? 'Gradio · Local demo'
-    : ['slides', 'translation'].includes(b.key)
-      ? 'Illustration'
-      : 'System diagram';
-  const size = shot ? [1392, b.key === 'query' ? 755 : 633] : [720, 300];
-  return `<figure class="evidence" data-source="${type}">
-    <img loading="lazy" decoding="async" src="${src}" alt="${escape(b.alt)}" width="${size[0]}" height="${size[1]}">
-    <button class="enlarge" aria-label="Enlarge visual for ${escape(b.title)}" type="button" aria-haspopup="dialog" hidden>${expand}</button>
-  </figure>`;
+const results = timeline.filter((t) => t.org === 'wavestone');
+const sentinel = projects.find(
+  (p) => p.name === 'sentinelone-hf-hackathon',
+)!.repo;
+export const azureCount =
+  Math.floor(parseInt(hero.figures[1].value) / 50) * 50 + '+';
+const imagePath = (lang: Lang, key: string) =>
+  '/studies/' + (lang === 'en' ? '' : lang + '/') + key + '.svg';
+
+const copyFor = (lang: Lang) => (en: string, es: string, fr: string) =>
+  ({ en, es, fr })[lang];
+
+function figure(b: Brief, lang: Lang) {
+  const text = copyFor(lang);
+  const award = b.key === 'sentinel',
+    team = b.key === 'engie-team';
+  const kind = award ? 'award' : team ? 'event' : 'study';
+  const type = award
+    ? 'Wavestone · Gradio'
+    : team
+      ? 'Hackathon · 2024'
+      : ['slides', 'translation', 'freight'].includes(b.key)
+        ? text('Illustration', 'Ilustración', 'Illustration')
+        : text('Architecture', 'Arquitectura', 'Architecture');
+  const alt = escape(b.alt);
+  const title = escape(b.title);
+  const img = award
+    ? `<img loading="lazy" decoding="async" src="/events/gradio.jpg" width="1080" height="1350" alt="${alt}"><div class="award-copy" aria-hidden="true"><img src="/logos/huggingface.svg" alt="" width="34" height="34"><span>Hugging Face × Gradio</span><strong>${text('Runner-up', '2.º puesto', '2e place')}</strong><span>AI Agents · 2025</span></div>`
+    : team
+      ? `<img loading="lazy" decoding="async" src="/events/engie-team.jpg" width="800" height="600" alt="${alt}"><img loading="lazy" decoding="async" src="/events/engie-meet.jpg" width="800" height="600" alt="${text('The gathering at Microsoft. Photograph by David Thieblemont.', 'Encuentro en Microsoft. Foto de David Thieblemont.', 'Rencontre chez Microsoft. Photo de David Thieblemont.')}">`
+      : `<img loading="lazy" decoding="async" src="${imagePath(lang, b.key)}" alt="${alt}" width="720" height="300">`;
+  return `<figure class="evidence" data-kind="${kind}" data-source="${type}">${img}<button class="enlarge" aria-label="${text('Enlarge visual for', 'Ampliar imagen de', 'Agrandir le visuel du projet')} ${title}" type="button" aria-haspopup="dialog" hidden>${expand}</button></figure>`;
 }
-const tags = (items: readonly string[]) =>
-  `<p class="tech">${items.map(escape).join(' · ')}</p>`;
-function entry(
-  b: Brief | View,
-  i: number,
-  kind: 'card' | 'track' | 'repo',
-  context: string,
-  extra: string,
-) {
-  const element = kind === 'track' ? 'li' : 'article';
-  return `<${element} class="${kind} feature" data-case="${b.key}" data-reveal>
-    <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + 1)} / ${two(kind === 'track' ? deliveries.length : kind === 'card' ? platform.length : hackathon.length)}</span>${context}</div>
-    <h3>${escape(b.title)}</h3>
-    <p class="result">${escape(b.result)}</p>
-    ${figure(b)}
-    ${extra}
-  </${element}>`;
+export type Stat = [string, string];
+export function highlights(stats: Stat[]) {
+  return `<dl class="highlights">${stats.map(([value, label]) => `<div><dt>${escape(label)}</dt><dd>${escape(value)}</dd></div>`).join('')}</dl>`;
 }
-function heading(key: string, index: string, title: string) {
-  return `<header class="section__head"><h2 class="eyebrow" id="${key}-title"><span class="eyebrow__index">${index}</span>${title}</h2></header>`;
-}
-export function renderWork() {
-  const cards = platform
-    .map((b, i) => {
-      const source = work.find((row) => row.id === b.key);
-      if (!source) throw Error('Missing work record for ' + b.key);
-      return entry(
-        b,
-        i,
-        'card',
-        `<span class="badge badge--${source.state === 'shipped' ? 'ok' : 'wip'}">${state[source.state]}</span>`,
-        `<details class="story"><summary>Implementation</summary><p>${escape(b.detail)}</p>${tags(source.stack)}</details>`,
-      );
-    })
-    .join('');
-  return `<section class="section cases" id="work" aria-labelledby="work-title"><div class="shell">
-    ${heading('work', '02', 'Work at Snetor')}<div class="bento">${cards}</div></div></section>`;
-}
-export function renderTrack() {
-  const records = timeline.filter((t) => t.org === 'wavestone');
-  const rows = deliveries
-    .map((b, i) => {
-      const source = records[i]!;
-      return entry(
-        b,
-        i,
-        'track',
-        `<span class="origin" data-org="Wavestone"><img class="track__org--wavestone" src="/logos/wavestone.svg" alt="Wavestone" height="20" loading="lazy">${source.year}</span>`,
-        `<details class="story"><summary>Project details</summary><p>${escape(b.detail)}</p>${tags(source.stack)}</details>`,
-      );
-    })
-    .join('');
-  return `<section class="section cases" id="track-record" aria-labelledby="track-record-title"><div class="shell">
-    ${heading('track-record', '01', 'Senior Consultant')}<ol class="tracks">${rows}</ol></div></section>`;
-}
-export function renderProjects() {
-  const source = projects.find((p) => p.name === 'sentinelone-hf-hackathon');
-  if (!source) throw Error('Missing hackathon submission');
-  const rows = hackathon
-    .map((b, i) =>
-      entry(
-        b,
-        i,
-        'repo',
-        `<span class="demo"><img width="23" height="23" alt="Hugging Face" src="/logos/huggingface.svg">${b.caption}</span>`,
-        `<div class="repository">${tags(b.stack)}<a href="${source.repo}${b.path}" aria-label="View ${escape(b.title)} on GitHub">${['GitHub', 'UI source', 'Readme'][i]} ${external}</a></div>`,
+export function cases(lang: Lang) {
+  const text = copyFor(lang);
+  const { platform, deliveries, hackathon, infrastructure } = catalogue(lang);
+  function section(
+    key: string,
+    index: string,
+    label: string,
+    stats: Stat[],
+    intro: string,
+    items: Brief[],
+    kind: string,
+    wrapper: string,
+  ) {
+    const rows = items
+      .map((b, i) => {
+        const isCompetition = kind === 'repo';
+        const source = isCompetition
+          ? i === 0
+            ? sentinel
+            : i === 1
+              ? sentinel + '#readme'
+              : engieLink
+          : '';
+        const context =
+          kind === 'track'
+            ? `<span class="origin"><img class="track__org--wavestone" src="/logos/wavestone.svg" alt="Wavestone" height="20">${results[i]!.year}</span>`
+            : isCompetition
+              ? `<span class="demo">${i < 2 ? 'Gradio · 2025' : 'Microsoft × ENGIE · 2024'}</span>`
+              : `<span class="origin">${kind === 'card' ? 'Snetor' : 'Microsoft Azure'}</span>`;
+        const summary = isCompetition
+          ? text('Project', 'Proyecto', 'Projet')
+          : text('How it works', 'Cómo funciona', 'Fonctionnement');
+        const more = `<details class="story"><summary>${summary}</summary><p>${escape(b.detail)}</p>${!isCompetition && b.stack.length ? `<p class="tech">${b.stack.join(' · ')}</p>` : ''}</details>`;
+        return `<article class="${kind} feature" data-case="${b.key}" data-reveal>
+        <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + 1)} / ${two(items.length)}</span>${context}</div>
+        <h3>${escape(b.title)}</h3><p class="result">${escape(b.result)}</p>
+        ${figure(b, lang)}
+        ${isCompetition ? `<div class="repository">${more}<a href="${source}">${i < 2 ? 'GitHub' : 'LinkedIn'} ${external}</a></div>` : more}
+      </article>`;
+      })
+      .join('');
+    return `<section class="section cases" id="${key}" aria-labelledby="${key}-title"><div class="shell">
+      <header class="section__head">
+        <h2 class="eyebrow" id="${key}-title"><span class="eyebrow__index">${index}</span>${label}</h2>
+        ${highlights(stats)}${intro ? `<p class="scope">${intro}</p>` : ''}
+      </header><div class="${wrapper}">${rows}</div>
+    </div></section>`;
+  }
+  return {
+    wavestone: section(
+      'track-record',
+      '01',
+      'Wavestone · ' +
+        text('Senior Consultant', 'Consultor sénior', 'Consultant senior'),
+      [
+        [
+          '4',
+          text('years at Wavestone', 'años en Wavestone', 'ans chez Wavestone'),
+        ],
+        [
+          '≈10',
+          text(
+            'consultants managed',
+            'consultores a mi cargo',
+            'consultants encadrés',
+          ),
+        ],
+      ],
+      text(
+        'I helped lead the AI Lab in the AI division, managing internal and CAC 40 projects.',
+        'Colideré el AI Lab de la unidad de IA. Dirigí proyectos internos y para empresas del CAC 40.',
+        'J’ai coanimé l’AI Lab du pôle IA. Mon équipe intervenait en interne et auprès de groupes du CAC 40.',
       ),
-    )
-    .join('');
-  return `<section class="section cases" id="side-projects" aria-labelledby="side-projects-title"><div class="shell">
-    ${heading('side-projects', '04', 'Agents hackathon')}<div class="repos">${rows}</div></div></section>`;
+      deliveries,
+      'track',
+      'tracks',
+    ),
+    snetor: section(
+      'work',
+      '02',
+      'Snetor · ' + text('Head of AI', 'Director de IA', 'Directeur IA'),
+      [
+        [
+          '40+',
+          text('people coached', 'personas formadas', 'personnes formées'),
+        ],
+        [
+          '50+',
+          text('audit sessions', 'sesiones de diagnóstico', 'sessions d’audit'),
+        ],
+      ],
+      text(
+        'I train staff on Claude. AI champions build team tools. My team builds products for the group.',
+        'Formo al personal en Claude. Cada área crea sus herramientas y mi equipo desarrolla las del grupo.',
+        'Je forme les équipes à Claude. Les référents IA créent leurs outils métiers et mon équipe développe ceux du groupe.',
+      ),
+      platform,
+      'card',
+      'bento',
+    ),
+    contests: section(
+      'side-projects',
+      '03',
+      'Hackathons',
+      [
+        [text('2nd', '2.º', '2e'), 'Gradio · AI Agents'],
+        ['Top 3', 'Microsoft × ENGIE'],
+      ],
+      '',
+      hackathon,
+      'repo',
+      'repos',
+    ),
+    infra: section(
+      'infra',
+      '06',
+      text(
+        'Infrastructure · Azure',
+        'Infraestructura · Azure',
+        'Infrastructure · Azure',
+      ),
+      [
+        [
+          azureCount,
+          text('Azure resources', 'recursos de Azure', 'ressources Azure'),
+        ],
+        [
+          hero.figures[2].value,
+          text('apps & jobs', 'apps y tareas', 'applications et tâches'),
+        ],
+      ],
+      '',
+      infrastructure,
+      'infra-case',
+      'infra-cases',
+    ),
+  };
 }

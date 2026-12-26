@@ -53,7 +53,14 @@ export function gleam(shards: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[]) {
   mesh.frustumCulled = false;
   mesh.renderOrder = 11;
   const tmp = new T.Vector3();
-  function update(time: number, open: number, height: number) {
+  const eye = new T.Vector3();
+  function update(
+    time: number,
+    open: number,
+    height: number,
+    sight: T.Vector4,
+    view: T.Matrix4,
+  ) {
     m.uniforms.resolution!.value = height;
     let n = 0;
     for (let i = 0; i < shards.length; i++) {
@@ -69,11 +76,21 @@ export function gleam(shards: T.Mesh<T.BufferGeometry, T.ShaderMaterial>[]) {
         const scale = leaf.scale.x;
         const intensity =
           i === 0 ? 0.59 + 0.22 * open : (i === 7 ? 0.46 : 0.08) + open * 0.1;
+        // The highlight moves from corner to corner across the actual cut.
+        let glancing = 0;
+        if (sight.w > 0) {
+          eye.copy(tmp).applyMatrix4(view);
+          const dx = eye.x + eye.z * sight.x;
+          const dy = eye.y + eye.z * sight.y;
+          const span = eye.z * sight.z * 0.57;
+          const edge = Math.max(0, 1 - (dx * dx + dy * dy) / (span * span));
+          glancing = edge * edge * sight.w * (i ? 0.33 : 0.56);
+        }
         positions.setXYZ(n, tmp.x, tmp.y, tmp.z);
         state.setXY(
           n,
           scale * 1.38 + 0.3,
-          (0.18 + 0.88 * glint) * intensity * exposure,
+          ((0.18 + 0.88 * glint) * intensity + glancing) * exposure,
         );
         n++;
       }
