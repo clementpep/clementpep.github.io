@@ -1,4 +1,4 @@
-# The Cognitive Core X · browser and motion checks
+# The Cognitive Core · browser and motion checks
 
 The suite runs in fresh headless Chromium profiles. The production bundle contains no QA sampler. The runner accepts local HTTP origins and writes evidence to a **new directory**. Each test records errors in `report.json`. A failure sets the final exit code to 1 after the other groups finish.
 
@@ -39,6 +39,22 @@ python scripts/qa/run.py --preview http://localhost:4173 \
 The runner uses system Chromium when available, otherwise Playwright's installed browser. Supply a path with `--chromium`. On a trusted local site, `--swiftshader` enables software WebGL. Check the renderer in the performance report.
 
 `run.py` runs all four groups by default. Supply `--preview` explicitly to exercise a production build. Without it, `run.py` uses the development origin. The shorter entry point `explore.py` runs the same capture, UX and performance checks, defaults to port 3000 and needs no development server.
+
+## Sound and gesture checks
+
+Run `python -B scripts/qa/audio.py --preview http://localhost:4173` against the
+local production build. Chromium verifies on-demand loading, decoding, the
+seven stone offsets, a first touch sweep, quiet margins, the language switch,
+a visibility change, and persistence of mute across a reload. Listen with
+headphones during a full 56-second loop to check the seam and the position
+of a brushed wire. Audio tests only instrument the browser under test.
+
+The two local MP3 files were generated for this portfolio with Sound and
+edited and mixed for Web Audio. `ambre.mp3` carries the stereo piano.
+In `matter.mp3`, stone strikes start at seconds 0 through 5, the heart at 6,
+and four brushed wires at 10, 11.8, 13.6 and 15.4. Keep those offsets in sync
+with `src/core/audio.ts` when re-encoding. When editing strand motion, compare
+`thread-hit.ts` with the corresponding shader paths in `fibres.ts`.
 
 ## Pointer response
 

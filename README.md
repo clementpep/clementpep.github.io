@@ -15,6 +15,13 @@ Choose a stone to read a chapter, or choose the centre for the profile. Escape
 returns to the previous level. Use Tab and Enter to explore without dragging.
 The browser history and existing fragment URLs work across chapters.
 
+The first interaction with the sculpture starts a quiet piano loop. Each outer
+stone has a short strike, while the central gem rings longer. Brush across
+the strands for a stereo string sound. The waveform button in the header
+mutes both music and effects, including before the first gesture. The browser
+remembers the choice when local storage is available. The score continues
+through language changes, softens during reading and pauses in hidden tabs.
+
 Six orbiting stones open the chapters. The centre opens a profile with one figure from each chapter.
 Switch languages with EN, ES and FR in the top right. A single WebGL scene keeps the current view, zoom and selection.
 The expanded images also have a language switch. Each URL can be shared or printed as a three-page CV.
@@ -43,7 +50,8 @@ See the [QA guide](scripts/qa/README.md) to reproduce the interaction and perfor
 | `src/data/briefs.ts` | Trilingual outcomes, technical details and hackathons. |
 | `scripts/illustrations/` | Self-contained drawings, logo credits and screenshot provenance. |
 | `src/sections/render.ts` | Markup, assembled at build time. |
-| `src/core/` | Three.js geometry, shaders, deterministic poses, navigation and quality. |
+| `src/core/` | Three.js geometry, shaders, deterministic poses, navigation, sound and quality. |
+| `public/audio/` | Original piano loop and one indexed file of stone and wire sounds. |
 | `scripts/blender/` | Blender motion layout and track exporter. See its README. |
 | `scripts/qa/` | Browser regression checks, capture and profiling. |
 | `src/activity/` | Period controls. Earlier daily views remain outside the bundle. |

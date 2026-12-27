@@ -1,0 +1,114 @@
+@media screen {
+  .core-active #audio-toggle[hidden] {
+    display: none;
+  }
+  .core-active #audio-toggle {
+    position: relative;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    flex-shrink: 0;
+    color: var(--accent-strong);
+    border-radius: 50%;
+  }
+  #audio-toggle::before {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+    border: 1px solid var(--rim);
+    transition:
+      border-color 0.25s,
+      background-color 0.25s;
+  }
+  #audio-toggle:is(:hover, :focus-visible)::before {
+    border-color: var(--bone);
+  }
+  #audio-toggle:focus-visible {
+    outline-offset: -1px;
+  }
+  #audio-toggle[aria-pressed='true']::before {
+    background-color: #efb78017;
+  }
+  #audio-toggle[aria-pressed='false'] g {
+    opacity: 0.8;
+    mask-image: linear-gradient(
+      135deg,
+      black 39%,
+      transparent 40% 60%,
+      black 61%
+    );
+    mask-clip: view-box;
+    mask-origin: view-box;
+  }
+  #audio-toggle[aria-pressed='true'] svg > path {
+    display: none;
+  }
+
+  /* Give each filament its own rhythm, with a still icon when paused. */
+  @media (prefers-reduced-motion: no-preference) {
+    html:not([data-paused]) #audio-toggle[data-playing] g path {
+      transform-origin: 12px 12px;
+      vector-effect: non-scaling-stroke;
+      animation: sound-pulse var(--beat, 1.15s) ease-in-out infinite alternate;
+    }
+    #audio-toggle g path:nth-child(1) {
+      --beat: 0.61s;
+    }
+    #audio-toggle g path:nth-child(2) {
+      --beat: 0.84s;
+    }
+    #audio-toggle g path:nth-child(4) {
+      --beat: 0.72s;
+    }
+    #audio-toggle g path:nth-child(5) {
+      --beat: 0.97s;
+    }
+    @keyframes sound-pulse {
+      0% {
+        transform: scaleY(0.32);
+      }
+      37% {
+        transform: scaleY(0.8);
+      }
+      58% {
+        transform: scaleY(0.54);
+      }
+      100% {
+        transform: scaleY(1);
+      }
+    }
+  }
+
+  @media (max-width: 1000px) {
+    #audio-toggle::before {
+      inset: 6px;
+    }
+  }
+  @media (max-width: 480px) {
+    .core-active .topbar :is(#audio-toggle, #guide, #motion) {
+      --control: clamp(30px, calc(10vw - 3px), 44px);
+      width: var(--control);
+      min-width: var(--control);
+    }
+    .core-active #audio-toggle::before,
+    .core-active #motion::after {
+      inset: 50% auto auto 50%;
+      width: calc(var(--control) - 5px);
+      aspect-ratio: 1;
+      translate: -50% -50%;
+    }
+    #audio-toggle svg {
+      width: clamp(16px, 5vw, 20px);
+    }
+    .core-active .topbar .languages a {
+      width: clamp(27px, 8vw, 36px);
+    }
+    .core-active .languages {
+      margin-left: 4px;
+    }
+    .core-active .topbar {
+      padding-right: 3.5vw;
+    }
+  }
+}

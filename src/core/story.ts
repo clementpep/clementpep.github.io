@@ -10,6 +10,7 @@ import {
   type View,
 } from "./motion";
 import { build, chapters, number, parts } from "./structure";
+import { sound } from "./audio";
 import { gestures } from "./gestures";
 import type { scene } from "./scene";
 
@@ -195,7 +196,7 @@ export function start() {
           const open = !cancelled && lift.target >= 0.49;
           previewing = false;
           root.removeAttribute("data-lifting");
-          if (open) go("core");
+          if (open) unfold();
           else enter("top");
           return;
         }
@@ -223,6 +224,7 @@ export function start() {
       },
       () => view.atlas,
     );
+    const music = sound(stage, signal, engine.threadAt);
     function wake() {
       if (!raf && !lost && !document.hidden) raf = requestAnimationFrame(draw);
     }
@@ -271,7 +273,10 @@ export function start() {
         btn.setAttribute("aria-label", number(i) + " · " + title(i));
         btn.setAttribute("aria-pressed", "false");
         btn.title = title(i);
-        btn.onclick = () => choose(i);
+        btn.onclick = () => {
+          music.hit(group!.ids[i]!, btn, true);
+          choose(i);
+        };
         btn.onpointerenter = btn.onfocus = () => {
           hovered = i;
           wake();
@@ -305,6 +310,7 @@ export function start() {
       const c = chapters[section];
       mode = c ? "chapter" : key === "core" ? "atlas" : "seed";
       root.dataset.view = mode;
+      music.reading(!!c);
       updateHint();
       const to = c
         ? { p: c.p, atlas: 0, page: 1 }
@@ -405,9 +411,16 @@ export function start() {
     function leave() {
       if (mode !== "seed") go(mode === "chapter" ? "core" : "top");
     }
-    get("invitation").onclick = heart.onclick = () => go("core");
+    function unfold() {
+      music.hit(0, heart);
+      go("core");
+    }
+    get("invitation").onclick = heart.onclick = unfold;
     shortcuts.forEach((btn, i) => {
-      btn.onclick = () => go(chapters[i]!.id);
+      btn.onclick = () => {
+        music.hit(chapters[i]!.stone, btn);
+        go(chapters[i]!.id);
+      };
       btn.onfocus = btn.onpointerenter = () => {
         facet = chapters[i]!.stone;
         wake();
@@ -417,7 +430,11 @@ export function start() {
         wake();
       };
     });
-    back.onclick = central.onclick = leave;
+    back.onclick = leave;
+    central.onclick = () => {
+      music.hit(0, central);
+      leave();
+    };
     get("near").onclick = () => input.zoomBy(1.15);
     get("far").onclick = () => input.zoomBy(1 / 1.15);
     readout.onclick = input.home;
@@ -703,6 +720,7 @@ export function start() {
     }
     function fail() {
       lost = true;
+      music.mount(false);
       fallback();
     }
     function draw(now: number) {
@@ -816,6 +834,7 @@ export function start() {
     }
     function mount() {
       lost = false;
+      music.mount(true);
       root.classList.remove("assembling", "no-core");
       root.classList.add("core-active");
       get("top").querySelector("h1")!.id = "bio-title";

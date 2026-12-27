@@ -14,6 +14,7 @@ import './styles/briefs.css';
 import './styles/curves.css';
 import './styles/achievements.css';
 import './styles/edition-x.css';
+import './styles/sound.css';
 import { installLanguages } from './language.ts';
 import { mountActivity } from './activity/index.ts';
 import { start } from './core/story';

@@ -34,12 +34,16 @@ export function build(stage: HTMLElement) {
       <button id="invitation" tabindex="-1">${rose}<span></span>${rose}</button>
     </div><div id="lift-hint" aria-hidden="true"></div><div id="entry-name" aria-hidden="true"></div>`,
   );
-  document
-    .getElementById('motion')!
-    .insertAdjacentHTML(
-      'beforebegin',
-      '<span class="byline core-ui"></span><button id="guide" class="core-ui" aria-haspopup="dialog">?</button>',
-    );
+  document.getElementById('motion')!.insertAdjacentHTML(
+    'beforebegin',
+    `<span class="byline core-ui"></span><button id="guide" class="core-ui" aria-haspopup="dialog">?</button>
+      <button type="button" class="core-ui" id="audio-toggle" aria-pressed="false">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round">
+          <g><path d="M4 10v4"/><path d="M8 6v12"/><path d="M12 3.5v17"/><path d="M16 7v10"/><path d="M20 9v6"/></g>
+          <path d="M4 20 20 4"/>
+        </svg>
+      </button>`,
+  );
   stage.insertAdjacentHTML(
     'afterend',
     `<button class="core-ui" id="back">${svg('M9 5 2 12 9 19 M2 12H22')}<span></span></button>
@@ -95,6 +99,12 @@ export function build(stage: HTMLElement) {
       'How to explore',
       'Cómo explorar',
       'Comment explorer la sculpture',
+    );
+    label(
+      '#audio-toggle',
+      'Music and sound effects',
+      'Música y efectos de sonido',
+      'Musique et effets sonores',
     );
     label(
       '#instrument',

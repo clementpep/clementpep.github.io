@@ -6,6 +6,7 @@ import * as T from "three";
 import { prism, material } from "./prism";
 import { pose, ease, cameraPose, weavePose } from "./pose";
 import { fibres } from "./fibres";
+import { threadProbe } from "./thread-hit";
 // A smooth upper bound on the two framing constraints. A hard switch
 // between width and height changes the speed of the lens in a single frame.
 function framing(a: number, b: number) {
@@ -42,6 +43,11 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     shards.map((m) => m.position),
   );
   world.add(lines.ribbons, lines.motes);
+  let probe: ReturnType<typeof threadProbe> | undefined;
+  function threadAt(x: number, y: number) {
+    probe ??= threadProbe(lines, camera);
+    return probe(x, y, width, height, renderer.info.render.frame);
+  }
   // Seeded low-frequency studio haze. Bake once, outside the render loop.
   const n = 256,
     noise = new Uint8Array(n * n);
@@ -472,5 +478,5 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     }
     renderer.dispose();
   }
-  return { frame, resize, dispose, shards, camera, renderer };
+  return { frame, resize, dispose, shards, camera, renderer, threadAt };
 }

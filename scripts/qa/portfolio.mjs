@@ -33,7 +33,16 @@ const templates = await Promise.all(
     return `<template data-translation="${lang}">${body.replace(entry, "").trim()}</template>`;
   }),
 );
-let html = english.replace(entry, () => templates.join("\n") + entry);
+const sounds = await Promise.all(
+  ["ambre", "matter"].map(async (name) => {
+    const bytes = await readFile("public/audio/" + name + ".mp3");
+    return `<script type="audio/mpeg" id="audio-${name}">${bytes.toString("base64")}</script>`;
+  }),
+);
+let html = english.replace(
+  entry,
+  () => [...templates, ...sounds].join("\n") + entry,
+);
 const licenses = await Promise.all(
   [
     "three",
