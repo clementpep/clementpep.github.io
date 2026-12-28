@@ -18,6 +18,12 @@ export function gestures(
     roll = new Spring(),
     zoom = new Spring(1);
   const fingers = new Map<number, Finger>();
+  let lastSwipe = -Infinity;
+  let tapTimer = 0;
+  function cancelTap() {
+    clearTimeout(tapTimer);
+  }
+  signal.addEventListener('abort', cancelTap);
   let travel = 0,
     suppress = false,
     previous = 0,
@@ -97,6 +103,7 @@ export function gestures(
     'pointerdown',
     (e) => {
       if (e.button !== 0) return;
+      cancelTap();
       proximity.leave();
       takeOver();
       if (!fingers.size) {
@@ -197,6 +204,26 @@ export function gestures(
       tilt.target = clamp(tilt.target + vy * inertia * 0.57, -1.03, 1.03);
     }
     stage.removeAttribute('data-grab');
+    // Chromium can omit the click on a stationary tap just after a swipe.
+    // Give native activation priority so the target doesn't change under
+    // the finger. A click, a new gesture or teardown cancels this fallback.
+    if (e.pointerType === 'touch' && e.type === 'pointerup') {
+      if (suppress) lastSwipe = e.timeStamp;
+      else if (e.isPrimary && e.timeStamp - lastSwipe < 300) {
+        lastSwipe = -Infinity;
+        const button = (e.target as Element).closest('button');
+        const view = mode();
+        if (button)
+          tapTimer = window.setTimeout(() => {
+            if (
+              mode() === view &&
+              button.isConnected &&
+              !button.closest('[inert]')
+            )
+              button.click();
+          }, 90);
+      }
+    }
     wake();
   }
   for (const name of [
@@ -208,6 +235,7 @@ export function gestures(
   stage.addEventListener(
     'click',
     (e) => {
+      cancelTap();
       if (suppress && e.detail !== 0) {
         e.preventDefault();
         e.stopImmediatePropagation();

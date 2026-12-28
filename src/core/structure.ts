@@ -30,7 +30,8 @@ export function build(stage: HTMLElement) {
     `<button id="seed" aria-describedby="instruction"></button>
     <div id="atlas" role="group">${chapters.map((c, i) => `<button ${c.stone ? `data-chapter="${c.id}"` : 'id="portrait"'} aria-controls="${c.stone ? c.id : 'top'}" class="facet"><span>${c.stone ? `<small>${number(i)}</small>` : ''}<b></b></span></button>`).join('')}</div>
     <div id="stones" role="group"></div><button id="return-core"></button>
-    <div class="opening"><h1 lang="en">The <i>Cognitive Core</i></h1>
+    <div class="opening"><h1>Clément <i>Peponnet</i></h1>
+      <p class="opening-role"><span></span><i aria-hidden="true">·</i><span lang="en">Forward Deployed Engineer</span></p>
       <button id="invitation" tabindex="-1">${rose}<span></span>${rose}</button>
     </div><div id="lift-hint" aria-hidden="true"></div><div id="entry-name" aria-hidden="true"></div>`,
   );
@@ -129,6 +130,12 @@ export function build(stage: HTMLElement) {
           ', restablecer giro y zoom',
           ', réinitialiser la rotation et le zoom',
         ),
+    );
+    text(
+      '.opening-role span',
+      'Head of AI at Snetor',
+      'Director de IA en Snetor',
+      'Directeur IA chez Snetor',
     );
     text(
       '.byline',

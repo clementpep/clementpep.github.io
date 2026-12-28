@@ -74,6 +74,7 @@ export function start() {
   function fallback() {
     root.classList.remove("core-active", "assembling");
     root.classList.add("no-core");
+    motion.hidden = true;
     root.removeAttribute("data-view");
     document.querySelector<HTMLDialogElement>("#how[open]")?.close();
     get("main").inert = false;
@@ -180,6 +181,25 @@ export function start() {
     // In the local inspection mode the clock and pointer can be isolated.
     const still = () => paused || (freeze && !params.has("sense"));
     const lift = new Spring();
+    const monthTurn = new Spring(),
+      monthLight = new Spring();
+    function releaseMonth() {
+      monthTurn.target = monthLight.target = 0;
+    }
+    main.addEventListener(
+      "portfolio:month",
+      (e) => {
+        if (chapters[section]?.id !== "activity" || still()) return;
+        const selection = (
+          e as CustomEvent<{ bearing: number; intensity: number } | null>
+        ).detail;
+        monthTurn.target = selection?.bearing ?? 0;
+        monthLight.target = selection?.intensity ?? 0;
+        wake();
+      },
+      { signal },
+    );
+    document.addEventListener("portfolio:language", releaseMonth, { signal });
     const dragHint = get("lift-hint");
     let previewing = false;
     const input = gestures(
@@ -305,11 +325,13 @@ export function start() {
       previewing = false;
       root.removeAttribute("data-lifting");
       const previous = section;
+      releaseMonth();
       const usingKeys = document.activeElement?.matches(":focus-visible");
       section = chapters.findIndex((c) => c.id === key);
       const c = chapters[section];
       mode = c ? "chapter" : key === "core" ? "atlas" : "seed";
       root.dataset.view = mode;
+      if (mode === "chapter") instrument.dataset.explored = "";
       music.reading(!!c);
       updateHint();
       const to = c
@@ -505,7 +527,7 @@ export function start() {
       sync();
       updateHint();
       last = 0;
-      if (!lost) engine.resize(paused ? "high" : detail, true);
+      if (!lost) engine.resize(paused ? "high" : detail, true, readingArea);
       if (paused && previewing) enter("top", true);
       wake();
     }
@@ -683,6 +705,7 @@ export function start() {
         b.toggleAttribute("data-below", a.hit < 0);
       });
     }
+    let readingArea = false;
     let width = 0,
       height = 0;
     function resize() {
@@ -693,7 +716,7 @@ export function start() {
       width = canvas.clientWidth;
       height = canvas.clientHeight;
       if (lost || !width || !height) return;
-      engine.resize(paused ? "high" : detail, true);
+      engine.resize(paused ? "high" : detail, true, readingArea);
       wake();
     }
     // Give the reader and its mask different windows on the same camera
@@ -703,6 +726,12 @@ export function start() {
       const page = view.page;
       if (page === lastPage) return;
       lastPage = page;
+      // The scissor must only be active under the fully opaque reader.
+      const covered = page >= 0.8;
+      if (covered !== readingArea) {
+        readingArea = covered;
+        if (!paused && detail !== "high") resize();
+      }
       // Dock the zoom controls while fully transparent. On return the
       // instructions must wait until the outgoing article has cleared.
       const controls = 1 - smooth(0.035, 0.23, page) + smooth(0.29, 0.53, page);
@@ -741,6 +770,13 @@ export function start() {
         }
       } else impulse = 0;
       input.update(dt);
+      if (still()) {
+        monthTurn.set(0);
+        monthLight.set(0);
+      } else {
+        monthTurn.follow(dt, 10);
+        monthLight.follow(dt, 9);
+      }
       if (previewing) {
         // Filter pointer jumps, keeping direct control over position for
         // small moves. Limit how far the spring may look ahead at a time.
@@ -774,7 +810,9 @@ export function start() {
             ? -1
             : (group?.ids[hovered >= 0 ? hovered : active] ?? -1);
       const yaw =
-        input.turn.value + view.atlas * 0.21 * Math.sin(input.roll.value);
+        input.turn.value +
+        0.98 * monthTurn.value +
+        view.atlas * 0.21 * Math.sin(input.roll.value);
       const elevation = input.tilt.value * (1 - 0.76 * view.atlas);
       const zoom = input.zoom.value;
       stage.toggleAttribute("data-close", zoom > 1.17 && !previewing);
@@ -793,6 +831,7 @@ export function start() {
             zoom,
             spin: input.roll.value,
             velocity: input.velocity,
+            activity: monthLight.value,
             proximity: input.proximity,
             impulse,
           },
@@ -803,6 +842,17 @@ export function start() {
         fail();
         return;
       }
+      // Retire each hint on first use, including keyboard and touch gestures.
+      if (
+        !instrument.hasAttribute("data-turned") &&
+        Math.abs(input.turn.target) +
+          Math.abs(input.roll.target) +
+          Math.abs(input.tilt.target) >
+          0.08
+      )
+        instrument.dataset.turned = "";
+      if (Math.abs(zoom - 1) > 0.045 && !instrument.hasAttribute("data-zoomed"))
+        instrument.dataset.zoomed = "";
       const text = Math.round(zoom * 100) + "%";
       if (text !== readout.textContent) {
         readout.textContent = text;

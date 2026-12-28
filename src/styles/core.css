@@ -935,22 +935,11 @@
     border-radius: 3px;
   }
   .colophon {
-    position: relative;
     margin-top: 3rem;
-    padding: 1.7rem 3rem 2rem 0;
+    padding-block: 1.7rem 2rem;
+    align-items: center;
     gap: 0.4rem;
     color: var(--bone-muted);
-  }
-  .colophon .return-link {
-    position: absolute;
-    right: 0;
-    top: 50%;
-    translate: 0 -50%;
-    width: 44px;
-    justify-content: center;
-  }
-  .colophon .return-link .arrow {
-    rotate: -90deg;
   }
 
   @media (max-width: 1000px) {

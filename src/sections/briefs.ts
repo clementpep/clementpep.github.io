@@ -1,3 +1,5 @@
+import { azurePlan } from './azure-plan.ts';
+import { catalogueExample } from './catalogue-example.ts';
 import { catalogue, engieLink, type Lang, type Brief } from '../data/briefs.ts';
 import { projects, timeline, hero } from '../data/content.ts';
 
@@ -24,7 +26,7 @@ const imagePath = (lang: Lang, key: string) =>
 const copyFor = (lang: Lang) => (en: string, es: string, fr: string) =>
   ({ en, es, fr })[lang];
 
-function figure(b: Brief, lang: Lang) {
+function figure(b: Brief, lang: Lang, compact: boolean) {
   const text = copyFor(lang);
   const award = b.key === 'sentinel',
     team = b.key === 'engie-team';
@@ -37,13 +39,37 @@ function figure(b: Brief, lang: Lang) {
         ? text('Illustration', 'Ilustración', 'Illustration')
         : text('Architecture', 'Arquitectura', 'Architecture');
   const alt = escape(b.alt);
+  const caption = !compact
+    ? ''
+    : b.key === 'pim'
+      ? text(
+          'MCP server diagram',
+          'Diagrama del servidor MCP',
+          'Schéma du serveur MCP',
+        )
+      : b.key === 'pim-agents'
+        ? text(
+            'Deployment diagram',
+            'Diagrama de despliegue',
+            'Schéma de déploiement',
+          )
+        : text('Full diagram', 'Diagrama completo', 'Schéma complet');
   const title = escape(b.title);
+  const label = caption
+    ? caption + ' · ' + title
+    : text(
+        'Enlarge visual for',
+        'Ampliar imagen de',
+        'Agrandir le visuel du projet',
+      ) +
+      ' ' +
+      title;
   const img = award
     ? `<img loading="lazy" decoding="async" src="/events/gradio.jpg" width="1080" height="1350" alt="${alt}"><div class="award-copy" aria-hidden="true"><img src="/logos/huggingface.svg" alt="" width="34" height="34"><span>Hugging Face × Gradio</span><strong>${text('Runner-up', '2.º puesto', '2e place')}</strong><span>AI Agents · 2025</span></div>`
     : team
       ? `<img loading="lazy" decoding="async" src="/events/engie-team.jpg" width="800" height="600" alt="${alt}"><img loading="lazy" decoding="async" src="/events/engie-meet.jpg" width="800" height="600" alt="${text('The gathering at Microsoft. Photograph by David Thieblemont.', 'Encuentro en Microsoft. Foto de David Thieblemont.', 'Rencontre chez Microsoft. Photo de David Thieblemont.')}">`
-      : `<img loading="lazy" decoding="async" src="${imagePath(lang, b.key)}" alt="${alt}" width="720" height="300">`;
-  return `<figure class="evidence" data-kind="${kind}" data-source="${type}">${img}<button class="enlarge" aria-label="${text('Enlarge visual for', 'Ampliar imagen de', 'Agrandir le visuel du projet')} ${title}" type="button" aria-haspopup="dialog" hidden>${expand}</button></figure>`;
+      : `<img loading="${compact ? 'eager' : 'lazy'}" decoding="async" src="${imagePath(lang, b.key)}" alt="${alt}" width="720" height="300">`;
+  return `<figure class="evidence" data-kind="${compact ? 'reference' : kind}" data-source="${type}">${img}<button class="enlarge" aria-label="${label}" type="button" aria-haspopup="dialog" hidden>${caption ? `<span>${caption}</span>` : ''}${expand}</button></figure>`;
 }
 export type Stat = [string, string];
 export function highlights(stats: Stat[]) {
@@ -72,20 +98,29 @@ export function cases(lang: Lang) {
               ? sentinel + '#readme'
               : engieLink
           : '';
+        const example = catalogueExample(b.key, lang);
+        const plan = kind === 'infra-case' ? azurePlan(b.key, lang) : '';
         const context =
           kind === 'track'
             ? `<span class="origin"><img class="track__org--wavestone" src="/logos/wavestone.svg" alt="Wavestone" height="20">${results[i]!.year}</span>`
             : isCompetition
               ? `<span class="demo">${i < 2 ? 'Gradio · 2025' : 'Microsoft × ENGIE · 2024'}</span>`
-              : `<span class="origin">${kind === 'card' ? 'Snetor' : 'Microsoft Azure'}</span>`;
+              : `<span class="origin">${kind === 'card' ? (example ? 'Snetor · PIM' : 'Snetor') : 'Microsoft Azure'}</span>`;
         const summary = isCompetition
-          ? text('Project', 'Proyecto', 'Projet')
-          : text('How it works', 'Cómo funciona', 'Fonctionnement');
+          ? i % 2
+            ? text('Implementation', 'Implementación', 'Réalisation')
+            : text('Result', 'Resultado', 'Résultat')
+          : kind === 'track'
+            ? text('Our work', 'Nuestro trabajo', 'Notre intervention')
+            : plan || example
+              ? text('Details', 'Detalles', 'Détails')
+              : text('How it works', 'Cómo funciona', 'Fonctionnement');
         const more = `<details class="story"><summary>${summary}</summary><p>${escape(b.detail)}</p>${!isCompetition && b.stack.length ? `<p class="tech">${b.stack.join(' · ')}</p>` : ''}</details>`;
         return `<article class="${kind} feature" data-case="${b.key}" data-reveal>
         <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + 1)} / ${two(items.length)}</span>${context}</div>
         <h3>${escape(b.title)}</h3><p class="result">${escape(b.result)}</p>
-        ${figure(b, lang)}
+        ${example}${plan}
+        ${figure(b, lang, Boolean(example || plan))}
         ${isCompetition ? `<div class="repository">${more}<a href="${source}">${i < 2 ? 'GitHub' : 'LinkedIn'} ${external}</a></div>` : more}
       </article>`;
       })
@@ -141,9 +176,9 @@ export function cases(lang: Lang) {
         ],
       ],
       text(
-        'I train staff on Claude. AI champions build team tools. My team builds products for the group.',
-        'Formo al personal en Claude. Cada área crea sus herramientas y mi equipo desarrolla las del grupo.',
-        'Je forme les équipes à Claude. Les référents IA créent leurs outils métiers et mon équipe développe ceux du groupe.',
+        'I set the group’s AI strategy. I train teams to use Claude and build shared tools with them.',
+        'Defino la estrategia de IA del grupo. Formo a los equipos en el uso de Claude y desarrollo con ellos herramientas para las filiales.',
+        'Je définis la stratégie IA du groupe. Je forme les équipes à Claude et développe avec elles les outils communs aux filiales.',
       ),
       platform,
       'card',

@@ -15,6 +15,9 @@ import './styles/curves.css';
 import './styles/achievements.css';
 import './styles/edition-x.css';
 import './styles/sound.css';
+import './styles/field.css';
+import './styles/azure-plan.css';
+import { installAzurePlan } from './sections/azure-plan.ts';
 import { installLanguages } from './language.ts';
 import { mountActivity } from './activity/index.ts';
 import { start } from './core/story';
@@ -132,6 +135,7 @@ window.addEventListener('afterprint', () => {
 });
 
 installLanguages();
+installAzurePlan();
 start();
 installGallery();
 initReveals();

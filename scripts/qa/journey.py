@@ -224,9 +224,9 @@ def record(page, target, step=1, showcase=False, proximity=False):
                 page.clock.fast_forward(40)
                 if frame in (317, 590, 646, 703):
                     expected = {
-                        317: "AI gateway",
+                        317: "Switch models without code changes",
                         590: "SentinelOne",
-                        646: "Local precautions",
+                        646: "What precautions can I take?",
                         703: "Microsoft × ENGIE",
                     }
                     assert (

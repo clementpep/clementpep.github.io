@@ -7,21 +7,21 @@ export const locales = {
     name: 'English',
     role: 'Head of AI',
     description:
-      'I lead AI strategy at Snetor and build tools for sales and product teams.',
+      'Head of AI at Snetor and Forward Deployed Engineer. I design, code and deploy AI tools with the teams who use them.',
   },
   es: {
     path: '/es/',
     name: 'Español',
     role: 'Director de IA',
     description:
-      'Dirijo la estrategia de IA de Snetor y desarrollo herramientas para los equipos comerciales y de producto.',
+      'Director de IA en Snetor y Forward Deployed Engineer. Diseño, programo y despliego herramientas de IA con los equipos que las usan.',
   },
   fr: {
     path: '/fr/',
     name: 'Français',
     role: 'Directeur IA',
     description:
-      'Je pilote la stratégie IA de Snetor et développe des outils pour les équipes commerciales et produit.',
+      'Directeur IA chez Snetor et Forward Deployed Engineer. Je conçois, code et déploie des outils d’IA avec les équipes qui les utilisent.',
   },
 } as const satisfies Record<
   Lang,

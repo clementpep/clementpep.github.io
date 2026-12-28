@@ -13,11 +13,14 @@ Drag to turn the crystal, use the wheel or pinch to zoom,
 then click or tap to unfold it. Hold and lift for direct control of the opening.
 Choose a stone to read a chapter, or choose the centre for the profile. Escape
 returns to the previous level. Use Tab and Enter to explore without dragging.
+The gesture hints fade after use. The help dialog keeps the full instructions.
 The browser history and existing fragment URLs work across chapters.
 
-The first interaction with the sculpture starts a quiet piano loop. Each outer
+The first interaction with the sculpture starts a quiet piano piece. The music
+rests for 12, 24, 16 and 32 seconds between successive plays. Each outer
 stone has a short strike, while the central gem rings longer. Brush across
-the strands for a stereo string sound. The waveform button in the header
+the strands for a stereo string sound. These sounds remain playable during
+the rests. The waveform button in the header
 mutes both music and effects, including before the first gesture. The browser
 remembers the choice when local storage is available. The score continues
 through language changes, softens during reading and pauses in hidden tabs.
@@ -34,11 +37,18 @@ The expanded images also have a language switch. Each URL can be shared or print
 | Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
 | GitHub | `#activity` | Monthly contributions, public repositories and badges |
 | Azure | `#infra` | Infrastructure, deployment and model access |
-| Profile | `#profile` | Portrait, contact and combined figures |
+| Profile | `#profile` | Portrait, AI leadership, Forward Deployed Engineer work, contact and combined figures |
 
 Scroll inside a chapter or select a numbered control. Enlarge an image to inspect its details.
 Use the gallery arrows to move between hackathon entries. Press Escape to return.
-The GitHub chart can be explored by mouse, touch and arrow keys. Activity totals are computed
+The two catalogue examples use fictional data. Open the diagrams below them
+to inspect the architecture. On the Azure plans, select a component or use
+the arrow keys to see its role. This works even with scripting disabled.
+
+Explore the GitHub chart by mouse, touch or arrow keys. The month turns
+the sculpture and the contribution count controls the light relative to
+the busiest month in the selected period. Pause and reduced motion keep
+the chart usable with the sculpture at rest. Activity totals are computed
 at build time. The public repository and badge counts are a snapshot, maintained in
 `src/sections/achievements.ts`.
 

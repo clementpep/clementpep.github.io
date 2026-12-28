@@ -578,6 +578,76 @@ for (const lang of ["en", "es", "fr"]) {
   );
 
   test(
+    lang + " presents hands-on FDE work and labels both catalogue examples",
+    () => {
+      const profile = page.split("<main")[0];
+      const action = {
+        en: "design, code and deploy",
+        fr: "conçois, code et déploie",
+        es: "diseño, programo y despliego",
+      }[lang];
+      assert.match(profile, /Forward Deployed Engineer <span>\(FDE\)/);
+      assert.ok(profile.includes(action));
+      assert.match(profile, /MCP/);
+      assert.doesNotMatch(profile, /\b(?:encore|still|todavía)\b/i);
+      const label = {
+        en: "Fictional example",
+        fr: "Exemple fictif",
+        es: "Ejemplo ficticio",
+      }[lang];
+      const samples = [
+        ...sections.work.matchAll(
+          /<aside class="sample" aria-label="([^"]+)">([\s\S]*?)<\/aside>/g,
+        ),
+      ];
+      assert.equal(samples.length, 2);
+      assert.equal(new Set(samples.map((s) => s[1])).size, 2);
+      for (const [, name, body] of samples) {
+        assert.ok(name.startsWith(label + " · "));
+        assert.ok(body.includes(">" + label + "<"));
+      }
+      const diagrams = [
+        ...page.matchAll(
+          /<button class="enlarge" aria-label="([^"]+)"[^>]*><span>([^<]+)<\/span>/g,
+        ),
+      ];
+      assert.equal(diagrams.length, 5);
+      for (const [, name, caption] of diagrams)
+        assert.ok(name.startsWith(caption));
+    },
+  );
+
+  test(
+    lang + " has three independent, labelled Azure component selectors",
+    () => {
+      const plans = [
+        ...sections.infra.matchAll(
+          /<fieldset class="azure-plan">([\s\S]*?)<\/fieldset>/g,
+        ),
+      ];
+      assert.equal(plans.length, 3);
+      const ids = new Set();
+      for (const [, plan] of plans) {
+        const nodes = [
+          ...plan.matchAll(
+            /<input type="radio" name="([^"]+)"[^>]* id="([^"]+)"[^>]*>/g,
+          ),
+        ];
+        assert.equal(nodes.length, 3);
+        assert.equal(new Set(nodes.map((n) => n[1])).size, 1);
+        assert.equal(nodes.filter((n) => n[0].includes(" checked")).length, 1);
+        for (const [markup, , id] of nodes) {
+          ids.add(id);
+          assert.ok(markup.includes('aria-describedby="' + id + '-note"'));
+          assert.ok(plan.includes('<label for="' + id + '">'));
+          assert.ok(plan.includes('<p id="' + id + '-note">'));
+        }
+      }
+      assert.equal(ids.size, 9);
+    },
+  );
+
+  test(
     lang +
       " shows only employer projects and two hackathons, each with a photo and a diagram",
     () => {

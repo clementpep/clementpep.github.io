@@ -36,11 +36,35 @@ function mixer(
     : buffer("matter");
   const music = buffer("ambre").then((track) => {
     if (signal.aborted) return;
-    const loop = ctx.createBufferSource();
-    loop.buffer = track;
-    loop.loop = true;
-    loop.connect(filter);
-    loop.start();
+    // The opening contains the last chord's reverb until the first hammer
+    // at 0.40 s. Let the recording cross that seam, then leave some space.
+    const rests = [12, 24, 16, 32];
+    const envelope = ctx.createGain();
+    envelope.connect(filter);
+    function playPiano(start: number, pass: number) {
+      const source = ctx.createBufferSource();
+      source.buffer = track;
+      source.loop = true;
+      source.connect(envelope);
+      if (pass > 0) {
+        envelope.gain.setValueAtTime(0, start);
+        envelope.gain.linearRampToValueAtTime(1, start + 0.36);
+      }
+      const end = start + track.duration;
+      const release = end + 0.36;
+      envelope.gain.setValueAtTime(1, end);
+      envelope.gain.linearRampToValueAtTime(0, release);
+      // Schedule on the audio clock so suspension also freezes the rest.
+      // Only the piano is silent, leaving the stones and strings playable.
+      source.onended = () => {
+        if (signal.aborted) return;
+        const next = release + rests[pass % rests.length]!;
+        playPiano(Math.max(next, ctx.currentTime), pass + 1);
+      };
+      source.start(start);
+      source.stop(release);
+    }
+    playPiano(ctx.currentTime, 0);
   });
   const voices = new Map<AudioBufferSourceNode, GainNode>();
   function release(node: AudioBufferSourceNode, gain: GainNode) {

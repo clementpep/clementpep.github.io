@@ -7,6 +7,10 @@ function inspect(chart: HTMLElement, numbers: Intl.NumberFormat): void {
   const months = viewport.querySelectorAll('li');
   const range = viewport.querySelector('input')!;
   const reading = viewport.querySelector<HTMLElement>('.month-reading')!;
+  const peak = Math.max(
+    1,
+    ...Array.from(months, (m) => Number(m.dataset.amount)),
+  );
   let selected: HTMLLIElement | undefined;
 
   function show(index: number) {
@@ -26,6 +30,18 @@ function inspect(chart: HTMLElement, numbers: Intl.NumberFormat): void {
       );
     }
     viewport.toggleAttribute('data-inspecting', !!next);
+    // Horizontal position turns the glass. Light follows this period's scale.
+    viewport.dispatchEvent(
+      new CustomEvent('portfolio:month', {
+        bubbles: true,
+        detail: next
+          ? {
+              bearing: (index + 0.5) / months.length - 0.5,
+              intensity: Number(next.dataset.amount) / peak,
+            }
+          : null,
+      }),
+    );
   }
 
   const describe = () =>
@@ -65,6 +81,9 @@ export function mountActivity(section: HTMLElement): void {
         b.setAttribute('aria-pressed', String(b === button)),
       );
       const selected = button.getAttribute('aria-controls');
+      section.dispatchEvent(
+        new CustomEvent('portfolio:month', { bubbles: true }),
+      );
       charts.forEach((chart) => {
         chart.hidden = chart.id !== selected;
       });

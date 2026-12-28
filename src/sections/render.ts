@@ -100,7 +100,8 @@ function renderProfile(lang: Lang) {
             <div id="contact"><a href="mailto:${meta.email}">clément.peponnet@gmail.com ${external}</a></div>
           </div>
         </div>
-        <p class="hero__about">${fr ? 'Je pilote la stratégie IA de Snetor. Chez Wavestone, je coanimais l’AI Lab.' : es ? 'Dirijo la estrategia de IA de Snetor. Antes, fui uno de los responsables del AI Lab de Wavestone.' : 'I lead AI strategy at Snetor. Before that, I helped run Wavestone’s AI Lab.'}</p>
+        <p class="field-role" lang="en">Forward Deployed Engineer <span>(FDE)</span></p>
+        <p class="hero__about">${fr ? 'Je dirige l’IA chez Snetor. Avec les équipes métier, je conçois, code et déploie des outils comme le serveur MCP qui relie Claude à notre catalogue produits.' : es ? 'Dirijo el área de IA de Snetor. Junto con los equipos que las usan, diseño, programo y despliego herramientas como el servidor MCP que conecta Claude con nuestro catálogo de productos.' : 'I lead AI at Snetor. I design, code and deploy tools alongside the teams who use them. I built the MCP server that connects Claude to our product catalogue.'}</p>
       </div>
       <dl class="hero__figures">${stats}</dl>
       <div class="social">
@@ -155,7 +156,7 @@ function renderTopbar(lang: Lang) {
     .join('');
   return `<div class="progress" aria-hidden="true"></div>
   <div class="topbar" data-visible="false">
-    <a class="topbar__name" href="#top">${escape(meta.name)}</a>
+    <a class="topbar__name" href="#top"><span class="author">${escape(meta.name)}</span><span class="piece" lang="en">The <i>Cognitive Core</i></span></a>
     <nav class="topbar__nav" id="sections" aria-label="${fr ? 'Rubriques' : es ? 'Secciones' : 'Sections'}">${links}</nav>
     <button id="motion" hidden>${es ? 'Pausa' : 'Pause'}</button>
     <button id="menu" aria-expanded="false" aria-controls="sections" hidden>${es ? 'Menú' : 'Menu'}</button>

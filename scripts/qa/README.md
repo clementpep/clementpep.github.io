@@ -46,8 +46,9 @@ Run `python -B scripts/qa/audio.py --preview http://localhost:4173` against the
 local production build. Chromium verifies on-demand loading, decoding, the
 seven stone offsets, a first touch sweep, quiet margins, the language switch,
 a visibility change, and persistence of mute across a reload. Listen with
-headphones during a full 56-second loop to check the seam and the position
-of a brushed wire. Audio tests only instrument the browser under test.
+headphones through the first rest. The piano should decay after 56 seconds
+and return around 68.36 seconds. Brush a wire during the silence and check
+that the sound follows your position. Audio tests only instrument the browser under test.
 
 The two local MP3 files were generated for this portfolio with Sound and
 edited and mixed for Web Audio. `ambre.mp3` carries the stereo piano.

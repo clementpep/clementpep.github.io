@@ -46,6 +46,7 @@ export class Spring {
 export type View = { p: number; atlas: number; page: number };
 export type Look = View & {
   proximity?: Proximity;
+  activity?: number;
   zoom: number;
   spin: number;
   velocity: number;

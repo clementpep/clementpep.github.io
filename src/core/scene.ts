@@ -151,7 +151,7 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
       height,
     );
   }
-  function resize(detail: Detail = "high", expanded = false) {
+  function resize(detail: Detail = "high", expanded = false, reading = false) {
     const low = detail === "low";
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
@@ -159,17 +159,23 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     width = w;
     height = h;
     aspect = w / h;
-    renderer.setPixelRatio(
-      Math.min(
-        devicePixelRatio,
-        low
-          ? Math.min(1, Math.sqrt((expanded ? 144000 : 157000) / (w * h)))
-          : detail === "balanced"
-            ? Math.min(1.15, Math.sqrt(576000 / (w * h)))
-            : Math.min(1.6, Math.sqrt(2350000 / (w * h))),
-      ),
+    // In the reader the opaque part of the mask covers the left side
+    // (lower half on a phone). Spend those pixels on the visible glass.
+    const crop = reading && detail !== "high";
+    const left = crop && !handheld.matches ? Math.floor(w * 0.355) : 0;
+    const bottom = crop && handheld.matches ? Math.floor(h * 0.51) : 0;
+    const area = (w - left) * (h - bottom);
+    const density = Math.min(
+      devicePixelRatio,
+      low
+        ? Math.min(1, Math.sqrt((expanded ? 144000 : 157000) / area))
+        : detail === "balanced"
+          ? Math.min(1.15, Math.sqrt(576000 / area))
+          : Math.min(1.6, Math.sqrt(2350000 / (w * h))),
     );
-    renderer.setSize(w, h, false);
+    renderer.setDrawingBufferSize(w, h, density);
+    renderer.setScissorTest(crop);
+    if (crop) renderer.setScissor(left, bottom, w - left, h - bottom);
     // An off-axis frustum leaves space for fibres to pass behind the
     // editorial column. The inspection view uses a centred camera.
     const lens =
@@ -273,8 +279,15 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     const wave = 1 - impulse;
     const beatPhase =
       t * 0.94 + 0.36 * Math.sin(t * 0.51) + 0.14 * Math.sin(t * 0.33);
+    // A slowly wandering rhythm keeps the shimmer and the drift out of step.
+    const driftPhase =
+      Math.sin(0.223 * t + 0.76 * Math.sin(0.53 * t)) * Math.cos(0.083 * t);
     const heartPhase =
-      t * 1.69 + 0.38 * Math.sin(t * 0.81) + 0.17 * Math.sin(t * 0.45);
+      t * 1.69 +
+      0.38 * Math.sin(t * 0.81) +
+      0.17 * Math.sin(t * 0.45) +
+      0.29 * driftPhase;
+    const activity = look?.activity ?? 0;
     const heart = (0.5 + 0.5 * Math.cos(heartPhase)) ** 3;
     const breathing =
       Math.sin(beatPhase) + 0.42 * Math.sin(beatPhase * 1.73 + 0.3);
@@ -284,7 +297,7 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
       // A torsional wave crosses the leaves while the viewer reads. Compose
       // the local oscillation *after* the baked rotation, so that equivalent
       // Euler angles at the end of the spiral yield the same orientation.
-      const lag = beatPhase - i * 0.82;
+      const lag = beatPhase - i * 0.82 + 0.28 * driftPhase * Math.sin(i * 2.39);
       const drift = Math.sin(lag * 0.69 + i * 0.24);
       const recoil = leafWave(impulse, i);
       const pulse = impulse * (1 - Math.cos(10 * wave)) * 0.5;
@@ -415,12 +428,16 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
           : shell * (1 - charge) +
             (0.46 + 0.16 * q.spread) * charge * (1 - 0.97 * merging);
       if (i) u.power!.value *= 1 + map * 0.36;
+      if (activity) u.power!.value *= 1 + activity * (i ? 0.52 : 0.24);
       u.power!.value *= 1 - (i ? 0.165 : 0.1) * oblique;
       if (i === 7) u.power!.value *= 1 - ease(0.31, 0.87, map);
       if (attention > 0) u.power!.value *= 1 + attention * (i ? 0.25 : 0.1);
       m.visible = u.power!.value > 0.001;
     });
-    const caustic = 0.89 + 0.37 * Math.sin(0.47 * t) + 0.28 * Math.sin(yaw);
+    const caustic =
+      0.89 +
+      0.37 * Math.sin(0.47 * t + 0.26 * driftPhase) +
+      0.28 * Math.sin(yaw);
     penumbra.value.set(
       Math.cos(caustic),
       Math.sin(caustic),

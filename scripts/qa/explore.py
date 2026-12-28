@@ -156,6 +156,14 @@ class Audit:
             check_hackathon_links(p)
             require(p.locator('#top a[href^="mailto:"]').count(), "Missing contact")
             p.screenshot(path=self.out / ("no-webgl.png" if script else "no-js.png"))
+            p.set_viewport_size({"width": 320, "height": 640})
+            p.evaluate('document.fonts.ready')
+            require(p.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"),
+                    "Fallback overflows at 320px")
+            if script:
+                require(p.locator('#motion').is_hidden(), "No animation available to pause")
+                require(p.locator('#menu').evaluate("el=>getComputedStyle(el).whiteSpace==='nowrap'"),
+                        "Mobile fallback menu may wrap")
 
 
 def settled(page):

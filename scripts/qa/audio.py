@@ -121,7 +121,11 @@ def check_touch(browser, url):
     page.wait_for_function("clips.some(c => c.offset >= 10)")
     assert not page.evaluate("clips.some(c => c.offset >= 0 && c.offset < 10)")
     page.locator("#portrait").tap()
-    page.wait_for_function("clips.at(-1).offset === 6")
+    page.wait_for_function("location.hash === '#profile' && clips.some(c => c.offset === 6)")
+    # The music may finish decoding after the tap. A single tap must still
+    # produce exactly one stone strike, even if a native click follows.
+    page.wait_for_function("clips.some(c => c.offset === -1)")
+    assert page.evaluate("clips.filter(c => c.offset >= 0 && c.offset < 10).map(c => c.offset)") == [6]
     assert not errors, errors
     print("PASS · first touch sweep and tap", flush=True)
     page.close()
