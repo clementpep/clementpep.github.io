@@ -1,3 +1,4 @@
+import { projectStat } from './wavestone.ts';
 import { cases, escape, external, azureCount } from './briefs.ts';
 import { licenceStat } from './snetor.ts';
 import { activitySummary, monthlyTotals } from './aggregate.ts';
@@ -44,14 +45,7 @@ function renderProfile(lang: Lang) {
     fr = lang === 'fr';
   const recent = monthlyTotals().find((r) => r.id === 'last')!;
   const stats = [
-    [
-      '≈10',
-      fr
-        ? 'consultants encadrés'
-        : es
-          ? 'consultores a mi cargo'
-          : 'consultants managed',
-    ],
+    projectStat(lang),
     licenceStat(lang),
     [
       '2',

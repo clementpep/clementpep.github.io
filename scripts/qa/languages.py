@@ -50,6 +50,11 @@ def language(page, lang):
     assert page.locator("#top .headshot").get_attribute("alt") == "Clément Peponnet"
     assert page.locator("article[data-case]:not(.work-report)").count() == 16
     assert page.locator("#work .work-report").count() == 3
+    assert page.locator("#track-record .highlights dd").all_text_contents() == ["≈10", "4"]
+    assert page.locator("#track-record .client-marks img").count() == 4
+    first = page.locator("#track-record .feature").first
+    assert first.get_attribute("data-case") == "procurement"
+    assert {"fr": "80 ETP", "en": "80 FTEs", "es": "80 ETC"}[lang] in first.text_content()
     assert page.locator("#work .highlights dd").all_text_contents() == ["0 → 150", "≈50"]
     if page.locator("html.core-active").count():
         assert page.locator("#portrait b").text_content() == profile
@@ -178,6 +183,12 @@ def tour(browser, root, out, w, h, start):
     assert stone.get_attribute("aria-pressed") == "true"
     assert card.get_attribute("data-active") is not None
     assert card.locator("details[open]").count() == 1
+    # Closing the dialog hides it immediately. Its queued close event
+    # restores focus to the newly translated button on the next frame.
+    page.wait_for_function(
+        """() => document.activeElement.matches('#work [data-case=pim] .enlarge')""",
+        timeout=2000,
+    )
     assert card.locator(".enlarge").evaluate("e=>document.activeElement===e")
     delta = abs(card.bounding_box()["y"] - before)
     assert delta <= 2, delta

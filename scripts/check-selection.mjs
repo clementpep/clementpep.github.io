@@ -128,7 +128,29 @@ export function checkSelection(html, lang) {
     let detail = brief.detail;
     if (key === 'sentinel') detail = detail.replace(/\b600\b/, '');
     if (key === 'engie-team') detail = detail.replace(/\b80\b/, '');
-    const copy = [brief.title, brief.result, brief.alt, detail, ...brief.stack]
+    // The global staffing baseline is the only approved figure in this summary.
+    let result = brief.result;
+    if (key === 'procurement') {
+      const baseline = { en: '80 FTEs', fr: '80 ETP', es: '80 ETC' }[lang];
+      assert.ok(result.includes(baseline), label);
+      result = result.replace(baseline, '');
+      assert.deepEqual(
+        [...card.matchAll(/<time datetime="([^"]+)">([^<]+?)\s*</g)].map(
+          ([, duration, text]) => [duration, text],
+        ),
+        [
+          ['PT1H', '1 h'],
+          ['PT5M', '5 min'],
+        ],
+        label,
+      );
+      assert.doesNotMatch(
+        card,
+        /alstom|engie|totalenergies|bnp[ -]paribas/i,
+        label,
+      );
+    }
+    const copy = [brief.title, result, brief.alt, detail, ...brief.stack]
       .join(' ')
       .replace('Microsoft 365', '');
     assert.doesNotMatch(copy, /\d|%|€/, label);
@@ -206,7 +228,7 @@ async function checkBuild() {
     }
   }
   console.log(
-    'Verified three languages, the Snetor assessment, 16 stories, two hackathons and local media. No daily records or internal case metrics.',
+    'Verified three languages, the Snetor assessment, 16 stories, two hackathons and local media. Only the approved purchasing comparison and aggregate figures.',
   );
 }
 

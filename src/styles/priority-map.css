@@ -103,6 +103,7 @@
     background:
       repeating-linear-gradient(-40deg, #f8ba6917 0 1px, transparent 1px 5px),
       linear-gradient(180deg, #fbb67024, #f7bd700a);
+    border-radius: 1rem 1rem 0.75rem 0.75rem;
     border-top: 1px solid #e0b176bd;
   }
   .priority-chart input:checked + label::before {

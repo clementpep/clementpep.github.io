@@ -304,7 +304,7 @@
     grid-template-columns: auto 1fr auto;
     align-items: center;
     gap: clamp(0.75rem, 1.3vw, 1.5rem);
-    padding-block: clamp(0.95rem, 2.1vh, 1.5rem);
+    padding-block: clamp(0.82rem, 1.8vh, 1.5rem);
   }
   .issuers li + li {
     border-top: 1px solid #ffffff17;

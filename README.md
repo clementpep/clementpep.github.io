@@ -31,7 +31,7 @@ The expanded images also have a language switch. Each URL can be shared or print
 
 | Destination | Permanent fragment | Content |
 | --- | --- | --- |
-| Wavestone | `#track-record` | AI Lab, team leadership and five consulting projects |
+| Wavestone | `#track-record` | CAC 40 clients, AI Lab and five projects, starting with the purchasing workflow |
 | Snetor | `#work` | Before and after, AI audit, delivery process, AI Hub, product catalogue, autonomous agents, finance, logistics and freight |
 | Hackathons | `#side-projects` | Gradio award, project diagram, Microsoft × ENGIE photos and ServiceNow RAG |
 | Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
@@ -90,6 +90,12 @@ security findings. `npm run build` fails if any of those patterns reach `dist/`.
 repository links and forbidden content in the shipped HTML and JavaScript. No daily
 contributions or raw audit coordinates are sent to the browser. Review the rendered
 images separately whenever the source art changes.
+
+The four [Wavestone client marks](scripts/illustrations/wavestone.md) appear together
+in the consulting header. The individual projects stay anonymous. The publishing
+check allows the exact Alstom logo element only in this header on the three localized
+pages. The purchasing comparison uses time per request and a pre-deployment
+staffing baseline. It provides no estimate of staffing changes or annual savings.
 
 Adding a rule to `scripts/check-confidential.mjs` is cheap. Removing one needs a reason.
 

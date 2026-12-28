@@ -38,7 +38,8 @@
 }
 @media screen {
   :root {
-    --radius: clamp(22px, 2.2vw, 36px);
+    --radius: clamp(27px, 2.8vw, 40px);
+    --inside: max(17px, calc(var(--radius) - var(--inset) * 0.72));
     --inset: clamp(15px, 1.6vw, 26px);
     --surface-line: #f8d7af26;
   }
@@ -70,7 +71,7 @@
     position: absolute;
     inset: 9% auto 2% -0.5em;
     width: 1px;
-    background: linear-gradient(transparent, #d79e6694, #d79e6620);
+    background: linear-gradient(transparent, #d79e6694, transparent);
   }
   #main
     :is(
@@ -81,18 +82,21 @@
       .hero__figures,
       .contact__links,
       .annual,
-      .credentials
+      .credentials,
+      .issuers
     ) {
     border: 1px solid var(--surface-line);
     border-radius: var(--radius);
-    background: linear-gradient(134deg, #171b1d, #0d1316 95%);
+    background:
+      radial-gradient(ellipse 75% 65% at 0 0, #ed9e4b0d, transparent),
+      linear-gradient(134deg, #161a1c, #0d1316 95%);
     padding: var(--inset);
   }
   #main :is(.feature[data-active], .note[open], .credentials[open]) {
     background:
       radial-gradient(ellipse 75% 65% at 0 0, #ed9e4b10, transparent),
       linear-gradient(134deg, #161a1c, #0d1316 95%);
-    border-color: #966c4c99;
+    border-color: #d6996254;
   }
   /* Trace the curved perimeter, including the two top corners. */
   #main :is(.feature, .note)::after {

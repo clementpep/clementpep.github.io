@@ -74,22 +74,22 @@ function procurement(lang) {
   const request = group(
     97,
     149,
-    box(-46, -67, 92, 134, 3, 'url(#paper)') +
+    box(-46, -67, 92, 134, 16, 'url(#paper)') +
       line('M-30-47H6 M-30-32H28 M-30-18H19', '#32525e', 5) +
       many(3, (i) => line(`M-30 ${6 + i * 17}h32m12 0h15`, '#826952', 4, 0.78)),
   );
   const rules = group(
     394,
     82,
-    glass(-119, -32, 238, 64, 7) +
+    glass(-130, -32, 260, 64, 32) +
       group(
-        -87,
+        -97,
         0,
         line('M-14-6l4 4 7-8 M-14 8l4 4 7-8', teal, 2.2) +
           line('M3-6h14M3 8h14', slate, 2.8),
       ) +
       label(
-        -53,
+        -62,
         7,
         t('Business rules', 'Reglas de compra', 'Règles d’achat'),
         20,
@@ -100,12 +100,12 @@ function procurement(lang) {
   const agents = group(
     394,
     214,
-    glass(-119, -32, 238, 64, 7) +
-      mark('dataiku', -87, 0, 36) +
+    glass(-130, -32, 260, 64, 32) +
+      mark('dataiku', -97, 0, 36) +
       label(
-        -53,
+        -62,
         7,
-        t('AI confidence', 'Confianza de la IA', 'Fiabilité estimée'),
+        t('Confidence score', 'Nivel de confianza', 'Score de confiance'),
         20,
         ivory,
         'start',
@@ -114,8 +114,8 @@ function procurement(lang) {
   const flow = [82, 214]
     .map(
       (y, i) =>
-        trace(`M143 149H176C225 149 198 ${y} 275 ${y}`, i ? teal : brass) +
-        trace(`M513 ${y}C593 ${y} 541 149 615 149`, i ? teal : brass),
+        trace(`M143 149H176C225 149 198 ${y} 264 ${y}`, i ? teal : brass) +
+        trace(`M524 ${y}C582 ${y} 550 149 615 149`, i ? teal : brass),
     )
     .join('');
   return plate(
@@ -123,7 +123,16 @@ function procurement(lang) {
       request +
       port(176, 149) +
       rules +
+      key(
+        394,
+        154,
+        t('AI agents', 'Agentes de IA', 'Agents IA'),
+        brass,
+        'middle',
+      ) +
       agents +
+      light(213.625, 115.5, brass, 2.4) +
+      light(566.875, 181.5, teal, 2.4) +
       dot(623, 149, 64, 'url(#lit)') +
       dot(623, 149, 45, '#10232b', brass) +
       line('M601 148l14 15 29-31', teal, 5) +

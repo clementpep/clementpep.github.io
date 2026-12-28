@@ -82,8 +82,8 @@ For a close-up with only the free pointer moving, run
 
 Run `python scripts/qa/briefs.py --preview http://localhost:4173 --out /tmp/illustrated`
 to select every view at four sizes. The report covers the three Snetor views and 16 illustrated cases. It checks
-all three priority choices, the figure layout and corner
-radii, then measures the space below the outcome and visual in CSS pixels. It also checks focus, image decoding, zoom,
+the four client marks, both processing times, all three priority choices,
+the mobile targets and the visible rounded surfaces, then measures the space below the outcome and visual in CSS pixels. It also checks focus, image decoding, zoom,
 the hackathon sequence, keyboard scrolling and period controls. The desktop and
 phone runs save a screenshot for each selection. Use a fresh output directory.
 

@@ -44,7 +44,8 @@ def main():
                 assert len([p for p in pages if p.strip()]) == 3
                 for n, terms in enumerate(
                     [
-                        ["clément.peponnet@gmail.com", "Forward Deployed Engineer", "Wavestone", "CAC 40"],
+                        ["clément.peponnet@gmail.com", "Forward Deployed Engineer", "Wavestone", "CAC 40",
+                         "1 h", "5 min", {"fr": "80 ETP", "en": "80 FTEs", "es": "80 ETC"}[lang]],
                         ["Snetor AI Hub", "150", "≈50", "Microsoft Fabric", "MVP", "AI Champions", "PIM", "Microsoft × ENGIE", "ServiceNow"],
                         [
                             "Anthropic",

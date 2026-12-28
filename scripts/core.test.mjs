@@ -527,8 +527,8 @@ test("six distinct outer stones surround the profile in all three languages", ()
 
 const casesBySection = {
   "track-record": [
-    "consultants",
     "procurement",
+    "consultants",
     "mcp",
     "slides",
     "translation",
@@ -611,9 +611,39 @@ for (const lang of ["en", "es", "fr"]) {
           /<button class="enlarge" aria-label="([^"]+)"[^>]*><span>([^<]+)<\/span>/g,
         ),
       ];
-      assert.equal(diagrams.length, 6);
+      assert.equal(diagrams.length, 7);
       for (const [, name, caption] of diagrams)
         assert.ok(name.startsWith(caption));
+    },
+  );
+
+  test(
+    lang + " separates Wavestone client references from the purchasing project",
+    () => {
+      const track = sections["track-record"];
+      const [intro, projects] = track.split("</header>");
+      const marks = [
+        ...intro.matchAll(/<img src="\/logos\/[^"]+" alt="([^"]+)"/g),
+      ];
+      assert.deepEqual(
+        marks.map((m) => m[1]),
+        ["Alstom", "ENGIE", "TotalEnergies", "BNP Paribas"],
+      );
+      assert.doesNotMatch(
+        projects,
+        /alstom|engie|totalenergies|bnp[ -]paribas/i,
+      );
+      assert.match(intro, /AI Lab/);
+      assert.match(intro, /CAC 40/);
+      const first = projects.split("</article>")[0];
+      assert.match(first, /data-case="procurement"/);
+      assert.match(first, /datetime="PT1H">1 h/);
+      assert.match(first, /datetime="PT5M">5 min/);
+      assert.ok(
+        first.includes({ en: "80 FTEs", es: "80 ETC", fr: "80 ETP" }[lang]),
+      );
+      assert.doesNotMatch(first, /[%€]|80[, ]000/);
+      assert.deepEqual(figures(page.split("<main")[0])[0], figures(intro)[0]);
     },
   );
 
@@ -719,7 +749,7 @@ for (const lang of ["en", "es", "fr"]) {
       const azure =
         Math.floor(parseInt(hero.figures[1].value, 10) / 50) * 50 + "+";
       const expected = {
-        "track-record": ["4", "≈10"],
+        "track-record": ["≈10", "4"],
         work: ["0 → 150", "≈50"],
         "side-projects": [
           lang === "fr" ? "2e" : lang === "es" ? "2.º" : "2nd",
@@ -759,7 +789,7 @@ for (const lang of ["en", "es", "fr"]) {
       assert.deepEqual(
         profile.map((stat) => stat.value),
         [
-          expected["track-record"][1],
+          expected["track-record"][0],
           "150",
           String(podiums.length),
           String(courses.length),
@@ -833,5 +863,43 @@ test("activity contains completed months only, correctly aggregated", () => {
       total,
       period.reduce((n, m) => n + m.count, 0),
     );
+  }
+});
+
+import { spawnSync } from "node:child_process";
+import { mkdtemp, writeFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+
+test("publication allows the Alstom mark in the client header only", async () => {
+  const temp = await mkdtemp(join(tmpdir(), "core-client-"));
+  const check = async (html) => {
+    await writeFile(join(temp, "index.html"), html);
+    const run = spawnSync(
+      process.execPath,
+      ["scripts/check-confidential.mjs", temp],
+      { encoding: "utf8" },
+    );
+    if (run.error) throw run.error;
+    return run;
+  };
+  try {
+    const page = renderBody("fr");
+    assert.equal((await check(page)).status, 0);
+    for (const html of [
+      page.replace('class="client-marks"', 'class="other"'),
+      page.replace(
+        'class="purchase-time"',
+        'class="purchase-time" title="Alstom"',
+      ),
+      page +
+        '<img src="/logos/alstom.svg" alt="Alstom" width="141" height="28">',
+    ]) {
+      const run = await check(html);
+      assert.equal(run.status, 1);
+      assert.match(run.stderr, /Non-public client or entity/);
+    }
+  } finally {
+    await rm(temp, { recursive: true, force: true });
   }
 });

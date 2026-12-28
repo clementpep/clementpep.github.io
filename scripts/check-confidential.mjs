@@ -41,11 +41,24 @@ async function* walk(dir) {
   }
 }
 
+// The four general client marks are public in the Wavestone header only.
+// Keep the original NDA scan everywhere else, including all case studies.
+function scanText(path, text) {
+  if (!/^(?:(?:es|fr)\/)?index\.html$/.test(path)) return text;
+  return text.replace(
+    /<section [^>]*id="track-record"[^>]*>[^]*?<\/header>/,
+    (header) => header.replace(
+      /(<div class="client-marks" role="group" aria-label="[^"]+">\s*)<img src="\/logos\/alstom\.svg" alt="Alstom" width="141" height="28">/,
+      '$1',
+    ),
+  );
+}
+
 const findings = [];
 
 for await (const file of walk(target)) {
   const text = await readFile(file, 'utf8');
-  const lines = text.split(/\r?\n/);
+  const lines = scanText(relative(target, file).split('\\').join('/'), text).split(/\r?\n/);
 
   for (const [label, pattern] of RULES) {
     const rx = new RegExp(pattern.source, 'gi');

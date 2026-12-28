@@ -112,9 +112,7 @@
     font-size: clamp(0.95rem, 1.19vw, 1.18rem);
   }
   #main #top .hero__figures {
-    border: 0;
-    background: none;
-    padding: 0;
+    padding: 0 var(--inset);
     gap: 0 6%;
     margin-top: 1rem;
   }
@@ -187,15 +185,42 @@
   }
 }
 
-/* Let the visual evidence set the rhythm. Keep the rounded edge on the
-   media itself and the active folio beside its matching stone. */
+/* Shared rounded reading surfaces. Keep the text, controls and each visual
+   together while the scene moves independently behind the reader. */
 @media screen {
   #main .cases .feature {
-    padding-inline: 2px;
-    box-shadow: none;
-    background: none;
-    border-color: transparent;
-    padding-block: clamp(12px, 2.1vh, 28px);
+    padding: var(--inset);
+    transition: border-color 0.38s ease;
+  }
+  #main .cases .feature:has(.story:not([open])) {
+    padding-bottom: max(4px, var(--inset) - 12px);
+  }
+  #main .cases .feature:not([data-active]) {
+    border-color: #dac3a91a;
+  }
+  #main .cases .feature :is(.sample, .azure-plan, .priority-map, .evidence) {
+    border-radius: var(--inside);
+  }
+  #main
+    .cases
+    .feature
+    .evidence:is([data-kind='event'], [data-kind='award'])
+    > img {
+    border-radius: var(--inside);
+  }
+  #main .cases .feature .evidence[data-kind='award'] {
+    grid-template-columns: 39% 1fr;
+    align-items: center;
+  }
+  #main .cases .feature .evidence[data-kind='award'] .award-copy {
+    padding-right: 0.25rem;
+  }
+  #main .cases .feature .evidence[data-kind='event'] {
+    gap: 6px;
+    background: transparent;
+  }
+  #main .cases .feature:focus-within {
+    border-color: #e4b58099;
   }
   #main .cases .feature::after {
     display: none;
@@ -216,8 +241,10 @@
     letter-spacing: 0.085em;
   }
   #main .cases .feature .folio::before {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px #f7bd7221;
   }
   #main .cases .feature .folio::after {
     content: '';
@@ -357,8 +384,8 @@
     max-height: 17px;
   }
   #main #track-record .feature .result {
-    border-left: 2px solid #c1a59189;
-    padding-left: clamp(0.76rem, 3cqw, 1rem);
+    border: 0;
+    padding: 0;
   }
   #main #side-projects .repo .evidence[data-kind='event'] {
     aspect-ratio: 1.92;
@@ -377,9 +404,7 @@
     color: #e3cbbb;
   }
   #main .issuers {
-    border: none;
-    background: none;
-    padding: 0;
+    padding-inline: var(--inset);
   }
   #main .issuers li {
     padding-inline: 0;
@@ -390,14 +415,11 @@
     padding: 8px;
   }
   #main #activity .annual {
-    border-color: transparent;
-    background: none;
-    box-shadow: none;
-    padding-inline: 0;
+    padding-inline: var(--inset);
   }
   @media (max-width: 860px) and (orientation: portrait) {
     #main .cases .feature {
-      padding-block: 5px 12px;
+      padding-block: 0.9rem;
     }
     #main .cases .feature .result {
       line-height: 1.43;
@@ -432,21 +454,18 @@
   }
 }
 @media screen {
-  .core-active #stage::before {
-    background:
-      linear-gradient(90deg, var(--ink) 36%, #090d0ff2 43%, transparent 55%),
-      linear-gradient(0deg, #090d0ff2, transparent 17%);
+  @media (min-width: 861px), (orientation: landscape) {
+    .core-active #stage::before {
+      background:
+        linear-gradient(90deg, var(--ink) 36%, #090d0ff2 43%, transparent 55%),
+        linear-gradient(0deg, #090d0ff2, transparent 17%);
+    }
   }
   .core-active[data-paused] #instruction > span:last-child {
     display: none;
   }
   #main .annual .monthly-bars {
     margin-inline: 2%;
-  }
-  @media (max-width: 860px) and (orientation: portrait) {
-    .core-active #stage::before {
-      background: linear-gradient(180deg, transparent 37%, var(--ink) 47%);
-    }
   }
   @media (min-width: 555px) and (max-width: 860px) and (orientation: portrait) {
     .opening {

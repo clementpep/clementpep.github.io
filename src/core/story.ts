@@ -575,9 +575,32 @@ export function start() {
       for (const node of nodes)
         node.addEventListener(
           "click",
-          () => {
+          (event) => {
             const i = rows.indexOf(node);
-            if (i >= 0) select(i);
+            if (i < 0) return;
+            select(i);
+            // A summary at the foot of the reader can open entirely below
+            // the fold. Reveal the new copy without moving keyboard focus.
+            const summary = (event.target as Element).closest("summary");
+            const details = summary?.closest("details");
+            if (!details || details.open) return;
+            requestAnimationFrame(() => {
+              if (!details.open || !node.isConnected || rows[i] !== node)
+                return;
+              const bounds = main.getBoundingClientRect();
+              const opened = details.getBoundingClientRect();
+              const shift = Math.min(
+                opened.bottom - bounds.bottom + 28,
+                opened.top - bounds.top - 16,
+              );
+              if (shift > 0) {
+                pickLock = performance.now() + 700;
+                main.scrollBy({
+                  top: shift,
+                  behavior: still() ? "instant" : "smooth",
+                });
+              }
+            });
           },
           { signal },
         );
@@ -700,7 +723,8 @@ export function start() {
         put(
           b,
           rail ? lo + ((width - lo) * (i + 0.5)) / targets.length : a.x,
-          rail ? (portrait.matches ? height * 0.428 : height * 0.825) : a.y,
+          // On phones CSS anchors the rail to the top of the reading area.
+          rail ? (portrait.matches ? 0 : height * 0.825) : a.y,
           Math.min(22, (width - lo) / (targets.length * 2)),
         );
         b.style.setProperty("--lead", (rail ? 0 : Math.abs(a.hit)) + "px");

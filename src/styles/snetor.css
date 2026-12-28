@@ -3,14 +3,14 @@
     display: none;
   }
   #main #work .highlights {
-    margin-bottom: 0;
+    margin-bottom: var(--inset);
   }
   #main #work .highlights dt {
     text-wrap: balance;
     max-width: 22ch;
   }
   #main #work [data-case='balance'] {
-    padding-block: 0 clamp(12px, 3vh, 28px);
+    padding-block: 0 clamp(6px, 1vh, 12px);
   }
   #main #work [data-case='balance'] .case-meta {
     display: none;
@@ -213,6 +213,15 @@
     color: var(--accent);
   }
   @media (max-width: 860px) and (orientation: portrait) {
+    #main #work .eyebrow {
+      padding-bottom: 0.24rem;
+    }
+    #main #work .highlights {
+      margin-bottom: 0.85rem;
+    }
+    #main #work [data-case='balance'] {
+      padding-inline: 0.85rem;
+    }
     #main #work .delivery-path {
       margin-top: 3.1cqw;
     }
@@ -230,18 +239,33 @@
       margin: 1.35vh 0 0.6vh;
     }
   }
-  @media (max-height: 710px) and (orientation: portrait) {
+  @media (max-height: 780px) and (orientation: portrait) {
     .core-active #main > #work.section {
       padding-top: 0.48rem;
+    }
+    #main #work .eyebrow {
+      padding-bottom: 0;
+    }
+    #main #work .highlights {
+      margin-bottom: 0.5rem;
+    }
+    #main #work [data-case='balance'] {
+      padding-inline: 10px;
+    }
+    #main #work .comparison td:first-child {
+      padding-right: 6cqw;
+    }
+    #main #work .comparison td:first-child::after {
+      right: 1cqw;
     }
     #main #work .comparison :is(td, th) {
       padding-block: 4px;
     }
     #main #work [data-case='balance'] .result {
-      margin-block: 6px 3px;
+      margin-block: 9px 3px;
     }
   }
-  @media (max-height: 710px) and (orientation: portrait),
+  @media (max-height: 780px) and (orientation: portrait),
     (max-height: 480px) and (orientation: landscape) {
     #main #work .highlights div {
       flex-direction: column-reverse;

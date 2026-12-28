@@ -55,16 +55,39 @@ def exercise(browser, url, folder, w, h):
             intro:!!el.querySelector('.scope'),
             space:Math.round(main.bottom-picture.getBoundingClientRect().bottom),
             corner:parseFloat(getComputedStyle(feature).borderTopLeftRadius),
-            imageCorner:parseFloat(getComputedStyle(picture).borderTopLeftRadius)
+            imageCorner:parseFloat(getComputedStyle(picture).borderTopLeftRadius),
+            surface:getComputedStyle(feature).backgroundImage !== 'none',
+            dials:[...el.querySelectorAll('.duration time')].map(e=>{
+              const r=e.getBoundingClientRect();
+              return [e.dateTime, Math.round(r.top), Math.round(main.bottom-r.bottom)];
+            })
           };
         }""")
         assert len(lead['totals']) == 2 and lead['fit'], (key, lead)
+        assert lead['surface'] and lead['corner'] >= 24, (key,lead)
+        if key == 'track-record':
+            assert lead['totals']==['≈10','4'], lead
+            # At the smallest size the last few pixels of the target may
+            # enter the fade. Its entire label must remain above it.
+            assert lead['space'] >= -9, lead
+            a, b = lead['dials']
+            assert a[0]=='PT1H' and b[0]=='PT5M' and a[1]==b[1] and min(a[2],b[2])>20, lead
+            logos=page.locator('#track-record .client-marks img')
+            assert logos.count()==4 and logos.evaluate_all('els=>els.every(e=>e.naturalWidth>0)'), lead
         if key == 'work':
             assert lead['totals']==['0 → 150','≈50'], lead
         else:
             assert lead['corner'] > lead['imageCorner'] > 0, (key, lead)
         pieces, rows = page.locator(PIECES), page.locator(selector)
         assert pieces.count() == rows.count() == COUNTS[key], key
+        if mobile:
+            assert pieces.evaluate_all("""buttons => buttons.every(b=>{
+                const r=b.getBoundingClientRect();
+                const main=document.querySelector('#main').getBoundingClientRect();
+                const head=document.querySelector('.topbar').getBoundingClientRect();
+                return r.top >= head.bottom && r.bottom <= main.top &&
+                   b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
+            })"""), (key, w, 'mobile rail')
         for i in range(COUNTS[key]):
             stone = pieces.nth(i)
             if mobile:

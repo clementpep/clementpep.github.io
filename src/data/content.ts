@@ -304,22 +304,22 @@ export const approach = {
 export const timeline: TimelineEntry[] = [
   {
     year: '2025',
+    title: 'Multi-agent review of purchase requests',
+    context: 'Enterprise project — 4 months',
+    body: 'The manual process accounted for 80 full-time equivalents worldwide. A system combining purchasing rules and agent confidence scores reduced processing time per request from one hour to five minutes.',
+    stack: ['Dataiku LLM Mesh', 'Multi-agent', 'Python'],
+    impact: { value: '1 h → 5 min', label: 'per purchase request' },
+    org: 'wavestone',
+    accolade: 'Board-level showcase initiative',
+  },
+  {
+    year: '2025',
     title: 'GenAI platform and LLM gateway for 6,000 consultants',
     context: 'Wavestone — GenAI & Agentic Senior Consultant',
     body: 'Designed and rolled out an internal agentic platform and the central AI proxy behind it, putting models, MCP servers and agents behind enterprise SSO. The same stack processed 2,000+ interviews into an agentic RAG system for the firm’s 2030 strategy exercise.',
     stack: ['LibreChat', 'LiteLLM', 'Azure', 'SSO', 'Agentic RAG'],
     impact: { value: '6,000', label: 'consultants served' },
     org: 'wavestone',
-  },
-  {
-    year: '2025',
-    title: 'Multi-agent validation of 80,000 purchase requisitions a year',
-    context: 'Confidential transport manufacturer — 4 months',
-    body: 'A twelve-agent workflow on a governed LLM mesh, combining deterministic business rules with generative steps and a per-agent confidence score. Processing time fell by roughly 98%, and the programme became the group’s reference initiative in agentic AI.',
-    stack: ['Dataiku LLM Mesh', 'Multi-agent', 'Python'],
-    impact: { value: '−98%', label: 'processing time' },
-    org: 'wavestone',
-    accolade: 'Board-level showcase initiative',
   },
   {
     year: '2025',

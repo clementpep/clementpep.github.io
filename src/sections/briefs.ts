@@ -1,3 +1,4 @@
+import { projectStat, references, purchaseTime } from './wavestone.ts';
 import { overview, snetorFigures, cockpits, workSections } from './snetor.ts';
 import { azurePlan } from './azure-plan.ts';
 import { catalogueExample } from './catalogue-example.ts';
@@ -42,25 +43,27 @@ function figure(b: Brief, lang: Lang, compact: boolean) {
   const alt = escape(b.alt);
   const caption = !compact
     ? ''
-    : b.key === 'pim'
-      ? text(
-          'MCP server diagram',
-          'Diagrama del servidor MCP',
-          'Schéma du serveur MCP',
-        )
-      : b.key === 'pim-agents'
+    : b.key === 'procurement'
+      ? text('Diagram', 'Esquema', 'Schéma')
+      : b.key === 'pim'
         ? text(
-            'Deployment diagram',
-            'Diagrama de despliegue',
-            'Schéma de déploiement',
+            'MCP server diagram',
+            'Diagrama del servidor MCP',
+            'Schéma du serveur MCP',
           )
-        : b.key === 'freight'
+        : b.key === 'pim-agents'
           ? text(
-              'Freight rates by port',
-              'Fletes por puerto',
-              'Tarifs de fret par port',
+              'Deployment diagram',
+              'Diagrama de despliegue',
+              'Schéma de déploiement',
             )
-          : text('Full diagram', 'Diagrama completo', 'Schéma complet');
+          : b.key === 'freight'
+            ? text(
+                'Freight rates by port',
+                'Fletes por puerto',
+                'Tarifs de fret par port',
+              )
+            : text('Full diagram', 'Diagrama completo', 'Schéma complet');
   const title = escape(b.title);
   const label = caption
     ? caption + ' · ' + title
@@ -108,6 +111,7 @@ export function cases(lang: Lang) {
               : engieLink
           : '';
         const example = catalogueExample(b.key, lang);
+        const comparison = b.key === 'procurement' ? purchaseTime(lang) : '';
         const dashboards = b.key === 'freight' ? cockpits(lang) : '';
         const plan = kind === 'infra-case' ? azurePlan(b.key, lang) : '';
         const context =
@@ -116,22 +120,24 @@ export function cases(lang: Lang) {
             : isCompetition
               ? `<span class="demo">${i < 2 ? 'Gradio · 2025' : 'Microsoft × ENGIE · 2024'}</span>`
               : `<span class="origin">${kind === 'card' ? (example ? 'Snetor · PIM' : 'Snetor') : 'Microsoft Azure'}</span>`;
-        const summary = isCompetition
-          ? i % 2
-            ? text('Implementation', 'Implementación', 'Réalisation')
-            : text('Result', 'Resultado', 'Résultat')
-          : kind === 'track'
-            ? text('Our work', 'Nuestro trabajo', 'Notre intervention')
-            : plan || example || dashboards
-              ? text('Details', 'Detalles', 'Détails')
-              : text('How it works', 'Cómo funciona', 'Fonctionnement');
+        const summary = comparison
+          ? text('How it works', 'Cómo funciona', 'Fonctionnement')
+          : isCompetition
+            ? i % 2
+              ? text('Implementation', 'Implementación', 'Réalisation')
+              : text('Result', 'Resultado', 'Résultat')
+            : kind === 'track'
+              ? text('Our work', 'Nuestro trabajo', 'Notre intervention')
+              : plan || example || dashboards
+                ? text('Details', 'Detalles', 'Détails')
+                : text('How it works', 'Cómo funciona', 'Fonctionnement');
         const more = `<details class="story"><summary>${summary}</summary><p>${escape(b.detail)}</p>${!isCompetition && b.stack.length ? `<p class="tech">${b.stack.join(' · ')}</p>` : ''}</details>`;
         return `<article class="${kind} feature" data-case="${b.key}" data-reveal>
         <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + offset + 1)} / ${two(total)}</span>${context}</div>
-        <h3>${escape(b.title)}</h3><p class="result">${escape(b.result)}</p>
+        <h3>${escape(b.title)}</h3>${comparison}<p class="result">${escape(b.result)}</p>
         ${b.key === 'ai-hub' ? `<p class="trained"><strong>40+</strong> ${text('people trained', 'personas formadas', 'personnes formées')}</p>` : ''}
         ${example}${plan}${dashboards}
-        ${figure(b, lang, Boolean(example || plan || dashboards))}
+        ${figure(b, lang, Boolean(example || plan || dashboards || comparison))}
         ${isCompetition ? `<div class="repository">${more}<a href="${source}">${i < 2 ? 'GitHub' : 'LinkedIn'} ${external}</a></div>` : more}
       </article>`;
       })
@@ -140,6 +146,7 @@ export function cases(lang: Lang) {
       <header class="section__head">
         <h2 class="eyebrow" id="${key}-title"><span class="eyebrow__index">${index}</span>${label}</h2>
         ${highlights(stats)}${intro ? `<p class="scope">${intro}</p>` : ''}
+        ${kind === 'track' ? references(lang) : ''}
       </header><div class="${wrapper}">${offset ? overview(lang, total) : ''}${rows}</div>
     </div></section>`;
   }
@@ -150,23 +157,16 @@ export function cases(lang: Lang) {
       'Wavestone · ' +
         text('Senior Consultant', 'Consultor sénior', 'Consultant senior'),
       [
+        projectStat(lang),
         [
           '4',
           text('years at Wavestone', 'años en Wavestone', 'ans chez Wavestone'),
         ],
-        [
-          '≈10',
-          text(
-            'consultants managed',
-            'consultores a mi cargo',
-            'consultants encadrés',
-          ),
-        ],
       ],
       text(
-        'I helped lead the AI Lab in the AI division, managing internal and CAC 40 projects.',
-        'Colideré el AI Lab de la unidad de IA. Dirigí proyectos internos y para empresas del CAC 40.',
-        'J’ai coanimé l’AI Lab du pôle IA. Mon équipe intervenait en interne et auprès de groupes du CAC 40.',
+        'I co-led the AI Lab and managed around ten consultants.',
+        'Codirigí el AI Lab y tuve a mi cargo a una decena de consultores.',
+        'J’ai coanimé l’AI Lab du pôle IA et encadré une dizaine de consultants.',
       ),
       deliveries,
       'track',

@@ -178,6 +178,28 @@ const azure = [
 
 const wavestone = [
   entry(
+    'procurement',
+    ['Dataiku', 'Python'],
+    [
+      'Per purchase request',
+      '80 FTEs worldwide before automation.',
+      'We built a multi-agent system that combines purchasing rules with a confidence score from each agent.',
+      'Dataiku combines business rules and agent confidence scores to review purchases.',
+    ],
+    [
+      'Por solicitud de compra',
+      '80 ETC en todo el mundo antes de la IA.',
+      'Nuestro sistema multiagente combina las reglas de compra con el nivel de confianza de cada agente.',
+      'Dataiku combina reglas de negocio e indicadores de confianza para revisar compras.',
+    ],
+    [
+      'Par demande d’achat',
+      '80 ETP dans le monde avant l’IA.',
+      'Notre système multi-agents croise les règles d’achat avec le niveau de confiance de chaque agent.',
+      'Dataiku croise les règles métier et les scores de confiance des agents pour contrôler les achats.',
+    ],
+  ),
+  entry(
     'consultants',
     ['LibreChat', 'LiteLLM', 'Azure'],
     [
@@ -197,28 +219,6 @@ const wavestone = [
       'Wavestone a analysé les entretiens de sa revue stratégique sur notre plateforme.',
       'J’ai conçu la passerelle qui donne accès aux modèles, aux agents et aux outils MCP avec une seule connexion.',
       'Après authentification, les consultants accèdent aux modèles, aux agents et aux outils MCP via LiteLLM.',
-    ],
-  ),
-  entry(
-    'procurement',
-    ['Dataiku', 'Python'],
-    [
-      'Checking purchase requests',
-      'We cut the time a manufacturer needed to check each purchase request.',
-      'We combined the manufacturer’s purchasing rules with a confidence score from each agent.',
-      'Dataiku combines business rules and agent confidence scores to review purchases.',
-    ],
-    [
-      'Verificar solicitudes de compra',
-      'Redujimos el tiempo que un fabricante dedicaba a revisar cada solicitud.',
-      'Combinamos las reglas de compra del fabricante con el nivel de confianza de cada agente.',
-      'Dataiku combina reglas de negocio e indicadores de confianza para revisar compras.',
-    ],
-    [
-      'Vérifier une demande d’achat',
-      'Chez un industriel, nous avons réduit le temps de contrôle de chaque demande.',
-      'Nous avons croisé les règles d’achat du groupe avec le niveau de confiance de chaque agent.',
-      'Dataiku croise les règles métier et les scores de confiance des agents pour contrôler les achats.',
     ],
   ),
   entry(

@@ -44,6 +44,18 @@ def exercise(browser, path, w, h):
         p.evaluate("document.fonts.ready")
         p.locator("#seed").click()
         p.wait_for_selector(".facet")
+        p.locator("[data-chapter=track-record]").click()
+        marks = p.locator("#track-record .client-marks img")
+        assert marks.count() == 4
+        marks.evaluate_all("logos => Promise.all(logos.map(logo => logo.decode()))")
+        assert p.locator(".duration time").evaluate_all(
+            "times => times.map(t => t.dateTime)"
+        ) == ["PT1H", "PT5M"]
+        p.locator("[data-case=procurement] .enlarge").click()
+        p.locator("#viewer img").evaluate("el=>el.decode()")
+        assert "purchase request" in p.locator("#view-title").inner_text().lower()
+        p.keyboard.press("Escape")
+        p.locator("#back").click()
         p.locator("[data-chapter=work]").click()
         assert p.locator("#work .highlights dd").all_text_contents() == ["0 → 150", "≈50"]
         p.locator("#stage button[data-item]").nth(1).click()

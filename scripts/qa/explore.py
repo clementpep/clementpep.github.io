@@ -26,7 +26,7 @@ SCREENS = [(1440, 900), (768, 1024), (390, 844), (320, 640)]
 HERE = Path(__file__).parent
 CHAPTERS = ('track-record', 'work', 'side-projects', 'certifications', 'activity', 'infra')
 ENTRIES = {
-    'track-record': ('consultants', 'procurement', 'mcp', 'slides', 'translation'),
+    'track-record': ('procurement', 'consultants', 'mcp', 'slides', 'translation'),
     'work': ('balance', 'audit', 'fde', 'ai-hub', 'pim', 'pim-agents', 'freight'),
     'side-projects': ('sentinel', 'hackathon', 'engie-team', 'engie'),
     'infra': ('landing-zone', 'paved-road', 'gateway'),
