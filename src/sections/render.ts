@@ -1,4 +1,5 @@
 import { cases, escape, external, azureCount } from './briefs.ts';
+import { licenceStat } from './snetor.ts';
 import { activitySummary, monthlyTotals } from './aggregate.ts';
 import { achievements } from './achievements.ts';
 import { credentials, meta } from '../data/content.ts';
@@ -51,10 +52,7 @@ function renderProfile(lang: Lang) {
           ? 'consultores a mi cargo'
           : 'consultants managed',
     ],
-    [
-      '40+',
-      fr ? 'personnes formées' : es ? 'personas formadas' : 'people coached',
-    ],
+    licenceStat(lang),
     [
       '2',
       fr

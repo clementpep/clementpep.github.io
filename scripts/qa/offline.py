@@ -45,7 +45,11 @@ def exercise(browser, path, w, h):
         p.locator("#seed").click()
         p.wait_for_selector(".facet")
         p.locator("[data-chapter=work]").click()
-        p.locator("#stage button[data-item]").nth(2).click()
+        assert p.locator("#work .highlights dd").all_text_contents() == ["0 → 150", "≈50"]
+        p.locator("#stage button[data-item]").nth(1).click()
+        p.locator("label[for=snetor-route-C]").click()
+        assert p.locator("#snetor-route-C-note").is_visible()
+        p.locator("#stage button[data-item]").nth(5).click()
         assert p.locator(".card[data-active] details[open]").count() == 1
         print(
             w,

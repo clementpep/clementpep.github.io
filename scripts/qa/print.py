@@ -45,7 +45,7 @@ def main():
                 for n, terms in enumerate(
                     [
                         ["clément.peponnet@gmail.com", "Forward Deployed Engineer", "Wavestone", "CAC 40"],
-                        ["Snetor AI Hub", "PIM", "Microsoft × ENGIE", "ServiceNow"],
+                        ["Snetor AI Hub", "150", "≈50", "Microsoft Fabric", "MVP", "AI Champions", "PIM", "Microsoft × ENGIE", "ServiceNow"],
                         [
                             "Anthropic",
                             "Claude Code 101",

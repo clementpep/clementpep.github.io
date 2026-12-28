@@ -32,7 +32,7 @@ The expanded images also have a language switch. Each URL can be shared or print
 | Destination | Permanent fragment | Content |
 | --- | --- | --- |
 | Wavestone | `#track-record` | AI Lab, team leadership and five consulting projects |
-| Snetor | `#work` | AI Hub, Claude and the product catalogue, autonomous agents and freight |
+| Snetor | `#work` | Before and after, AI audit, delivery process, AI Hub, product catalogue, autonomous agents, finance, logistics and freight |
 | Hackathons | `#side-projects` | Gradio award, project diagram, Microsoft × ENGIE photos and ServiceNow RAG |
 | Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
 | GitHub | `#activity` | Monthly contributions, public repositories and badges |
@@ -41,6 +41,12 @@ The expanded images also have a language switch. Each URL can be shared or print
 
 Scroll inside a chapter or select a numbered control. Enlarge an image to inspect its details.
 Use the gallery arrows to move between hackathon entries. Press Escape to return.
+The seven Snetor controls start with a comparison, a priority matrix and the
+four delivery stages. Select a region in the matrix to see how business value
+and complexity determine who handles a request. The regions describe the
+method and contain no individual audit records. The central profile shows the
+current licence count, while the Snetor chapter shows the change over time.
+
 The two catalogue examples use fictional data. Open the diagrams below them
 to inspect the architecture. On the Azure plans, select a component or use
 the arrow keys to see its role. This works even with scripting disabled.

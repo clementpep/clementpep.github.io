@@ -3,7 +3,7 @@ import { currentLanguage, say } from '../language.ts';
 export const chapters = destinations;
 export const parts = {
   'track-record': { selector: '.track', ids: [1, 2, 3, 4, 5] },
-  work: { selector: '.card', ids: [1, 3, 5, 7] },
+  work: { selector: '.card', ids: [1, 2, 3, 4, 5, 6, 7] },
   'side-projects': { selector: '.repo', ids: [1, 4, 6, 5] },
   infra: { selector: '.infra-case', ids: [1, 3, 7] },
 };

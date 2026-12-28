@@ -190,7 +190,7 @@ def record(page, target, step=1, showcase=False, proximity=False):
                     assert page.evaluate("location.pathname") == "/es/"
                     assert (
                         page.locator("#work [data-active]").get_attribute("data-case")
-                        == "ai-hub"
+                        == "balance"
                     )
                 if frame in phases:
                     phase = phases[frame]

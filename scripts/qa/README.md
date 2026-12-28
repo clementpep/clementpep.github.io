@@ -81,7 +81,8 @@ For a close-up with only the free pointer moving, run
 ## Illustrated selection
 
 Run `python scripts/qa/briefs.py --preview http://localhost:4173 --out /tmp/illustrated`
-to select every view at four sizes. The report checks the figure layout and corner
+to select every view at four sizes. The report covers the three Snetor views and 16 illustrated cases. It checks
+all three priority choices, the figure layout and corner
 radii, then measures the space below the outcome and visual in CSS pixels. It also checks focus, image decoding, zoom,
 the hackathon sequence, keyboard scrolling and period controls. The desktop and
 phone runs save a screenshot for each selection. Use a fresh output directory.
@@ -106,7 +107,7 @@ It also exercises native navigation without JavaScript and the plain reader with
 
 **Capture.** The nine views are the closed sculpture, the open facets, the central profile and the six chapters. Each receives a PNG at 1440 × 900, 768 × 1024, 390 × 844 and 320 × 640. Check the four contact sheets for framing and legibility. The runner verifies the original canvas remains mounted, the reader and page fit horizontally, only the requested section is visible and the conventional menu is hidden. Each visible facet and numbered control needs a name, a target of at least 24 CSS pixels per side and a centre that receives pointer hits. Reduced motion keeps each capture stable.
 
-**UX.** Reading tests scroll only inside the open chapter. At all four sizes the suite checks that the active row and pressed piece correspond at the reading line, accounting for the scroll limit near the end. Separate keyboard and emulated touch sessions enter six chapters and the profile and select all 16 views. Checks cover labels, detail expansion, focus on return, certifications, native links, history, reload, viewport changes, reduced motion and pause. Gestures include mouse drag, wheel, touch drag, pinch and keyboard rotation. The context-loss test reports extension support and checks restoration where possible. New contexts test the native HTML with JavaScript or canvas disabled. No external link is followed.
+**UX.** Reading tests scroll only inside the open chapter. At all four sizes the suite checks that the active row and pressed piece correspond at the reading line, accounting for the scroll limit near the end. Separate keyboard and emulated touch sessions enter six chapters and the profile and select all 19 views. Checks cover labels, detail expansion, focus on return, certifications, native links, history, reload, viewport changes, reduced motion and pause. Gestures include mouse drag, wheel, touch drag, pinch and keyboard rotation. The context-loss test reports extension support and checks restoration where possible. New contexts test the native HTML with JavaScript or canvas disabled. No external link is followed.
 
 Edition V replaces the separate theatre and detail dialogs with direct control over the sculpture and an inline reader. Run `hold.py` separately with animation enabled. It tests press, partial lift, reversal, release, completed opening, Escape, help and canvas identity on desktop and a touch emulator.
 

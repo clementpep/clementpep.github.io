@@ -48,7 +48,9 @@ def language(page, lang):
     assert address.get_attribute("href") == "mailto:clement.peponnet@gmail.com"
     assert address.text_content().strip() == "clément.peponnet@gmail.com"
     assert page.locator("#top .headshot").get_attribute("alt") == "Clément Peponnet"
-    assert page.locator("article[data-case]").count() == 16
+    assert page.locator("article[data-case]:not(.work-report)").count() == 16
+    assert page.locator("#work .work-report").count() == 3
+    assert page.locator("#work .highlights dd").all_text_contents() == ["0 → 150", "≈50"]
     if page.locator("html.core-active").count():
         assert page.locator("#portrait b").text_content() == profile
         assert page.locator("#how-title").text_content() == guide
@@ -133,7 +135,26 @@ def tour(browser, root, out, w, h, start):
         if w in (390, 1440):
             page.screenshot(path=out / f"{w}-{name}.jpg", quality=94)
 
-    stone = loc('#stones [data-item="1"]')
+    picture("snetor-" + start)
+    activate(loc('#stones [data-item="1"]'), mode)
+    settled(page)
+    choice = loc("#snetor-route-C")
+    if mobile:
+        loc('label[for="snetor-route-C"]').tap()
+    else:
+        loc(".priority-map input:checked").press("ArrowRight")
+    assert choice.is_checked()
+    change(other)
+    assert choice.is_checked() and loc("#snetor-route-C-note").is_visible()
+    picture("audit-" + other)
+    change(start)
+    assert choice.is_checked()
+    result["audit"] = "PASS"
+    activate(loc('#stones [data-item="2"]'), mode)
+    settled(page)
+    assert loc(".delivery-path li").count() == 4
+    picture("fde-" + start)
+    stone = loc('#stones [data-item="4"]')
     card = loc("#work [data-case=pim]")
     activate(stone, mode)
     settled(page)

@@ -76,6 +76,9 @@ export function installLanguages() {
   }
   function apply(next: Lang, doc: Document) {
     const reader = document.getElementById('main')!;
+    const route = reader.querySelector<HTMLInputElement>(
+      '.priority-map input:checked',
+    )?.id;
     const selected = reader.querySelector<HTMLElement>('.feature[data-active]');
     const anchor =
       selected ?? reader.querySelector<HTMLElement>('[data-reading]');
@@ -112,6 +115,10 @@ export function installLanguages() {
       .forEach((d) => {
         d.open = opened.has(d.closest('.feature')!.getAttribute('data-case'));
       });
+    if (route) {
+      const choice = document.getElementById(route) as HTMLInputElement | null;
+      if (choice) choice.checked = true;
+    }
     const mainTitle = locales[next].role;
     document.title =
       doc.title || 'Clément Peponnet — ' + mainTitle + ', Snetor';

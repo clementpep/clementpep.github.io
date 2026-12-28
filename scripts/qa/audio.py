@@ -66,8 +66,8 @@ def check_desktop(browser, url):
         page.locator(f"[data-chapter={key}]").press("Enter")
         page.wait_for_function("n => clips.at(-1).offset === n", arg=offset)
         if key == "work":
-            page.locator("#stones [data-item='1']").press("Enter")
-            page.wait_for_function("clips.at(-1).offset === 2")
+            page.locator("#stones [data-item='4']").press("Enter")
+            page.wait_for_function("clips.at(-1).offset === 4")
         page.locator("#back").press("Enter")
     page.locator("#portrait").press("Enter")
     page.wait_for_function("clips.at(-1).offset === 6")

@@ -275,7 +275,9 @@ export function start() {
         main.scrollTop;
       // Keep the chapter figures in view if the expanded result also fits.
       const showHeading =
-        !i && top + row.offsetHeight + 20 <= main.clientHeight;
+        !i &&
+        (row.dataset.case === "balance" ||
+          top + row.offsetHeight + 20 <= main.clientHeight);
       main.scrollTo({
         top: showHeading ? 0 : top - 15,
         behavior: still() ? "instant" : "smooth",

@@ -49,12 +49,37 @@ export function checkSelection(html, lang) {
   );
   const { deliveries, platform, hackathon, infrastructure } = catalogue(lang);
   const stories = [...deliveries, ...platform, ...hackathon, ...infrastructure];
-  const cards = [
+  const articles = [
     ...html.matchAll(
       /<article\b[^>]*data-case="([^"]+)"[^>]*>([\s\S]*?)<\/article>/g,
     ),
   ];
+  const overview = articles.slice(deliveries.length, deliveries.length + 3);
+  assert.deepEqual(
+    overview.map((m) => m[1]),
+    ['balance', 'audit', 'fde'],
+    lang,
+  );
+  const cards = articles.filter((m) => !overview.includes(m));
   assert.equal(cards.length, 16, lang);
+  assert.match(overview[0][2], /Microsoft Fabric/);
+  assert.match(overview[1][2], /AI Champions/);
+  assert.match(overview[2][2], /MVP/);
+  for (const [, , body] of overview) {
+    const copy = body
+      .replace(
+        /<span class="folio" aria-hidden="true">0[123] \/ 07<\/span>/,
+        '',
+      )
+      .replace(/<[^>]+>/g, ' ');
+    assert.doesNotMatch(copy, /[0-9%€]/, lang);
+  }
+  assert.deepEqual(
+    figures(
+      html.match(/<section [^>]+id="work"[^>]*>([\s\S]*?)<\/section>/)[1],
+    ).map((item) => item.value),
+    ['0 → 150', '≈50'],
+  );
   assert.deepEqual(
     cards.map((m) => m[1]),
     stories.map((b) => b.key),
@@ -181,7 +206,7 @@ async function checkBuild() {
     }
   }
   console.log(
-    'Verified three languages, 16 stories, two hackathons and local media. No daily records or internal case metrics.',
+    'Verified three languages, the Snetor assessment, 16 stories, two hackathons and local media. No daily records or internal case metrics.',
   );
 }
 

@@ -27,7 +27,7 @@ HERE = Path(__file__).parent
 CHAPTERS = ('track-record', 'work', 'side-projects', 'certifications', 'activity', 'infra')
 ENTRIES = {
     'track-record': ('consultants', 'procurement', 'mcp', 'slides', 'translation'),
-    'work': ('ai-hub', 'pim', 'pim-agents', 'freight'),
+    'work': ('balance', 'audit', 'fde', 'ai-hub', 'pim', 'pim-agents', 'freight'),
     'side-projects': ('sentinel', 'hackathon', 'engie-team', 'engie'),
     'infra': ('landing-zone', 'paved-road', 'gateway'),
 }
@@ -466,7 +466,10 @@ class Exploration(Audit):
                         require(btn.get_attribute('aria-label') == f'{i+1:02d} · {label}',
                                 f'Wrong label for {key} entry {i+1}')
                         require(btn.get_attribute('aria-pressed') == 'true', 'Selection is not announced')
-                        if key != 'side-projects':
+                        if key == 'work' and i < 3:
+                            selector = ('.comparison tbody tr', '.priority-map input', '.delivery-path li')[i]
+                            require(row.locator(selector).count() == (3,3,4)[i], 'Missing Snetor content')
+                        elif key != 'side-projects':
                             require(row.locator('.story[open]').count(), f'{key} entry {i+1} failed to expand')
                         labels.append(label)
                         require(page.evaluate('Math.abs(scrollY) < 1'), 'The whole document moved')

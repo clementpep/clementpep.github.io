@@ -533,7 +533,7 @@ const casesBySection = {
     "slides",
     "translation",
   ],
-  work: ["ai-hub", "pim", "pim-agents", "freight"],
+  work: ["balance", "audit", "fde", "ai-hub", "pim", "pim-agents", "freight"],
   "side-projects": ["sentinel", "hackathon", "engie-team", "engie"],
   infra: ["landing-zone", "paved-road", "gateway"],
 };
@@ -611,11 +611,46 @@ for (const lang of ["en", "es", "fr"]) {
           /<button class="enlarge" aria-label="([^"]+)"[^>]*><span>([^<]+)<\/span>/g,
         ),
       ];
-      assert.equal(diagrams.length, 5);
+      assert.equal(diagrams.length, 6);
       for (const [, name, caption] of diagrams)
         assert.ok(name.startsWith(caption));
     },
   );
+
+  test(lang + " links the Snetor assessment, delivery stages and teams", () => {
+    const work = sections.work;
+    const table = work.match(
+      /<table class="comparison">([\s\S]*?)<\/table>/,
+    )[1];
+    assert.equal((table.match(/<td>/g) ?? []).length, 6);
+    for (const brand of ["Entra ID", "Azure", "Microsoft Fabric"])
+      assert.ok(table.includes(brand));
+    const routes = [
+      ...work.matchAll(
+        /name="snetor-route" id="([^"]+)" value="([ABC])" aria-describedby="([^"]+)"( checked)?>/g,
+      ),
+    ];
+    assert.deepEqual(
+      routes.map((r) => r[2]),
+      ["A", "B", "C"],
+    );
+    for (const [, id, letter, note, checked] of routes) {
+      assert.ok(work.includes('<label for="' + id + '">'));
+      assert.ok(work.includes('<p id="' + note + '">'));
+      assert.equal(Boolean(checked), letter === "B");
+    }
+    const stages = work.match(/<ol class="delivery-path">([\s\S]*?)<\/ol>/)[1];
+    assert.equal((stages.match(/<li>/g) ?? []).length, 4);
+    assert.ok(stages.includes("MVP"));
+    const tools = work.match(/<ul class="cockpits">([\s\S]*?)<\/ul>/)[1];
+    assert.equal((tools.match(/<li>/g) ?? []).length, 3);
+    assert.match(tools, /AI Champions/);
+    assert.match(work, /<strong>40\+<\/strong>/);
+    assert.equal(
+      figures(work)[0].value.split(" → ").at(-1),
+      figures(page.split("<main")[0])[1].value,
+    );
+  });
 
   test(
     lang + " has three independent, labelled Azure component selectors",
@@ -685,7 +720,7 @@ for (const lang of ["en", "es", "fr"]) {
         Math.floor(parseInt(hero.figures[1].value, 10) / 50) * 50 + "+";
       const expected = {
         "track-record": ["4", "≈10"],
-        work: ["40+", "50+"],
+        work: ["0 → 150", "≈50"],
         "side-projects": [
           lang === "fr" ? "2e" : lang === "es" ? "2.º" : "2nd",
           "Top 3",
@@ -725,7 +760,7 @@ for (const lang of ["en", "es", "fr"]) {
         profile.map((stat) => stat.value),
         [
           expected["track-record"][1],
-          expected.work[0],
+          "150",
           String(podiums.length),
           String(courses.length),
           recent.total.toLocaleString(lang),

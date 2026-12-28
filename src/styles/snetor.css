@@ -1,0 +1,268 @@
+@media screen {
+  .work-print {
+    display: none;
+  }
+  #main #work .highlights {
+    margin-bottom: 0;
+  }
+  #main #work .highlights dt {
+    text-wrap: balance;
+    max-width: 22ch;
+  }
+  #main #work [data-case='balance'] {
+    padding-block: 0 clamp(12px, 3vh, 28px);
+  }
+  #main #work [data-case='balance'] .case-meta {
+    display: none;
+  }
+  #main #work [data-case='balance'] h3 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    margin: 0;
+  }
+  #main #work [data-case='balance'] .result {
+    margin: clamp(10px, 4.2cqw, 20px) 0;
+  }
+  .comparison {
+    table-layout: fixed;
+    border-collapse: collapse;
+    width: 100%;
+    text-align: left;
+  }
+  .comparison th {
+    font: 500 clamp(1.34rem, 6.3cqw, 2.2rem)/1.14 var(--serif);
+    letter-spacing: -0.027em;
+    padding-block: 2.5cqw;
+    text-align: left;
+  }
+  .comparison th:first-child {
+    width: 45%;
+    color: var(--bone-muted);
+  }
+  .comparison th + th {
+    color: var(--accent-strong);
+    font-style: italic;
+  }
+  .comparison td {
+    border-top: 1px solid var(--surface-line);
+    font: 450 clamp(0.8rem, 3.35cqw, 1.04rem)/1.36 var(--font-text);
+    padding-block: clamp(0.65rem, 3cqw, 1.12rem);
+    text-wrap: pretty;
+    vertical-align: middle;
+  }
+  .comparison td:first-child {
+    color: #b7afa4;
+    position: relative;
+    padding-right: 10cqw;
+  }
+  .comparison td:first-child::after {
+    position: absolute;
+    content: '→';
+    right: 3.9cqw;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--accent);
+    font-size: 1.04em;
+  }
+  .comparison td div {
+    display: flex;
+    align-items: center;
+    gap: 2.4cqw;
+    color: #f5eadd;
+  }
+  .comparison img {
+    width: clamp(18px, 5.2cqw, 26px);
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    flex-shrink: 0;
+  }
+  .comparison tr:first-child img {
+    background: #fffaf0;
+    border-radius: 50%;
+    padding: 2px;
+  }
+  .delivery-path,
+  .cockpits {
+    list-style: none;
+    padding: 0;
+    margin: 5cqw 0 0;
+  }
+  .delivery-path {
+    counter-reset: phase;
+    position: relative;
+  }
+  .delivery-path li {
+    position: relative;
+    padding-left: clamp(39px, 11cqw, 59px);
+    padding-bottom: clamp(10px, 2.7cqw, 19px);
+    counter-increment: phase;
+  }
+  .delivery-path li::before {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: clamp(29px, 8cqw, 40px);
+    aspect-ratio: 1;
+    display: grid;
+    place-items: center;
+    content: counter(phase, decimal-leading-zero);
+    font: italic 500 clamp(0.96rem, 3.9cqw, 1.3rem)/1 var(--serif);
+    color: var(--accent-strong);
+    border-radius: 50%;
+    border: 1px solid #efb5786e;
+    background: radial-gradient(ellipse at 29% 14%, #f3c68a2b, transparent);
+  }
+  .delivery-path li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    left: clamp(14.5px, 4cqw, 20px);
+    top: clamp(29px, 8cqw, 40px);
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(#efb5786e, #efb5782e);
+  }
+  .delivery-path li:last-child::before {
+    background: var(--accent-strong);
+    color: var(--ink);
+  }
+  .cockpits li {
+    border-top: 1px solid var(--surface-line);
+    display: flex;
+    gap: 3.4cqw;
+    padding: clamp(12px, 3.2cqw, 20px) 0;
+    align-items: start;
+  }
+  .cockpits svg {
+    width: clamp(25px, 8cqw, 42px);
+    flex-shrink: 0;
+    color: var(--accent);
+  }
+  .cockpits small {
+    font-size: clamp(0.7rem, 2.85cqw, 0.87rem);
+    color: var(--accent);
+    margin-left: 0.65rem;
+  }
+  #work :is(.cockpits, .delivery-path) strong {
+    font: 500 clamp(1.23rem, 5cqw, 1.65rem)/1.1 var(--serif);
+    letter-spacing: -0.02em;
+    color: var(--bone);
+  }
+  #work :is(.cockpits, .delivery-path) p {
+    font: 450 clamp(0.86rem, 3.29cqw, 1.03rem)/1.4 var(--font-text);
+    color: var(--bone-muted);
+    margin-top: 0.31em;
+    text-wrap: pretty;
+  }
+  #main #work .cockpits + .evidence ~ .story {
+    margin-top: 0;
+  }
+  @container (max-width:310px) {
+    .comparison td {
+      font-size: 0.77rem;
+      padding-block: 7px;
+    }
+    .comparison th {
+      font-size: 1.22rem;
+    }
+    .comparison td:first-child {
+      padding-right: 7cqw;
+    }
+    .comparison td:first-child::after {
+      right: 2cqw;
+    }
+    .comparison img {
+      display: none;
+    }
+  }
+}
+@media print {
+  #main #work .work-report,
+  #work .cockpits {
+    display: none !important;
+  }
+  #main #work .work-print {
+    display: block;
+    margin: 0.2rem 0 0.45rem;
+    font-size: 9pt;
+    line-height: 1.36;
+    color: var(--bone);
+  }
+}
+@media screen {
+  #main #work .highlights div:first-child dd::first-letter {
+    color: var(--bone-muted);
+  }
+  #main #work .highlights div:first-child dd {
+    word-spacing: -0.08em;
+  }
+  #main #work .trained {
+    font-size: clamp(0.85rem, 3.2cqw, 1.04rem);
+    color: var(--bone-muted);
+    display: flex;
+    gap: 0.56em;
+    align-items: center;
+    margin-top: 2cqw;
+  }
+  #main #work .trained strong {
+    font: 500 clamp(1.7rem, 7cqw, 2.4rem)/1.1 var(--serif);
+    color: var(--accent);
+  }
+  @media (max-width: 860px) and (orientation: portrait) {
+    #main #work .delivery-path {
+      margin-top: 3.1cqw;
+    }
+    #main #work .delivery-path li {
+      padding-bottom: 2.7cqw;
+    }
+    #main #work .delivery-path p {
+      margin-top: 0.18em;
+      line-height: 1.32;
+    }
+    #main #work .comparison td {
+      padding-block: clamp(7px, 1vh, 12px);
+    }
+    #main #work [data-case='balance'] .result {
+      margin: 1.35vh 0 0.6vh;
+    }
+  }
+  @media (max-height: 710px) and (orientation: portrait) {
+    .core-active #main > #work.section {
+      padding-top: 0.48rem;
+    }
+    #main #work .comparison :is(td, th) {
+      padding-block: 4px;
+    }
+    #main #work [data-case='balance'] .result {
+      margin-block: 6px 3px;
+    }
+  }
+  @media (max-height: 710px) and (orientation: portrait),
+    (max-height: 480px) and (orientation: landscape) {
+    #main #work .highlights div {
+      flex-direction: column-reverse;
+      align-items: start;
+      gap: 0;
+    }
+    #main #work .highlights dt {
+      margin-top: 0;
+      font-size: clamp(11px, 3.2vw, 13px);
+    }
+    #main #work [data-case='balance'] .result {
+      line-height: 1.36;
+      font-size: 0.86rem;
+    }
+    #main #work .comparison td {
+      line-height: 1.25;
+    }
+  }
+}
+@media print {
+  .trained {
+    display: none;
+  }
+}

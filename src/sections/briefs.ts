@@ -1,3 +1,4 @@
+import { overview, snetorFigures, cockpits, workSections } from './snetor.ts';
 import { azurePlan } from './azure-plan.ts';
 import { catalogueExample } from './catalogue-example.ts';
 import { catalogue, engieLink, type Lang, type Brief } from '../data/briefs.ts';
@@ -53,7 +54,13 @@ function figure(b: Brief, lang: Lang, compact: boolean) {
             'Diagrama de despliegue',
             'Schéma de déploiement',
           )
-        : text('Full diagram', 'Diagrama completo', 'Schéma complet');
+        : b.key === 'freight'
+          ? text(
+              'Freight rates by port',
+              'Fletes por puerto',
+              'Tarifs de fret par port',
+            )
+          : text('Full diagram', 'Diagrama completo', 'Schéma complet');
   const title = escape(b.title);
   const label = caption
     ? caption + ' · ' + title
@@ -88,6 +95,8 @@ export function cases(lang: Lang) {
     kind: string,
     wrapper: string,
   ) {
+    const offset = key === 'work' ? workSections.length : 0;
+    const total = items.length + offset;
     const rows = items
       .map((b, i) => {
         const isCompetition = kind === 'repo';
@@ -99,6 +108,7 @@ export function cases(lang: Lang) {
               : engieLink
           : '';
         const example = catalogueExample(b.key, lang);
+        const dashboards = b.key === 'freight' ? cockpits(lang) : '';
         const plan = kind === 'infra-case' ? azurePlan(b.key, lang) : '';
         const context =
           kind === 'track'
@@ -112,15 +122,16 @@ export function cases(lang: Lang) {
             : text('Result', 'Resultado', 'Résultat')
           : kind === 'track'
             ? text('Our work', 'Nuestro trabajo', 'Notre intervention')
-            : plan || example
+            : plan || example || dashboards
               ? text('Details', 'Detalles', 'Détails')
               : text('How it works', 'Cómo funciona', 'Fonctionnement');
         const more = `<details class="story"><summary>${summary}</summary><p>${escape(b.detail)}</p>${!isCompetition && b.stack.length ? `<p class="tech">${b.stack.join(' · ')}</p>` : ''}</details>`;
         return `<article class="${kind} feature" data-case="${b.key}" data-reveal>
-        <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + 1)} / ${two(items.length)}</span>${context}</div>
+        <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + offset + 1)} / ${two(total)}</span>${context}</div>
         <h3>${escape(b.title)}</h3><p class="result">${escape(b.result)}</p>
-        ${example}${plan}
-        ${figure(b, lang, Boolean(example || plan))}
+        ${b.key === 'ai-hub' ? `<p class="trained"><strong>40+</strong> ${text('people trained', 'personas formadas', 'personnes formées')}</p>` : ''}
+        ${example}${plan}${dashboards}
+        ${figure(b, lang, Boolean(example || plan || dashboards))}
         ${isCompetition ? `<div class="repository">${more}<a href="${source}">${i < 2 ? 'GitHub' : 'LinkedIn'} ${external}</a></div>` : more}
       </article>`;
       })
@@ -129,7 +140,7 @@ export function cases(lang: Lang) {
       <header class="section__head">
         <h2 class="eyebrow" id="${key}-title"><span class="eyebrow__index">${index}</span>${label}</h2>
         ${highlights(stats)}${intro ? `<p class="scope">${intro}</p>` : ''}
-      </header><div class="${wrapper}">${rows}</div>
+      </header><div class="${wrapper}">${offset ? overview(lang, total) : ''}${rows}</div>
     </div></section>`;
   }
   return {
@@ -165,21 +176,8 @@ export function cases(lang: Lang) {
       'work',
       '02',
       'Snetor · ' + text('Head of AI', 'Director de IA', 'Directeur IA'),
-      [
-        [
-          '40+',
-          text('people coached', 'personas formadas', 'personnes formées'),
-        ],
-        [
-          '50+',
-          text('audit sessions', 'sesiones de diagnóstico', 'sessions d’audit'),
-        ],
-      ],
-      text(
-        'I set the group’s AI strategy. I train teams to use Claude and build shared tools with them.',
-        'Defino la estrategia de IA del grupo. Formo a los equipos en el uso de Claude y desarrollo con ellos herramientas para las filiales.',
-        'Je définis la stratégie IA du groupe. Je forme les équipes à Claude et développe avec elles les outils communs aux filiales.',
-      ),
+      snetorFigures(lang),
+      '',
       platform,
       'card',
       'bento',

@@ -12,7 +12,7 @@ VISIBLE = """el=>{
   const bounds=s=>el.querySelector(s).getBoundingClientRect();
   return {
     result:Math.round(main.bottom-bounds('.result').bottom),
-    art:Math.round(main.bottom-bounds('.evidence').bottom),
+    art:Math.round(main.bottom-bounds('.evidence,.comparison,.priority-map,.delivery-path').bottom),
     title:Math.round(bounds('h3').top-main.top),
     overflow:el.scrollWidth-el.clientWidth
   };
@@ -43,7 +43,7 @@ def exercise(browser, url, folder, w, h):
           const main=document.querySelector('#main').getBoundingClientRect();
           const figures=[...el.querySelectorAll('.highlights dd')];
           const feature=el.querySelector('.feature');
-          const picture=feature.querySelector('.evidence');
+          const picture=feature.querySelector('.evidence,.comparison');
           return {
             totals:figures.map(node=>node.textContent),
             fit:figures.every(node=>{
@@ -59,7 +59,10 @@ def exercise(browser, url, folder, w, h):
           };
         }""")
         assert len(lead['totals']) == 2 and lead['fit'], (key, lead)
-        assert lead['corner'] > lead['imageCorner'] > 0, (key, lead)
+        if key == 'work':
+            assert lead['totals']==['0 → 150','≈50'], lead
+        else:
+            assert lead['corner'] > lead['imageCorner'] > 0, (key, lead)
         pieces, rows = page.locator(PIECES), page.locator(selector)
         assert pieces.count() == rows.count() == COUNTS[key], key
         for i in range(COUNTS[key]):
@@ -73,6 +76,16 @@ def exercise(browser, url, folder, w, h):
             assert name == ENTRIES[key][i], (key, i, name)
             assert item.get_attribute('data-active') is not None, name
             assert stone.get_attribute('aria-pressed') == 'true', name
+            if name in ('balance', 'audit', 'fde'):
+                settled(page)
+                data[name] = offsets = item.evaluate(VISIBLE)
+                assert offsets['overflow'] <= 1 and min(offsets['result'], offsets['title']) >= 0, name
+                if name == 'audit':
+                    for r in item.locator('.priority-map label').all():
+                        r.tap() if mobile else r.click()
+                        assert item.locator('.priority-map input:checked').get_attribute('id') == r.get_attribute('for')
+                page.screenshot(path=dest/(name+'.jpg'), quality=96)
+                continue
             images = item.locator('.evidence > img')
             assert images.count() == (2 if name == 'engie-team' else 1), name
             images.evaluate_all('images=>Promise.all(images.map(img=>img.decode()))')
