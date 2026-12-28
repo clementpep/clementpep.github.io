@@ -437,8 +437,18 @@
       font-size: 25px;
       margin-top: 5px;
     }
-    #main .cases .feature .sample {
-      padding: 12px;
+    #main #work .feature:has(.sample) {
+      padding-block: 10px;
+    }
+    #main #work .feature:has(.sample) h3 {
+      font-size: 23px;
+    }
+    #main #work .feature .sample {
+      margin-top: 7px;
+      padding: 11px;
+    }
+    #main #work .feature:has(.sample) .evidence {
+      margin-top: 3px;
     }
     #main .sample p {
       font-size: 20px;
