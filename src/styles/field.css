@@ -474,9 +474,6 @@
   .core-active[data-paused] #instruction > span:last-child {
     display: none;
   }
-  #main .annual .monthly-bars {
-    margin-inline: 2%;
-  }
   @media (min-width: 555px) and (max-width: 860px) and (orientation: portrait) {
     .opening {
       top: 71.5%;

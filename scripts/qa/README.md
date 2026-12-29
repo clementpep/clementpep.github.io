@@ -40,6 +40,14 @@ The runner uses system Chromium when available, otherwise Playwright's installed
 
 `run.py` runs all four groups by default. Supply `--preview` explicitly to exercise a production build. Without it, `run.py` uses the development origin. The shorter entry point `explore.py` runs the same capture, UX and performance checks, defaults to port 3000 and needs no development server.
 
+## GitHub calendar
+
+Run `python -B scripts/qa/skyline.py --preview http://localhost:4173 --out /tmp/skyline-review`.
+The test uses Chromium with software WebGL. It compares pixels before and after
+a manual orbit, checks daily picking on mouse and touch, and exercises the slider,
+language changes, leap days, the expanded view and WebGL loss and restoration.
+It also runs in a time zone west of UTC so an accidental local midnight changes the expected day.
+
 ## Sound and gesture checks
 
 Run `python -B scripts/qa/audio.py --preview http://localhost:4173` against the

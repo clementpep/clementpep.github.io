@@ -488,7 +488,6 @@ test("leaving fades out and re-entry after fading or reset starts locally", () =
 
 import { renderBody } from "../src/sections/render.ts";
 import { catalogue } from "../src/data/briefs.ts";
-import { monthlyTotals } from "../src/sections/aggregate.ts";
 import { buildRange } from "../src/data/activity.ts";
 import { checkSelection, figures } from "./check-selection.mjs";
 
@@ -784,7 +783,7 @@ for (const lang of ["en", "es", "fr"]) {
         "Claude Code 101",
         "Claude Code in Action",
       ]);
-      const recent = monthlyTotals().find((r) => r.id === "last");
+      const recent = buildRange("last");
       const profile = figures(page.split("<main")[0]);
       assert.deepEqual(
         profile.map((stat) => stat.value),
@@ -802,7 +801,7 @@ for (const lang of ["en", "es", "fr"]) {
   );
 }
 
-test("the selection gate rejects archived content and daily activity in all three languages", () => {
+test("the selection gate rejects archived content and unrelated ISO dates in all three languages", () => {
   for (const lang of ["en", "es", "fr"]) {
     const page = renderBody(lang);
     for (const term of [
@@ -833,35 +832,28 @@ test("the selection gate rejects archived content and daily activity in all thre
   }
 });
 
-test("activity contains completed months only, correctly aggregated", () => {
-  for (const { id, period, total } of monthlyTotals()) {
-    const data = new Map();
-    for (const { date, count } of buildRange(id).days) {
-      const month = date.slice(0, 7);
-      data.set(month, (data.get(month) ?? 0) + count);
-    }
-    assert.ok(period.length > 0 && period.length <= 12);
-    if (id === "last") assert.equal(period.length, 12);
-    for (const { date, count } of period) {
-      const key = date.toISOString().slice(0, 7);
-      const month = buildRange(String(date.getUTCFullYear())).days.filter((d) =>
-        d.date.startsWith(key),
-      );
-      assert.equal(
-        month.length,
-        new Date(
-          Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0),
-        ).getUTCDate(),
-      );
-      assert.equal(
-        count,
-        month.reduce((n, d) => n + d.count, 0),
-      );
-      if (id !== "last") assert.equal(count, data.get(key));
-    }
+test("the public daily chart and profile use the same rolling year", () => {
+  const range = buildRange("last");
+  for (const lang of ["en", "es", "fr"]) {
+    const page = renderBody(lang);
+    const chart = page.split('id="activity"')[1].split("</section>")[0];
+    assert.equal(chart.match(/<rect x="/g).length, range.days.length);
+    assert.ok(!chart.includes("monthly-bars"));
+    const [_, start, list] = chart.match(
+      /data-range="last" data-start="(\d+)" data-counts="([0-9,]+)"/,
+    );
+    assert.equal(Number(start), Date.parse(range.days[0].date));
+    assert.deepEqual(
+      list.split(",").map(Number),
+      range.days.map((d) => d.count),
+    );
     assert.equal(
-      total,
-      period.reduce((n, m) => n + m.count, 0),
+      chart.match(/data-stat="total">([^<]+)</)[1].replace(/\D/g, ""),
+      String(range.total),
+    );
+    assert.equal(
+      chart.match(/<input type="range".*?max="(\d+)"/)[1],
+      String(range.days.length - 1),
     );
   }
 });

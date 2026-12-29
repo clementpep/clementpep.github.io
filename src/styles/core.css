@@ -871,22 +871,13 @@
     width: 0.65rem;
     height: 0.65rem;
   }
-  .activity__stage {
-    /* Keep the calendar inside the reader even when its minimum height wins over the aspect ratio. */
-    width: 100%;
-    border: 1px solid var(--line);
-    background: linear-gradient(180deg, var(--ink-raised), #080a0b);
-    --bone-muted: #c6c1ba;
-    --bone-dim: var(--bone-muted);
-  }
   .activity__ranges {
     border: 0;
     background: none;
     padding: 0;
     gap: 0.9rem;
   }
-  .activity__ranges button,
-  .activity__hint button {
+  .activity__ranges button {
     min-height: 44px;
     padding: 0 0.2rem;
     color: var(--bone-muted);
@@ -896,15 +887,6 @@
     background: none;
     color: var(--accent);
     box-shadow: inset 0 -1px var(--accent);
-  }
-  .activity__bar {
-    gap: 0.5rem;
-  }
-  .activity__stage:not([data-live]) .activity__poster {
-    justify-items: safe center;
-  }
-  .activity .activity__stage:not([data-live]) .activity__canvas {
-    pointer-events: none;
   }
   .contact__links {
     margin: 0;

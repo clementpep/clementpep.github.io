@@ -89,9 +89,6 @@ export function installLanguages() {
         n.getAttribute('data-case'),
       ),
     );
-    const range = document.querySelector<HTMLElement>(
-      '[data-range][aria-pressed=true]',
-    )?.dataset.range;
     document.documentElement.lang = next;
     for (const selector of [
       '#top > .shell',
@@ -152,10 +149,6 @@ export function installLanguages() {
     updateLinks();
     const activity = document.querySelector<HTMLElement>('#activity')!;
     mountActivity(activity);
-    if (range)
-      activity
-        .querySelector<HTMLButtonElement>('[data-range="' + range + '"]')
-        ?.click();
     document.dispatchEvent(new Event('portfolio:language'));
     const restored =
       reader.querySelector<HTMLElement>('.feature[data-active]') ??

@@ -170,6 +170,9 @@ def exercise(browser, url, folder, w, h):
     assert len(options) >= 2
     for option in options:
         option.press('Enter')
+        assert option.get_attribute('aria-pressed') == 'true'
+        counts = option.get_attribute('data-counts').split(',')
+        assert int(page.locator('#daily-chart input').get_attribute('max')) == len(counts) - 1
         assert page.locator('#activity .annual:visible').get_attribute('id') == option.get_attribute('aria-controls')
     assert not issues, issues
     page.close()

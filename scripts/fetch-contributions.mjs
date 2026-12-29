@@ -1,24 +1,12 @@
 /**
- * Pulls the public contribution calendar and writes src/data/contributions.ts.
- *
- * Only dates and daily counts are kept: the same numbers anyone sees on the
- * GitHub profile. Private work shows up there as counts, never as repository
- * names, so nothing written here can name a private repository.
- *
- * Token: GITHUB_TOKEN in CI, `gh auth token` locally. If the fetch fails the
- * committed snapshot stays in place and the build carries on with it.
+ * Pull the same dates and daily counts exposed by the GitHub profile.
+ * No repository names or contribution details are requested. A failed
+ * refresh leaves the previous complete snapshot in place.
  */
 
-import { execSync } from 'node:child_process';
-import { writeFile } from 'node:fs/promises';
-import { dirname, resolve } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-
-const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const out = resolve(root, 'src/data/contributions.ts');
-const login = process.env.GH_LOGIN ?? 'clementpep';
-
-const token = process.env.GITHUB_TOKEN || execSync('gh auth token', { encoding: 'utf8' }).trim();
 
 const QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
@@ -29,57 +17,106 @@ const QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   }
 }`;
 
-async function graphql(variables) {
+async function graphql(token, variables) {
   const res = await fetch('https://api.github.com/graphql', {
     method: 'POST',
-    headers: { authorization: `bearer ${token}`, 'content-type': 'application/json' },
+    headers: {
+      authorization: `bearer ${token}`,
+      'content-type': 'application/json',
+    },
     body: JSON.stringify({ query: QUERY, variables }),
+    signal: AbortSignal.timeout(30000),
   });
   const body = await res.json();
-  if (!res.ok || body.errors) throw new Error(JSON.stringify(body.errors ?? body));
+  if (!res.ok || body.errors || !body.data?.user) {
+    throw new Error(`GitHub contribution query failed (HTTP ${res.status})`);
+  }
   return body.data.user;
 }
 
-const now = new Date();
-const thisYear = now.getUTCFullYear();
-const head = await graphql({
-  login,
-  from: new Date(Date.UTC(thisYear, 0, 1)).toISOString(),
-  to: now.toISOString(),
-});
-const firstYear = new Date(head.createdAt).getUTCFullYear();
+// The API caps a collection at one calendar year. Use the same UTC cutoff
+// for every request, even when the refresh runs across midnight.
+export async function collectCalendar(login, now, query) {
+  const thisYear = now.getUTCFullYear();
+  const generatedAt = now.toISOString();
+  const cutoff = generatedAt.slice(0, 10);
+  const readYear = (year) =>
+    query({
+      login,
+      from: new Date(Date.UTC(year, 0, 1)).toISOString(),
+      to:
+        year === thisYear
+          ? generatedAt
+          : new Date(Date.UTC(year, 11, 31, 23, 59, 59)).toISOString(),
+    });
+  const head = await readYear(thisYear);
+  const firstYear = new Date(head.createdAt).getUTCFullYear();
+  if (!Number.isInteger(firstYear) || firstYear > thisYear)
+    throw new Error('Invalid account creation date');
+  const start = `${firstYear}-01-01`;
+  const counts = [];
+  for (let year = firstYear; year <= thisYear; year++) {
+    const user = year === thisYear ? head : await readYear(year);
+    const byDate = new Map();
+    for (const week of user.contributionsCollection.contributionCalendar
+      .weeks) {
+      for (const { date, contributionCount } of week.contributionDays) {
+        // Ignore partial-week padding outside the requested interval.
+        if (!date.startsWith(`${year}-`) || date > cutoff) continue;
+        if (byDate.has(date))
+          throw new Error(`Duplicate contribution day ${date}`);
+        byDate.set(date, contributionCount);
+      }
+    }
 
-const byDate = new Map();
-// A collection spans at most one year, so walk the account year by year.
-for (let year = firstYear; year <= thisYear; year++) {
-  const user = await graphql({
-    login,
-    from: new Date(Date.UTC(year, 0, 1)).toISOString(),
-    to: (year === thisYear ? now : new Date(Date.UTC(year, 11, 31, 23, 59, 59))).toISOString(),
-  });
-  for (const week of user.contributionsCollection.contributionCalendar.weeks) {
-    for (const day of week.contributionDays) byDate.set(day.date, day.contributionCount);
+    // A missing value is not a day with zero activity. Never publish a gap
+    // or let the next value slide into the wrong calendar cell.
+    const end = year === thisYear ? now.getTime() : Date.UTC(year, 11, 31);
+    for (let t = Date.UTC(year, 0, 1); t <= end; t += 86_400_000) {
+      const date = new Date(t).toISOString().slice(0, 10);
+      const n = byDate.get(date);
+      if (!Number.isSafeInteger(n) || n < 0)
+        throw new Error(`Missing or invalid contribution count on ${date}`);
+      counts.push(n);
+    }
   }
+  return { generatedAt, start, counts };
 }
 
-const dates = [...byDate.keys()].sort();
-const start = dates[0];
-const end = dates.at(-1);
-const counts = [];
-for (let t = Date.parse(`${start}T00:00:00Z`); t <= Date.parse(`${end}T00:00:00Z`); t += 86_400_000) {
-  counts.push(byDate.get(new Date(t).toISOString().slice(0, 10)) ?? 0);
-}
-
-const source = `// Generated by scripts/fetch-contributions.mjs — do not edit by hand.
+export function snapshotSource(login, { generatedAt, start, counts }) {
+  if (!/^[a-z0-9-]+$/i.test(login)) throw new Error('Invalid GitHub login');
+  return `// Generated by scripts/fetch-contributions.mjs — do not edit by hand.
 // Public contribution calendar of ${login}: one count per day from \`start\`.
 
 export const contributions = {
-  generatedAt: '${now.toISOString()}',
+  generatedAt: '${generatedAt}',
   start: '${start}',
   counts: [${counts.join(',')}],
 } as const;
 `;
+}
 
-await writeFile(out, source, 'utf8');
-const total = counts.reduce((a, b) => a + b, 0);
-console.log(`contributions: ${counts.length} days from ${start} to ${end}, ${total} in total`);
+if (import.meta.main) {
+  const login = process.env.GH_LOGIN ?? 'clementpep';
+  const token =
+    process.env.GITHUB_TOKEN ||
+    execFileSync('gh', ['auth', 'token'], { encoding: 'utf8' }).trim();
+  const snapshot = await collectCalendar(login, new Date(), (params) =>
+    graphql(token, params),
+  );
+  const out = fileURLToPath(
+    new URL('../src/data/contributions.ts', import.meta.url),
+  );
+  const temp = `${out}.${process.pid}.tmp`;
+  try {
+    await writeFile(temp, snapshotSource(login, snapshot), 'utf8');
+    await rename(temp, out);
+  } finally {
+    await rm(temp, { force: true });
+  }
+  const { counts, start, generatedAt } = snapshot;
+  const total = counts.reduce((a, b) => a + b, 0);
+  console.log(
+    `contributions: ${counts.length} days from ${start} to ${generatedAt.slice(0, 10)}, ${total} in total`,
+  );
+}

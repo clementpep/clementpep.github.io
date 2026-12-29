@@ -71,6 +71,18 @@ def exercise(browser, path, w, h):
             flush=True,
         )
         p.locator("#back").click()
+        p.locator("[data-chapter=activity]").click()
+        p.wait_for_selector(".activity__stage[data-live] canvas[data-yaw]")
+        day = p.locator("#daily-chart input")
+        assert day.get_attribute("max") == "364"
+        day.press("Home")
+        day.press("ArrowRight")
+        assert day.input_value() == "1"
+        p.locator("[data-expand]").click()
+        p.wait_for_selector("dialog.sky-space[open] canvas[data-yaw]")
+        p.keyboard.press("Escape")
+        p.locator(".sky-space[open]").wait_for(state="detached")
+        p.locator("#back").click()
         p.locator("[data-chapter=side-projects]").click()
         p.locator("#side-projects .enlarge").first.click()
         p.locator("#viewer img").evaluate("el=>el.decode()")

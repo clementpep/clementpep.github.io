@@ -1,7 +1,8 @@
 import { projectStat } from './wavestone.ts';
 import { cases, escape, external, azureCount } from './briefs.ts';
 import { licenceStat } from './snetor.ts';
-import { activitySummary, monthlyTotals } from './aggregate.ts';
+import { activitySummary } from './activity.ts';
+import { buildRange } from '../data/activity.ts';
 import { achievements } from './achievements.ts';
 import { credentials, meta } from '../data/content.ts';
 import type { Lang } from '../data/briefs.ts';
@@ -43,7 +44,7 @@ const certificateCount = issuers.reduce(
 function renderProfile(lang: Lang) {
   const es = lang === 'es',
     fr = lang === 'fr';
-  const recent = monthlyTotals().find((r) => r.id === 'last')!;
+  const recent = buildRange('last');
   const stats = [
     projectStat(lang),
     licenceStat(lang),

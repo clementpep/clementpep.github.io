@@ -238,15 +238,15 @@ def tour(browser, root, out, w, h, start):
     activate(period, mode)
     change(other)
     assert period.get_attribute("aria-pressed") == "true"
-    assert loc("#period-2025").is_visible()
-    slider = loc("#period-2025 input")
+    assert loc("#daily-chart").is_visible()
+    slider = loc("#daily-chart input")
     slider.press("Home")
     slider.press("ArrowRight")
     assert slider.input_value() == "1"
-    assert loc("#period-2025 li").nth(1).get_attribute("data-point") is not None
-    assert slider.get_attribute("aria-valuetext") == loc("#period-2025 li").nth(
-        1
-    ).get_attribute("title")
+    assert slider.get_attribute("aria-valuetext") == loc(
+        "#daily-chart .activity__poster rect title"
+    ).nth(1).text_content()
+    assert "2025" in loc(".day-reading").inner_text()
     picture("activity-" + other)
     result["activity"] = slider.get_attribute("aria-valuetext")
     page.go_back()

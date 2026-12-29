@@ -2,9 +2,6 @@
  * Design tokens, on the Snetor charter: Snetor green #007D36, navy #152B47,
  * emerald #168C74, pastel green #8CCAAE, Raleway. Light ground, navy text,
  * green spent on figures, state and links.
- *
- * One exception, on purpose: the activity map keeps GitHub's own greens on a
- * navy stage, so the calendar reads as the calendar people know.
  */
 
 :root {
@@ -34,13 +31,6 @@
 
   /* Logo tile */
   --tile: #ffffff;
-
-  /* Contribution ramp: GitHub's own dark-theme greens, activity map only. */
-  --gh-0: #1d3250;
-  --gh-1: #0e4429;
-  --gh-2: #006d32;
-  --gh-3: #26a641;
-  --gh-4: #39d353;
 
   /* Type */
   --font-text: 'Raleway Variable', Raleway, 'Segoe UI', Arial, sans-serif;

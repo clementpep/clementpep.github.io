@@ -1,11 +1,28 @@
-# clementpep.github.io
+# The Cognitive Core
 
-Personal site — [clementpep.github.io](https://clementpep.github.io).
+Clément Peponnet · Head of AI at Snetor · Forward Deployed Engineer
+
+[Portfolio](https://clementpep.github.io/) · [Français](https://clementpep.github.io/fr/) · [Español](https://clementpep.github.io/es/) · [GitHub profile](https://github.com/clementpep)
+
+[![Daily contributions in the last 365 days. Open the interactive 3D calendar.](https://raw.githubusercontent.com/clementpep/clementpep/main/assets/generated/skyline-dark.svg)](https://clementpep.github.io/#activity)
+
+### [Open the contribution map](https://clementpep.github.io/#activity)
+
+Each column is a day. Weeks begin on Sunday. The first view highlights the busiest day in the last 365 days. Select a year to see it from January onward, including inactive days.
+
+| Action | Controls |
+| --- | --- |
+| Turn or tilt the map | Drag with a mouse or finger. With the timeline focused, hold Shift and use the arrow keys. |
+| Read a day | Hover, tap or click a column. Use the timeline, its arrows, Home or End to reach days behind taller columns. |
+| Look closer | Expand the chart, pinch or use Ctrl and the wheel. |
+| Return | Reset the camera with the circular arrow or a double click. Escape closes the expanded view. |
+
+This repository contains the interactive map. The [profile README](https://github.com/clementpep/clementpep) displays a nightly rendered SVG that links here. The two workflows refresh independently, so their most recent counts can differ while work is in progress.
 
 ## How it is put together
 
 `src/data/briefs.ts` defines the illustrated selection. `scripts/prerender.mjs` imports the rendering modules
-under Node's native TypeScript stripping and writes `index.html` in English, `es/index.html` in Spanish and `fr/index.html` in French. All three stay readable with scripting disabled. JavaScript drives the interactive sculpture, chapter reader and monthly charts.
+under Node's native TypeScript stripping and writes `index.html` in English, `es/index.html` in Spanish and `fr/index.html` in French. All three stay readable with scripting disabled. JavaScript drives the interactive sculpture, chapter reader and daily calendar.
 
 The crystal is the entry point. Move the pointer across the loose strands to
 bend them and tilt the nearby stones. Reduced motion and Pause disable that response.
@@ -26,7 +43,7 @@ remembers the choice when local storage is available. The score continues
 through language changes, softens during reading and pauses in hidden tabs.
 
 Six orbiting stones open the chapters. The centre opens a profile with one figure from each chapter.
-Switch languages with EN, ES and FR in the top right. A single WebGL scene keeps the current view, zoom and selection.
+Switch languages with EN, ES and FR in the top right. The current view, zoom and selection survive a language change.
 The expanded images also have a language switch. Each URL can be shared or printed as a three-page CV.
 
 | Destination | Permanent fragment | Content |
@@ -35,7 +52,7 @@ The expanded images also have a language switch. Each URL can be shared or print
 | Snetor | `#work` | Before and after, AI audit, delivery process, AI Hub, product catalogue, autonomous agents, finance, logistics and freight |
 | Hackathons | `#side-projects` | Gradio award, project diagram, Microsoft × ENGIE photos and ServiceNow RAG |
 | Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
-| GitHub | `#activity` | Monthly contributions, public repositories and badges |
+| GitHub | `#activity` | 3D daily calendar, public repositories and badges |
 | Azure | `#infra` | Infrastructure, deployment and model access |
 | Profile | `#profile` | Portrait, AI leadership, Forward Deployed Engineer work, contact and combined figures |
 
@@ -51,12 +68,24 @@ The two catalogue examples use fictional data. Open the diagrams below them
 to inspect the architecture. On the Azure plans, select a component or use
 the arrow keys to see its role. This works even with scripting disabled.
 
-Explore the GitHub chart by mouse, touch or arrow keys. The month turns
-the sculpture and the contribution count controls the light relative to
-the busiest month in the selected period. Pause and reduced motion keep
-the chart usable with the sculpture at rest. Activity totals are computed
-at build time. The public repository and badge counts are a snapshot, maintained in
-`src/sections/achievements.ts`.
+### Calendar rendering
+
+The build reads the public calendar once. The profile total, the date range buttons
+and the static grid use the same snapshot. The browser only receives the start
+of each period and its sequence of daily counts, together with the accessible
+SVG for the rolling year. The full calendar remains available offline.
+
+Entering the activity section loads a small WebGL2 renderer. It draws the
+columns in one instanced pass, using an orthographic camera that fits the
+current silhouette. Ray picking uses the heights of the last displayed frame.
+The height follows the square root of the daily count relative to the maximum.
+The four nonzero colours follow quartiles across active days. The text always
+gives the exact count. The renderer rests between interactions after the opening wave.
+
+With reduced motion or Pause, manual orbit and inspection remain available.
+If WebGL fails, the same dates are available in a flat calendar. Without scripts,
+each square has a dated title. The public repository and badge counts are maintained
+in `src/sections/achievements.ts`.
 
 See the [QA guide](scripts/qa/README.md) to reproduce the interaction and performance checks.
 
@@ -70,8 +99,8 @@ See the [QA guide](scripts/qa/README.md) to reproduce the interaction and perfor
 | `public/audio/` | Original piano loop and one indexed file of stone and wire sounds. |
 | `scripts/blender/` | Blender motion layout and track exporter. See its README. |
 | `scripts/qa/` | Browser regression checks, capture and profiling. |
-| `src/activity/` | Period controls. Earlier daily views remain outside the bundle. |
-| `src/data/activity.ts` | Build-time input for the monthly aggregates in `src/sections/aggregate.ts`. |
+| `src/activity/` | Lazy WebGL calendar, camera, daily controls and flat SVG. |
+| `src/data/activity.ts` | Daily statistics and rolling window used by `src/sections/activity.ts`. |
 | `src/data/contributions.ts` | Generated snapshot of the public contribution calendar. |
 | `src/styles/` | Tokens, base, sections, print. |
 | `scripts/prerender.mjs` | Writes all three static pages. |
@@ -87,9 +116,7 @@ tenant identifiers, resource names, vendor quotes under NDA, colleague names and
 security findings. `npm run build` fails if any of those patterns reach `dist/`.
 
 `scripts/check-selection.mjs` checks the final case order, media inventory, diagram labels,
-repository links and forbidden content in the shipped HTML and JavaScript. No daily
-contributions or raw audit coordinates are sent to the browser. Review the rendered
-images separately whenever the source art changes.
+repository links and forbidden content in the shipped HTML and JavaScript. The daily counts are validated against the public calendar. No private repository names, commit details or audit coordinates are included. Review rendered images whenever the source art changes.
 
 The four [Wavestone client marks](scripts/illustrations/wavestone.md) appear together
 in the consulting header. The individual projects stay anonymous. The publishing
@@ -113,7 +140,7 @@ npm run preview  # serve the built site
 
 Pushing to `main` runs `.github/workflows/deploy.yml`, which builds and publishes to
 GitHub Pages. It also runs nightly, refreshing the contribution snapshot first so the
-activity section reflects completed months. The committed snapshot is used if the fetch fails. A failing confidentiality gate blocks the deploy.
+calendar includes the day of the latest successful fetch. A missing day aborts the refresh and preserves the committed snapshot. A failing confidentiality gate blocks the deploy.
 
 ## Offline review
 

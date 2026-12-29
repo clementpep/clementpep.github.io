@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import { catalogue, engieLink } from '../src/data/briefs.ts';
 import { escape } from '../src/sections/briefs.ts';
+import { buildRange, rangeIds } from '../src/data/activity.ts';
 import { renderBody } from '../src/sections/render.ts';
 
 const dist = new URL('../dist/', import.meta.url);
@@ -162,6 +163,26 @@ export function checkSelection(html, lang) {
     [sentinel, sentinel + '#readme'],
     lang,
   );
+  // The GitHub exception is limited to the public day grid. Do not
+  // publish commit contents, repositories or dates in company narratives.
+  const calendars = [
+    ...html.matchAll(
+      /data-range="([^"]+)" data-start="(\d+)" data-counts="([0-9,]+)"/g,
+    ),
+  ];
+  assert.deepEqual(
+    calendars.map((c) => c[1]),
+    rangeIds().map((r) => r.id),
+    lang,
+  );
+  for (const [, id, start, counts] of calendars) {
+    const { days } = buildRange(id);
+    assert.equal(Number(start), Date.parse(days[0].date));
+    assert.deepEqual(
+      counts.split(',').map(Number),
+      days.map((d) => d.count),
+    );
+  }
   const badges = [...html.matchAll(/src="\/badges\/([^"]+\.png)"/g)].map(
     (m) => m[1],
   );
@@ -228,7 +249,7 @@ async function checkBuild() {
     }
   }
   console.log(
-    'Verified three languages, the Snetor assessment, 16 stories, two hackathons and local media. Only the approved purchasing comparison and aggregate figures.',
+    'Verified three languages, the Snetor assessment, 16 stories, two hackathons and local media. Daily GitHub counts match the public snapshot. Company figures remain limited to the approved set.',
   );
 }
 

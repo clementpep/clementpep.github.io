@@ -1,258 +1,505 @@
 @media screen {
   #activity .activity {
     container-type: inline-size;
+    font-variant-numeric: lining-nums;
+    width: 100%;
+  }
+  #activity [hidden] {
+    display: none !important;
   }
   #activity .activity__ranges {
-    gap: clamp(0.24rem, 3cqw, 1.5rem);
-    font-variant-numeric: lining-nums;
+    display: flex;
+    align-items: center;
+    gap: clamp(0px, 1.3cqw, 14px);
+    margin-bottom: clamp(6px, 2cqw, 12px);
   }
   #activity .activity__ranges button {
     min-width: 44px;
-    font: 520 clamp(0.79rem, 3.8cqw, 0.97rem)/1.2 var(--font-text);
+    font: 520 clamp(0.75rem, 3.25cqw, 1rem)/1.2 var(--font-text);
     letter-spacing: 0;
+    padding-inline: clamp(4px, 2.1cqw, 16px);
+    flex-shrink: 0;
+    font-variant-numeric: lining-nums;
   }
   html:not(.js) #activity .activity__ranges {
     display: none;
   }
   #main #activity .annual {
     background:
-      radial-gradient(ellipse 75% 65% at 85% 70%, #cb722414, transparent),
+      radial-gradient(ellipse 75% 55% at 63% 55%, #c47b3920, transparent),
       linear-gradient(140deg, #171b1d, #0d1316 95%);
+    padding: clamp(14px, 4cqw, 29px) clamp(13px, 3.8cqw, 30px) 12px;
+    color: var(--bone-muted);
+    width: 100%;
   }
   .annual figcaption {
+    position: relative;
     display: flex;
     align-items: center;
-    gap: clamp(0.8rem, 4cqw, 1.8rem);
-    line-height: 1.42;
-    margin-block: 0 clamp(1.45rem, 5.85cqw, 2.8rem);
+    justify-content: space-between;
     color: var(--bone-muted);
-    font-size: clamp(0.8rem, 3.7cqw, 1.08rem);
+    line-height: 1.35;
+    font-size: clamp(0.82rem, 3.4cqw, 1.18rem);
+    margin: 0;
+  }
+  .sky-total {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
     font-variant-numeric: lining-nums;
   }
-  .annual figcaption strong {
+  .sky-total strong {
     color: var(--accent-strong);
-    font: 500 clamp(2.6rem, 14cqw, 5.6rem)/1 var(--serif);
-    letter-spacing: -0.04em;
+    font: 500 clamp(2.15rem, 11cqw, 4rem)/1 var(--serif);
+    letter-spacing: -0.035em;
     font-variant-numeric: lining-nums;
   }
-  .monthly-bars {
-    --edge: min(4.5cqw, 36px);
-    --turn: -32deg;
-    position: relative;
-    height: clamp(6.5rem, 31cqw, 15rem);
-    margin-bottom: clamp(1.4rem, 6.5cqw, 3rem);
-    background:
-      repeating-linear-gradient(
-        to top,
-        #e6ac721c 0 1px,
-        transparent 1px 33.333%
-      ),
-      linear-gradient(0deg, #ea6f1713, transparent);
-    border-top: 1px solid #e6ac721c;
-  }
-  .monthly-bars::before {
-    content: '';
-    position: absolute;
-    inset: auto -1% -10%;
-    height: 28%;
-    mask-image: radial-gradient(ellipse at 50% 50%, #0009 25%, transparent 76%);
-    background:
-      repeating-linear-gradient(24deg, #ffe6bc38 0 1px, transparent 1px 2.4cqw),
-      repeating-linear-gradient(
-        -30deg,
-        #ffe6bc29 0 1px,
-        transparent 1px 2.4cqw
-      ),
-      radial-gradient(ellipse at 70% 50%, #b86e34, transparent);
-  }
-  .monthly-bars ol {
-    display: flex;
-    width: 100%;
-    height: 100%;
-    padding: 0;
-  }
-  .monthly-bars li {
-    position: relative;
-    flex: 1;
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    /* Shared vanishing point, relative to each column's local origin. */
-    perspective: 238cqw;
-    perspective-origin: calc((var(--slots) * 0.5 - var(--col)) * 100%) -100%;
-  }
-  .monthly-bars small {
-    position: absolute;
-    top: 100%;
-    padding-top: 2.65cqw;
+  .sky-stats {
     color: var(--bone-muted);
-    font-size: clamp(0.6rem, 3.15cqw, 0.9rem);
-    line-height: 1.3;
+    font-size: clamp(0.75rem, 3cqw, 1rem);
+    margin-top: 0.4em;
   }
-  .monthly-bars li::before {
-    content: '';
-    position: absolute;
-    bottom: -6%;
-    width: 130%;
-    height: 12%;
-    background: radial-gradient(ellipse, #0d0803 10%, transparent 72%);
+  .sky-actions,
+  .sky-tools,
+  .sky-scrub {
+    display: flex;
+    align-items: center;
   }
-  .prism {
+  .sky-tools {
+    margin-right: -5px;
+  }
+  #activity .annual button {
+    color: var(--accent-strong);
+    border: 0;
+    border-radius: 50%;
+    cursor: pointer;
+    background: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+  }
+  #activity .annual button:is(:hover, :focus-visible) {
+    background: #f1c99a17;
+  }
+  #activity .annual button[aria-disabled='true'] {
+    opacity: 0.33;
+    cursor: default;
+  }
+  .annual [data-expand] svg + svg,
+  .sky-space .annual [data-expand] svg:first-child {
+    display: none;
+  }
+  .sky-space .annual [data-expand] svg + svg {
+    display: block;
+  }
+  #activity .activity__stage {
     position: relative;
-    width: var(--edge);
-    transform-origin: 50% 100%;
-    transform-style: preserve-3d;
-    transform: rotateX(-11deg) rotateY(var(--turn));
+    height: clamp(138px, 46cqw, 468px);
+    margin: clamp(4px, 1.4cqw, 14px) -2cqw 0;
+    overflow: hidden;
+    isolation: isolate;
   }
-  .prism i {
+  .activity__canvas,
+  .activity__poster,
+  .activity__months {
     position: absolute;
     inset: 0;
-    backface-visibility: hidden;
-    box-shadow: inset 0 0 0 0.65px #ffe4bb88;
-  }
-  .prism i:nth-child(1) {
-    transform: translateZ(calc(var(--edge) * 0.5));
-    background:
-      linear-gradient(
-        105deg,
-        transparent 23%,
-        #fff8df4f 23.5%,
-        transparent 38%
-      ),
-      linear-gradient(
-        132deg,
-        transparent 74%,
-        #ffdc9140 74.4%,
-        transparent 88%
-      ),
-      linear-gradient(90deg, #ffe7b368, transparent 11% 74%, #ffcf7854),
-      linear-gradient(#ffd096 0%, #c37038da 22%, #79361682 77%, #fd8d3f);
-  }
-  .prism i:nth-child(2) {
-    transform: rotateY(90deg) translateZ(calc(var(--edge) * 0.5));
-    background:
-      linear-gradient(52deg, transparent 24%, #ffa56535 24.6%, transparent 68%),
-      linear-gradient(90deg, #190d0899, transparent 80%, #ffac6270),
-      linear-gradient(#cb753b, #5c291abf 42%, #4b1f13bf 75%, #a65823);
-  }
-  .prism i:nth-child(3) {
-    height: var(--edge);
-    transform-origin: center top;
-    transform: rotateX(90deg) translateY(-50%);
-    background: linear-gradient(
-      130deg,
-      #fff1ce 0%,
-      #ffb162 46%,
-      #ffdc99 47%,
-      #fff5d5 100%
-    );
-    box-shadow:
-      0 0 1.6cqw #ffb05179,
-      inset 0 0 0 1px #ffefd7dc;
-  }
-  .monthly-bars input {
-    position: absolute;
-    appearance: none;
-    inset: 0 0 auto;
-    cursor: crosshair;
-    touch-action: pan-y pinch-zoom;
-    background: transparent;
-    height: calc(100% + 6cqw);
     width: 100%;
-    padding: 0;
-    margin: 0;
-    border: none;
+    height: 100%;
   }
-  .monthly-bars input::-webkit-slider-thumb {
-    appearance: none;
-    height: 1px;
-    width: calc(100% / var(--slots));
-    background: transparent;
+  .activity__canvas {
+    visibility: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
   }
-  .monthly-bars input::-moz-range-thumb {
-    height: 1px;
-    width: calc(100% / var(--slots));
-    background: transparent;
-    border: 0;
+  .activity__stage[data-live] .activity__canvas {
+    visibility: visible;
   }
-  .monthly-bars input:focus-visible {
-    outline-offset: 0;
+  .activity__stage[data-live] .activity__poster {
+    display: none;
   }
-  .monthly-bars [data-point] small {
-    font-weight: 650;
-    color: var(--accent-strong);
+  .activity__poster {
+    display: grid;
+    place-items: center;
+    padding: 1% 2%;
   }
-  .monthly-bars [data-point]::before {
-    background: radial-gradient(ellipse, #ffae67, transparent 70%);
+  .activity__poster svg {
+    width: 100%;
+    height: auto;
+    max-height: 100%;
   }
-  .monthly-bars [data-point] .prism i {
-    filter: brightness(1.33) saturate(1.22);
+  .activity__poster .lvl-0 {
+    fill: var(--gh-0);
   }
-  .monthly-bars [data-point] .prism i:first-child {
-    box-shadow:
-      inset 0 0 1.5cqw #fff5cd,
-      0 0 1.75cqw #ff974ae6;
+  .activity__poster .lvl-1 {
+    fill: var(--gh-1);
   }
-  .month-reading {
-    position: absolute;
-    bottom: calc(100% + 1.05cqw);
-    left: clamp(0%, calc(var(--pos) * 100% - 5em), 100% - 10em);
-    width: 10em;
-    text-align: center;
-    font-variant-numeric: lining-nums;
-    color: #ffe4bc;
-    font-size: clamp(0.75rem, 3.8cqw, 1rem);
-    line-height: 1.2;
-    opacity: 0;
+  .activity__poster .lvl-2 {
+    fill: var(--gh-2);
+  }
+  .activity__poster .lvl-3 {
+    fill: var(--gh-3);
+  }
+  .activity__poster .lvl-4 {
+    fill: var(--gh-4);
+  }
+  .activity__poster rect:is(:hover, [data-point]) {
+    stroke: #fff9de;
+    stroke-width: 2.5;
+    cursor: pointer;
+  }
+  .activity__months {
     pointer-events: none;
   }
-  [data-inspecting] .month-reading {
-    opacity: 1;
+  .activity__months span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-size: clamp(0.63rem, 2.35cqw, 0.87rem);
+    font-weight: 500;
+    line-height: 1;
+    color: #c6b8a9;
+    translate: -50% 2px;
+    white-space: nowrap;
   }
-  @media (prefers-reduced-motion: no-preference) {
-    html:not([data-paused]) .monthly-bars[data-inspecting] {
-      --turn: calc(-20deg - 31deg * var(--pos));
-    }
-    html:not([data-paused]) .prism {
-      transition: transform 360ms ease;
-    }
+  [data-pin] {
+    pointer-events: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    translate: -50% -50%;
+    width: clamp(6px, 1.65cqw, 11px);
+    aspect-ratio: 1;
+    border: 1.4px solid #fff9e7;
+    border-radius: 50%;
+    background: #87451d;
+    box-shadow:
+      0 0 0 2px #40221488,
+      0 0 11px #ffda7c;
   }
-  @container (max-width:330px) {
+  .sky-scrub {
+    margin: 3px -9px 0;
+    gap: clamp(0px, 1.1cqw, 12px);
+  }
+  .sky-track {
+    flex: 1;
+    min-width: 0;
+    position: relative;
+    padding-block: 4px 15px;
+  }
+  .day-reading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 2px 0.85em;
+    line-height: 1.3;
+    font-size: clamp(0.76rem, 3.2cqw, 1.05rem);
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+  .day-reading span,
+  .day-reading strong {
+    white-space: nowrap;
+  }
+  .day-reading strong {
+    color: #ffd9ac;
+    font-weight: 600;
+  }
+  .sky-track input {
+    position: absolute;
+    inset: auto 0 -7px;
+    width: 100%;
+    margin: 0;
+    height: 34px;
+    border: 0;
+    background: none;
+    appearance: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .sky-track input::-webkit-slider-runnable-track {
+    height: 2px;
+    background: #d7ad7754;
+    border-radius: 20px;
+  }
+  .sky-track input::-moz-range-track {
+    height: 2px;
+    background: #d7ad7754;
+    border-radius: 20px;
+  }
+  .sky-track input::-webkit-slider-thumb {
+    appearance: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ffcf98;
+    box-shadow: 0 0 9px #fc914071;
+    margin-top: -4px;
+  }
+  .sky-track input::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    border: 0;
+    border-radius: 50%;
+    background: #ffcf98;
+    box-shadow: 0 0 9px #fc914071;
+  }
+  .sky-caption {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45em;
+    font-size: clamp(0.74rem, 2.85cqw, 0.91rem);
+    margin-top: 3px;
+    color: #c5b7a9;
+  }
+  .annual:has(.activity__stage:not([data-live]))
+    :is([data-reset], .sky-caption) {
+    visibility: hidden;
+  }
+  .sky-space {
+    width: min(94vw, 1420px);
+    max-width: none;
+    max-height: 96dvh;
+    margin: auto;
+    padding: clamp(12px, 2vw, 26px);
+    border: 1px solid #fbe0bf40;
+    color: var(--bone);
+    background: #0c1214;
+    border-radius: clamp(22px, 3vw, 44px);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .sky-space::backdrop {
+    background: #020508ce;
+    backdrop-filter: blur(8px);
+  }
+  #activity .sky-space .activity__stage {
+    height: clamp(195px, min(50cqw, calc(93dvh - 322px)), 640px);
+  }
+  @container (max-width:400px) {
     #activity .activity__ranges {
-      gap: 1.75cqw;
-    }
-    .monthly-bars small {
-      font-size: clamp(0.58rem, 2.95cqw, 0.67rem);
+      justify-content: space-between;
+      gap: 0;
     }
     #activity .activity__ranges button {
-      padding-inline: 0.5em;
+      padding-inline: 3px;
+    }
+    .sky-actions {
+      position: absolute;
+      right: -4px;
+      top: -5px;
+    }
+    .sky-tools svg {
+      width: 17px;
+    }
+    .sky-total {
+      gap: 0.4em;
+    }
+    .sky-tools {
+      margin-right: 0;
+    }
+    .day-reading {
+      gap: 2px 0.5em;
+    }
+    .sky-stats {
+      font-size: 0.77rem;
+    }
+  }
+  @container (max-width:308px) {
+    .sky-total strong {
+      font-size: 1.86rem;
+    }
+    .sky-total span {
+      font-size: 0.76rem;
+    }
+    .sky-actions {
+      top: 2px;
+    }
+    .sky-track {
+      padding-block: 3px 17px;
+    }
+    .day-reading {
+      font-size: 0.72rem;
+      gap: 3px 0.4em;
+    }
+    #activity .activity__ranges button {
+      min-width: 42px;
+    }
+    .sky-actions {
+      right: -8px;
+    }
+    .sky-tools {
+      margin-right: 0;
+    }
+  }
+  @media (max-height: 700px) and (max-width: 430px) {
+    #main #activity .section__head {
+      margin-bottom: 3px;
+    }
+    #main #activity .annual {
+      padding-block: 10px 7px;
+    }
+    #main #activity .activity__stage {
+      height: 127px;
+    }
+
+    .sky-scrub {
+      margin-top: 0;
+    }
+    .sky-caption {
+      margin-top: 0;
+    }
+    .sky-stats {
+      margin-top: 0.15em;
+    }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    #main #activity .sky-space .annual {
+      padding-block: 6px;
+    }
+    .sky-space .sky-total strong {
+      font-size: 2rem;
+    }
+    .sky-space figcaption > div:first-child {
+      display: flex;
+      align-items: baseline;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+    .sky-space .sky-total span {
+      font-size: 1rem;
+    }
+    #main #activity .sky-space .activity__stage {
+      height: max(126px, calc(92dvh - 204px));
+    }
+    .sky-space .sky-stats {
+      font-size: 0.76rem;
+    }
+    .sky-space .sky-caption {
+      display: none;
+    }
+    .sky-space {
+      padding-block: 4px;
     }
   }
 }
-@media screen and (orientation: portrait) {
-  .monthly-bars {
-    max-height: max(5rem, 15dvh);
+
+@media screen {
+  .sky-ramp,
+  .sky-tip,
+  .sky-bounds {
+    display: none;
   }
-}
-@media screen and (orientation: portrait) and (max-height: 740px) {
-  #activity .activity__ranges {
-    margin-bottom: 0.35rem;
+  .annual:not(:has([data-live])) .sky-caption {
+    display: none;
   }
-  .monthly-bars {
-    max-height: 5rem;
+  .sky-ramp {
+    font-size: 0.83rem;
+    color: var(--bone-muted);
+    gap: 4px;
+    align-items: center;
+    margin-right: 2cqw;
   }
-}
-@media screen and (max-height: 470px) and (orientation: landscape) {
-  .core-active #main #activity .section__head {
-    margin-bottom: 0.3rem;
+  .sky-ramp i {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
   }
-  .core-active #main #activity .eyebrow {
-    margin-bottom: 0.6rem;
+  .sky-ramp i:first-child {
+    background: var(--gh-0);
+    margin-left: 4px;
+    border: 1px solid #ffffff27;
   }
-  #activity .activity__ranges {
-    margin-bottom: 0.3rem;
+  .sky-ramp i:nth-child(2) {
+    background: var(--gh-1);
   }
-  .monthly-bars {
-    max-height: max(3.75rem, 14dvh);
+  .sky-ramp i:nth-child(3) {
+    background: var(--gh-2);
+  }
+  .sky-ramp i:nth-child(4) {
+    background: var(--gh-3);
+  }
+  .sky-ramp i:last-child {
+    background: var(--gh-4);
+    margin-right: 4px;
+  }
+  @media (min-height: 590px) {
+    @container (min-width:700px) {
+      .sky-tip {
+        display: grid;
+        position: absolute;
+        gap: 1px;
+        left: 36px;
+        bottom: var(--rise);
+        width: max-content;
+        color: #f2e7d8;
+        white-space: nowrap;
+        line-height: 1.28;
+        padding: 6px 11px;
+        background: #0d1214ce;
+        border-radius: 10px;
+        font-size: clamp(0.8rem, 1.3cqw, 1rem);
+        box-shadow: 0 2px 8px #0001;
+      }
+      .sky-tip strong {
+        color: #ffd9ac;
+        font-weight: 600;
+      }
+      [data-right] .sky-tip {
+        left: auto;
+        right: 34px;
+        text-align: right;
+      }
+      [data-down] .sky-tip {
+        bottom: auto;
+        top: var(--rise);
+      }
+      [data-pin]::before {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: var(--leader);
+        height: 1px;
+        transform-origin: left center;
+        rotate: var(--tilt);
+        background: linear-gradient(to right, #fff6e2, #ffdda7);
+        box-shadow: 0 0 2px #402614ce;
+        z-index: -1;
+      }
+      .sky-ramp {
+        display: flex;
+      }
+      .annual:has([data-live] [data-pin]:not([hidden])) .day-reading {
+        display: none;
+      }
+      .annual:has([data-live] [data-pin]:not([hidden])) .sky-bounds {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.86rem;
+      }
+    }
+  }
+  @media (max-width: 860px) and (orientation: portrait) {
+    #main #activity .sky-space .activity__stage {
+      height: clamp(214px, calc(94dvh - 262px), 730px);
+    }
+    #activity .sky-space .activity {
+      max-width: none;
+    }
+  }
+  @media (min-width: 555px) and (max-width: 860px) and (orientation: portrait) {
+    #activity .activity__stage {
+      max-height: 24dvh;
+    }
+    #activity .sky-space .activity__stage {
+      max-height: none;
+    }
   }
 }

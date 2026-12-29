@@ -181,25 +181,25 @@ export function start() {
     // In the local inspection mode the clock and pointer can be isolated.
     const still = () => paused || (freeze && !params.has("sense"));
     const lift = new Spring();
-    const monthTurn = new Spring(),
-      monthLight = new Spring();
-    function releaseMonth() {
-      monthTurn.target = monthLight.target = 0;
+    const dayTurn = new Spring(),
+      dayLight = new Spring();
+    function releaseDay() {
+      dayTurn.target = dayLight.target = 0;
     }
     main.addEventListener(
-      "portfolio:month",
+      "portfolio:day",
       (e) => {
         if (chapters[section]?.id !== "activity" || still()) return;
         const selection = (
           e as CustomEvent<{ bearing: number; intensity: number } | null>
         ).detail;
-        monthTurn.target = selection?.bearing ?? 0;
-        monthLight.target = selection?.intensity ?? 0;
+        dayTurn.target = selection?.bearing ?? 0;
+        dayLight.target = selection?.intensity ?? 0;
         wake();
       },
       { signal },
     );
-    document.addEventListener("portfolio:language", releaseMonth, { signal });
+    document.addEventListener("portfolio:language", releaseDay, { signal });
     const dragHint = get("lift-hint");
     let previewing = false;
     const input = gestures(
@@ -327,7 +327,7 @@ export function start() {
       previewing = false;
       root.removeAttribute("data-lifting");
       const previous = section;
-      releaseMonth();
+      releaseDay();
       const usingKeys = document.activeElement?.matches(":focus-visible");
       section = chapters.findIndex((c) => c.id === key);
       const c = chapters[section];
@@ -797,11 +797,11 @@ export function start() {
       } else impulse = 0;
       input.update(dt);
       if (still()) {
-        monthTurn.set(0);
-        monthLight.set(0);
+        dayTurn.set(0);
+        dayLight.set(0);
       } else {
-        monthTurn.follow(dt, 10);
-        monthLight.follow(dt, 9);
+        dayTurn.follow(dt, 10);
+        dayLight.follow(dt, 9);
       }
       if (previewing) {
         // Filter pointer jumps, keeping direct control over position for
@@ -837,7 +837,7 @@ export function start() {
             : (group?.ids[hovered >= 0 ? hovered : active] ?? -1);
       const yaw =
         input.turn.value +
-        0.98 * monthTurn.value +
+        0.98 * dayTurn.value +
         view.atlas * 0.21 * Math.sin(input.roll.value);
       const elevation = input.tilt.value * (1 - 0.76 * view.atlas);
       const zoom = input.zoom.value;
@@ -857,7 +857,7 @@ export function start() {
             zoom,
             spin: input.roll.value,
             velocity: input.velocity,
-            activity: monthLight.value,
+            activity: dayLight.value,
             proximity: input.proximity,
             impulse,
           },
