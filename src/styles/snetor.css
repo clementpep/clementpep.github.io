@@ -290,3 +290,23 @@
     display: none;
   }
 }
+@media screen {
+  .invoice-time {
+    display: block;
+    margin-top: 3cqw;
+    font: 500 clamp(1.7rem, 8.7cqw, 3.2rem)/1.12 var(--serif);
+    color: var(--bone-muted);
+    font-variant-numeric: lining-nums;
+  }
+  .invoice-time time {
+    white-space: nowrap;
+    color: var(--bone);
+  }
+  .invoice-time time:last-of-type {
+    color: var(--accent-strong);
+  }
+  .invoice-time span {
+    display: block;
+    font: 500 clamp(0.86rem, 3.5cqw, 1.03rem)/1.4 var(--font-text);
+  }
+}

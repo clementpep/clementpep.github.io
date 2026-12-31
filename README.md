@@ -24,7 +24,15 @@ This repository contains the interactive map. The [profile README](https://githu
 `src/data/briefs.ts` defines the illustrated selection. `scripts/prerender.mjs` imports the rendering modules
 under Node's native TypeScript stripping and writes `index.html` in English, `es/index.html` in Spanish and `fr/index.html` in French. All three stay readable with scripting disabled. JavaScript drives the interactive sculpture, chapter reader and daily calendar.
 
-The crystal is the entry point. Move the pointer across the loose strands to
+Choose **View projects** for a named index, **Contact me** for the profile or
+[Reading mode](https://clementpep.github.io/?view=read) for a continuous page without WebGL.
+The three featured projects are [purchasing](https://clementpep.github.io/#case-procurement),
+[supplier invoices](https://clementpep.github.io/#case-fde) and
+[the Azure landing zone](https://clementpep.github.io/#case-landing-zone).
+Each project has its own link. Switch languages to keep the project selected.
+Use **Print CV** from the profile or the index to print or save a PDF.
+
+Choose **Explore in 3D** to open the crystal. Move the pointer across the loose strands to
 bend them and tilt the nearby stones. Reduced motion and Pause disable that response.
 Drag to turn the crystal, use the wheel or pinch to zoom,
 then click or tap to unfold it. Hold and lift for direct control of the opening.
@@ -42,7 +50,7 @@ mutes both music and effects, including before the first gesture. The browser
 remembers the choice when local storage is available. The score continues
 through language changes, softens during reading and pauses in hidden tabs.
 
-Six orbiting stones open the chapters. The centre opens a profile with one figure from each chapter.
+Six orbiting stones open the chapters. The centre opens the profile with three featured projects and figures from each chapter.
 Switch languages with EN, ES and FR in the top right. The current view, zoom and selection survive a language change.
 The expanded images also have a language switch. Each URL can be shared or printed as a three-page CV.
 
@@ -53,7 +61,7 @@ The expanded images also have a language switch. Each URL can be shared or print
 | Hackathons | `#side-projects` | Gradio award, project diagram, Microsoft × ENGIE photos and ServiceNow RAG |
 | Certifications | `#certifications` | Five certifications from four issuers, including Claude Code 101 and Claude Code in Action, plus two schools |
 | GitHub | `#activity` | 3D daily calendar, public repositories and badges |
-| Azure | `#infra` | Infrastructure, deployment and model access |
+| Azure | `#infra` | Azure landing zone, GitHub CI/CD, security checks, backend and frontend tests, and business applications with Claude Code |
 | Profile | `#profile` | Portrait, AI leadership, Forward Deployed Engineer work, contact and combined figures |
 
 Scroll inside a chapter or select a numbered control. Enlarge an image to inspect its details.

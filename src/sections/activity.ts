@@ -17,7 +17,7 @@ export function activitySummary(lang: Lang = 'en') {
       const rolling = id === 'last';
       const name = rolling ? x.last : id;
       const streak = rolling ? running : longest.length;
-      return `<button type="button" aria-controls="daily-chart" data-range="${id}" data-start="${Date.parse(days[0]!.date)}" data-counts="${days.map((d) => d.count).join(',')}" data-streak="${streak}" data-active-days="${active}" aria-pressed="${rolling}" aria-label="${rolling ? x.rolling : name} · ${x.amount(total)}">${name}</button>`;
+      return `<button type="button" aria-controls="daily-chart" data-range="${id}" data-start="${Date.parse(days[0]!.date)}" data-counts="${days.map((d) => d.count).join(',')}" data-streak="${streak}" data-active-days="${active}" aria-pressed="${rolling}" aria-label="${name} · ${x.amount(total)}">${name}</button>`;
     })
     .join('');
   const peak = first.days.findIndex((d) => d.date === first.best.date);

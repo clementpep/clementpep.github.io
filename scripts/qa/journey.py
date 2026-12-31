@@ -77,7 +77,7 @@ def record(page, target, step=1, showcase=False, proximity=False):
             (8, 21, "#seed"),
             (109, 130, '[data-chapter="infra"]'),
             (206, 225, '[data-item="2"]'),
-            (265, 287, '[data-case="gateway"] .enlarge'),
+            (265, 287, '[data-case="claude-code"] .enlarge'),
             (337, 356, "#viewer .view-close"),
             (361, 382, "#back"),
             (452, 474, '[data-chapter="side-projects"]'),

@@ -16,6 +16,11 @@ export function mountActivity(section: HTMLElement): void {
   const { signal } = controller;
   const lang = document.documentElement.lang as Lang;
   const x = dayCopy(lang);
+  const flatHelp = {
+    en: 'Choose a day using the grid or arrow keys.',
+    es: 'Elige un día en el calendario o con las flechas.',
+    fr: 'Choisissez un jour dans la grille ou avec les flèches.',
+  }[lang];
   const el = <T extends HTMLElement = HTMLElement>(selector: string) =>
     section.querySelector<T>(selector)!;
   const root = el('.activity');
@@ -47,6 +52,7 @@ export function mountActivity(section: HTMLElement): void {
     loading = false,
     lost = false,
     started = false;
+  el('#sky-help').textContent = flatHelp;
   el('.sky-tools').hidden = false;
   el('.sky-scrub').hidden = false;
 
@@ -236,6 +242,7 @@ export function mountActivity(section: HTMLElement): void {
   function fallback() {
     map?.dispose();
     map = null;
+    el('#sky-help').textContent = flatHelp;
     stage.removeAttribute('data-live');
     labels.replaceChildren();
     pin.hidden = true;
@@ -243,7 +250,7 @@ export function mountActivity(section: HTMLElement): void {
     show(selected, true, false);
   }
   async function load() {
-    if (!near || map || loading || lost || signal.aborted) return;
+    if (!near || map || loading || lost || signal.aborted || document.documentElement.classList.contains('no-core')) return;
     loading = true;
     try {
       const { createMap } = await import('./map.ts');
@@ -252,6 +259,7 @@ export function mountActivity(section: HTMLElement): void {
       if (!map) return;
       map.show(days, selected, !started);
       started = true;
+      el('#sky-help').textContent = x.use;
       stage.setAttribute('data-live', '');
       updateActive();
     } catch {

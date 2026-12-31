@@ -46,7 +46,7 @@ def language(page, lang):
             )
     address = page.locator("#top #contact a")
     assert address.get_attribute("href") == "mailto:clement.peponnet@gmail.com"
-    assert address.text_content().strip() == "clément.peponnet@gmail.com"
+    assert address.text_content().strip() == "clement.peponnet@gmail.com"
     assert page.locator("#top .headshot").get_attribute("alt") == "Clément Peponnet"
     assert page.locator("article[data-case]:not(.work-report)").count() == 16
     assert page.locator("#work .work-report").count() == 3

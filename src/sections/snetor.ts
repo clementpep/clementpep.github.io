@@ -1,4 +1,5 @@
 import type { Lang } from '../data/briefs.ts';
+import { trainedMinimum } from '../data/content.ts';
 import { priorityMap } from './priority-map.ts';
 
 // The public figures are totals across the group. Individual audit ratings
@@ -20,9 +21,9 @@ const copy = {
     audit: 'Qui prend le relais ?',
     auditIntro:
       'J’ai croisé valeur métier et complexité pour fixer les priorités et choisir qui intervient.',
-    path: 'Du besoin à la production',
-    pathIntro:
-      'Pour le cockpit Finance, l’objectif est de contrôler les factures dès leur dépôt, au lieu d’attendre la veille du paiement.',
+    path: 'Le cockpit Finance',
+    perInvoice: 'par facture fournisseur',
+    pathIntro: 'L’équipe contrôle les factures dès leur dépôt.',
     steps: [
       [
         'Cadrage',
@@ -38,8 +39,7 @@ const copy = {
         'J’intègre l’outil au travail quotidien et revois le processus avec l’équipe.',
       ],
     ],
-    print:
-      'J’ai défini la stratégie IA à partir d’un audit des métiers et construit le socle Azure. Au-delà des accès Entra ID, le groupe dispose désormais d’une landing zone et d’une plateforme Microsoft Fabric. J’ai formé plus de 40 personnes. J’encadre les AI Champions. Avec le département IA, je mène les projets complexes du cadrage à la mise en production, en passant par le POC et le MVP testé par les métiers.',
+    print: `Après l’audit des métiers, j’ai défini la stratégie IA et construit le socle Azure et Microsoft Fabric. J’ai formé au moins ${trainedMinimum} personnes et j’encadre les AI Champions. J’accompagne les équipes du MVP à la mise en production.`,
     tools: [
       [
         'Finance',
@@ -74,9 +74,9 @@ const copy = {
     audit: 'Who takes it on?',
     auditIntro:
       'I used business value and complexity to set priorities and decide who should take on each project.',
-    path: 'From need to production',
-    pathIntro:
-      'Our goal for the finance dashboard is to check invoices as soon as they arrive instead of waiting until the day before payment.',
+    path: 'The finance dashboard',
+    perInvoice: 'per supplier invoice',
+    pathIntro: 'The team checks invoices as soon as they arrive.',
     steps: [
       [
         'Scope',
@@ -92,8 +92,7 @@ const copy = {
         'I roll out the tool and help the team adapt its daily workflow.',
       ],
     ],
-    print:
-      'I set the AI strategy based on a review of how teams worked. I built the Azure foundation beyond the existing Entra ID access, with a landing zone and a Microsoft Fabric data platform. I trained over 40 people and mentor AI Champions. With the AI team, I take complex projects from scoping to production through a proof of concept and a pilot MVP.',
+    print: `After reviewing how teams worked, I defined the AI strategy and built the Azure and Microsoft Fabric platform. I trained at least ${trainedMinimum} people and mentor the AI Champions. I support teams from MVP to production.`,
     tools: [
       [
         'Finance',
@@ -128,9 +127,9 @@ const copy = {
     audit: '¿Quién se encarga?',
     auditIntro:
       'Crucé el valor de negocio y la complejidad para definir las prioridades y decidir quién se encarga.',
-    path: 'De la necesidad a producción',
-    pathIntro:
-      'El objetivo del panel de finanzas es verificar las facturas al recibirlas, sin esperar al día anterior al pago.',
+    path: 'El panel de finanzas',
+    perInvoice: 'por factura de proveedor',
+    pathIntro: 'El equipo revisa las facturas en cuanto las recibe.',
     steps: [
       [
         'Definición',
@@ -149,8 +148,7 @@ const copy = {
         'Pongo la herramienta en producción y adapto el proceso diario con el equipo.',
       ],
     ],
-    print:
-      'Definí la estrategia de IA a partir de una auditoría de las áreas y construí la base de Azure. Además de los accesos con Entra ID, el grupo cuenta con una zona de aterrizaje y una plataforma de datos en Microsoft Fabric. He formado a más de 40 personas y asesoro a los AI Champions. Con el departamento de IA, dirijo proyectos complejos desde la definición hasta producción, con una prueba de concepto y un MVP piloto.',
+    print: `Tras analizar las necesidades de cada área, definí la estrategia de IA y creé la plataforma de Azure y Microsoft Fabric. He formado al menos a ${trainedMinimum} personas y asesoro a los AI Champions. Acompaño a los equipos desde el MVP hasta la puesta en producción.`,
     tools: [
       [
         'Finanzas',
@@ -192,12 +190,13 @@ export function overview(lang: Lang, total: number) {
   const topics = [
     'Snetor',
     local('AI audit', 'Auditoría de IA', 'Audit IA'),
-    'Forward Deployed Engineer',
+    'Snetor · FDE',
   ];
   const marks = ['snetor', 'azure', 'microsoft_fabric'];
   const table = `<table class="comparison">
  <thead><tr><th scope="col">${x.before}</th><th scope="col">${x.today}</th></tr></thead>
  <tbody>${x.rows.map(([from, to], i) => `<tr><td>${from}</td><td><div><img src="/logos/${marks[i]}.png" width="22" height="22" alt="">${to}</div></td></tr>`).join('')}</tbody></table>`;
+  const invoiceTime = `<span class="invoice-time"><time datetime="PT2H">2 h</time> → <time datetime="PT15M">15 min</time> <span>${x.perInvoice}</span></span>`;
   const process = `<ol class="delivery-path">${x.steps.map(([title, text]) => `<li><strong>${title}</strong><p>${text}</p></li>`).join('')}</ol>`;
   const views = [table, priorityMap(lang), process];
   const articles = workSections
@@ -205,14 +204,18 @@ export function overview(lang: Lang, total: number) {
       (
         key,
         i,
-      ) => `<article class="card feature work-report" data-case="${key}" data-reveal>
+      ) => `<article class="card feature work-report" data-case="${key}" id="case-${key}" data-reveal>
  <div class="case-meta"><span class="folio" aria-hidden="true">0${i + 1} / ${String(total).padStart(2, '0')}</span><span class="origin">${topics[i]}</span></div>
  <h3>${titles[i]}</h3>
+ ${key === 'fde' ? invoiceTime : ''}
  <p class="result">${leads[i]}</p>
  ${views[i]}</article>`,
     )
     .join('');
-  return `<p class="work-print">${x.print}</p>` + articles;
+  return (
+    `<p class="work-print">${x.print}<br><strong>${x.path}</strong> · ${invoiceTime}</p>` +
+    articles
+  );
 }
 
 const icons = [

@@ -19,7 +19,14 @@
     <meta property="og:title" content="__TITLE__" />
     <meta property="og:description" content="__DESCRIPTION__" />
     <meta property="og:url" content="__CANONICAL__" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://clementpep.github.io/share/__LANG__.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="__TITLE__" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="https://clementpep.github.io/share/__LANG__.jpg" />
+    <meta name="twitter:image:alt" content="__TITLE__" />
 
     <script type="application/ld+json">
       __JSONLD__
@@ -28,7 +35,12 @@
     <!-- Marks the document as scripted before first paint, so the reveal
          rules only ever hide content in a browser that can un-hide it. -->
     <script>
-      document.documentElement.classList.add('js','assembling');setTimeout(() => document.documentElement.classList.remove('assembling'),4500);
+      document.documentElement.classList.add('js');
+      const view = new URLSearchParams(location.search).get('view');
+      if (view !== 'read') {
+        document.documentElement.classList.add('assembling');
+        setTimeout(() => document.documentElement.classList.remove('assembling'), view === '3d' ? 10000 : 2500);
+      }
     </script>
   </head>
   <body>

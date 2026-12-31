@@ -593,7 +593,7 @@
       --pad: 5.3vw;
       --header: clamp(60px, 10dvh, 86px);
       --reader: 100%;
-      --reader-top: 42dvh;
+      --reader-top: 30dvh;
       --footpad: max(14px, env(safe-area-inset-bottom));
     }
     .core-active .byline {
@@ -670,12 +670,12 @@
     .core-active #stage::before {
       background: linear-gradient(
         180deg,
-        transparent 30%,
+        transparent 20%,
         var(--ink) var(--reader-top)
       );
     }
     #stage[data-rail] #stones button[data-item] {
-      top: calc(var(--reader-top) - max(26px, 4dvh));
+      top: calc(var(--reader-top) - 25px);
     }
     #instrument[data-docked] .lens {
       position: relative;
@@ -738,17 +738,23 @@
       top: 90%;
     }
     .core-active #main {
-      inset-block-start: 99px;
-    }
-  }
-  @media (max-width: 860px) and (max-height: 720px) and (orientation: portrait) {
-    .core-active {
-      --reader-top: 43.5dvh;
+      inset-block-start: var(--reader-top, 99px);
     }
   }
   @media (max-width: 860px) and (max-height: 620px) and (orientation: portrait) {
+    /* On short phones use the strip for navigation alone. Keep the
+       canvas mounted so the return trip can animate from the same pose. */
     .core-active {
-      --reader-top: 48dvh;
+      --reader-top: calc(var(--header) + 48px);
+    }
+    .core-active:has(#stones button) {
+      --reader-top: calc(var(--header) + 98px);
+    }
+    #stage canvas {
+      opacity: calc(1 - var(--veil, 0));
+    }
+    html[data-view='chapter'] #return-core {
+      display: none;
     }
   }
   @media (max-width: 720px) and (orientation: landscape) {

@@ -41,18 +41,56 @@ def main():
                     .decode()
                     .split("\f")
                 )
-                assert len([p for p in pages if p.strip()]) == 3
+                pages = [" ".join(p.split()) for p in pages if p.strip()]
+                assert len(pages) == 3, (lang, len(pages))
                 for n, terms in enumerate(
                     [
-                        ["clément.peponnet@gmail.com", "Forward Deployed Engineer", "Wavestone", "CAC 40",
-                         "1 h", "5 min", {"fr": "80 ETP", "en": "80 FTEs", "es": "80 ETC"}[lang]],
-                        ["Snetor AI Hub", "150", "≈50", "Microsoft Fabric", "MVP", "AI Champions", "PIM", "Microsoft × ENGIE", "ServiceNow"],
+                        [
+                            "clement.peponnet@gmail.com",
+                            "Forward Deployed Engineer",
+                            "Wavestone",
+                            "CAC 40",
+                            "Principal Tech Leads",
+                            "Senior FDE",
+                            "AI Lab",
+                            "50 consult",
+                            "1 h",
+                            "5 min",
+                            {"fr": "80 ETP", "en": "80 FTEs", "es": "80 ETC"}[lang],
+                        ],
+                        [
+                            "Snetor AI Hub",
+                            "0 → 150",
+                            "≈50",
+                            "Microsoft Fabric",
+                            "MVP",
+                            "AI Champions",
+                            "PIM",
+                            "Microsoft × ENGIE",
+                            "ServiceNow",
+                            {
+                                "fr": "au moins 150 personnes",
+                                "en": "at least 150 people",
+                                "es": "al menos a 150 personas",
+                            }[lang],
+                            {
+                                "fr": "2 h → 15 min par facture fournisseur",
+                                "en": "2 h → 15 min per supplier invoice",
+                                "es": "2 h → 15 min por factura de proveedor",
+                            }[lang],
+                        ],
                         [
                             "Anthropic",
                             "Claude Code 101",
                             "Claude Code in Action",
                             "Quickdraw",
                             "Terraform",
+                            "landing zone",
+                            "GitHub Actions",
+                            "CI/CD",
+                            "backend",
+                            "frontend",
+                            "Claude Code · GitHub Actions · Azure",
                         ],
                     ]
                 ):

@@ -233,6 +233,16 @@ function nearView(actual, expected) {
   }
 }
 
+test("reading transitions stay shorter than the opening in both directions", () => {
+  const opening = travelTime(seed, atlas);
+  assert.ok(opening <= 1.5);
+  for (const chapter of routes.slice(1)) {
+    const duration = travelTime(atlas, chapter);
+    assert.ok(duration > 0 && duration <= 1.1 && duration < opening);
+    assert.equal(travelTime(chapter, atlas), duration);
+  }
+});
+
 test("all nine routes retrace their positions, lens and reader exactly", () => {
   for (const other of routes) {
     for (let i = 0; i <= 240; i++) {
@@ -294,7 +304,7 @@ test("a lifted crown carries the hand's velocity across release and reversal", (
 test("redirects during braking keep the incoming tangent and settle on the new page", () => {
   const path = new Passage();
   path.go(atlas);
-  path.advance(2.4);
+  path.advance(travelTime(seed, atlas) * 0.7);
   for (const endpoint of [routes[3], routes[6], seed, atlas, routes[8]]) {
     const dt = 0.00002;
     const prev = path.view;
@@ -534,7 +544,7 @@ const casesBySection = {
   ],
   work: ["balance", "audit", "fde", "ai-hub", "pim", "pim-agents", "freight"],
   "side-projects": ["sentinel", "hackathon", "engie-team", "engie"],
-  infra: ["landing-zone", "paved-road", "gateway"],
+  infra: ["landing-zone", "ci-cd", "claude-code"],
 };
 
 for (const lang of ["en", "es", "fr"]) {
@@ -633,6 +643,9 @@ for (const lang of ["en", "es", "fr"]) {
         /alstom|engie|totalenergies|bnp[ -]paribas/i,
       );
       assert.match(intro, /AI Lab/);
+      assert.match(intro, /Principal Tech Leads/);
+      assert.match(intro, /Senior FDE/);
+      assert.match(intro, /50 consult/);
       assert.match(intro, /CAC 40/);
       const first = projects.split("</article>")[0];
       assert.match(first, /data-case="procurement"/);
@@ -674,7 +687,11 @@ for (const lang of ["en", "es", "fr"]) {
     const tools = work.match(/<ul class="cockpits">([\s\S]*?)<\/ul>/)[1];
     assert.equal((tools.match(/<li>/g) ?? []).length, 3);
     assert.match(tools, /AI Champions/);
-    assert.match(work, /<strong>40\+<\/strong>/);
+    assert.match(work, /<strong>150\+<\/strong>/);
+    assert.equal(work.match(/datetime="PT2H">2 h/g)?.length, 2);
+    assert.equal(work.match(/datetime="PT15M">15 min/g)?.length, 2);
+    assert.throws(() => checkSelection(page.replace("PT2H", "PT3H"), lang));
+    assert.throws(() => checkSelection(page.replace("PT15M", "PT10M"), lang));
     assert.equal(
       figures(work)[0].value.split(" → ").at(-1),
       figures(page.split("<main")[0])[1].value,
@@ -690,6 +707,15 @@ for (const lang of ["en", "es", "fr"]) {
         ),
       ];
       assert.equal(plans.length, 3);
+      for (const text of [
+        "landing zone",
+        "CI/CD",
+        "GitHub Actions",
+        "backend",
+        "frontend",
+        "Claude Code",
+      ])
+        assert.ok(sections.infra.includes(text), text);
       const ids = new Set();
       for (const [, plan] of plans) {
         const nodes = [

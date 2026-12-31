@@ -260,6 +260,9 @@ export const work: Work[] = [
   },
 ];
 
+// This counts people trained, independently of Claude Enterprise licences.
+export const trainedMinimum = 150;
+
 /**
  * How the AI programme is run. Shapes and headline figures only: no names,
  * no costs, nothing beyond orders of magnitude. Figures as presented to the
@@ -270,7 +273,7 @@ export const approach = {
     { value: 52, suffix: '', label: 'audit sessions', detail: 'every department met before anything was built' },
     { value: 41, suffix: '', label: 'use cases mapped', detail: 'placed on value against complexity' },
     { value: 300, suffix: '', label: 'person-days a month', detail: 'of manual work declared on the ten largest alone' },
-    { value: 40, suffix: '+', label: 'people trained one to one', detail: 'executive and management committees included' },
+    { value: trainedMinimum, suffix: '+', label: 'people trained', detail: 'executive and management committees included' },
   ],
   levers: [
     {
@@ -278,7 +281,7 @@ export const approach = {
       name: 'Train',
       who: 'Every employee',
       line: 'A licence always comes with an hour of one-to-one coaching, under a group GenAI charter in three languages.',
-      figure: { value: '40+', label: 'people onboarded in seven months' },
+      figure: { value: trainedMinimum + '+', label: 'people trained' },
     },
     {
       id: 'multiply',

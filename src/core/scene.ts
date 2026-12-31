@@ -23,7 +23,7 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
   });
   renderer.setClearColor(0x090d0f);
   const world = new T.Scene(),
-    camera = new T.PerspectiveCamera(36, 1, 0.1, 60);
+    camera = new T.PerspectiveCamera(36, 1, 0.1, 90);
   const { geom: geometry, planes } = prism();
   const shards = Array.from({ length: 8 }, (_, i) => {
     const m = new T.Mesh(geometry, material(i, planes));
@@ -160,10 +160,10 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
     height = h;
     aspect = w / h;
     // In the reader the opaque part of the mask covers the left side
-    // (lower half on a phone). Spend those pixels on the visible glass.
+    // (lower two thirds on a phone). Spend those pixels on the visible glass.
     const crop = reading && detail !== "high";
     const left = crop && !handheld.matches ? Math.floor(w * 0.355) : 0;
-    const bottom = crop && handheld.matches ? Math.floor(h * 0.51) : 0;
+    const bottom = crop && handheld.matches ? Math.floor(h * 0.65) : 0;
     const area = (w - left) * (h - bottom);
     const density = Math.min(
       devicePixelRatio,
@@ -229,10 +229,12 @@ export function scene(canvas: HTMLCanvasElement, seed = 63) {
       const centreY =
         0.5 -
         (compact ? 0.067 : 0.06) * offset -
-        (compact ? 0.239 : 0) * page -
+        (compact ? 0.306 : 0) * page -
         0.026 * map;
       aim(centreX, centreY);
-      const vertical = compact ? 1 - 0.69 * page : 1;
+      // In portrait the sculpture sits between the navigation and the
+      // numbered shortcuts above the reader, which starts at 30dvh.
+      const vertical = compact ? 1 - 0.83 * page : 1;
       const horizontal = compact ? 1 : 1 - 0.485 * page;
       const fit = framing(
         (cam.z - 0.63 * (1 - open)) / vertical,

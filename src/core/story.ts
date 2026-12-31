@@ -9,6 +9,7 @@ import {
   smooth,
   type View,
 } from "./motion";
+import { readingMode } from "../paths";
 import { build, chapters, number, parts } from "./structure";
 import { sound } from "./audio";
 import { gestures } from "./gestures";
@@ -28,6 +29,7 @@ const route = () => {
     azure: "infra",
   };
   const key = location.hash.slice(1);
+  if (key.startsWith("case-")) return get(key)?.closest("section")?.id ?? "top";
   return Object.hasOwn(aliases, key) ? aliases[key]! : key || "top";
 };
 type Mode = "seed" | "atlas" | "chapter";
@@ -71,7 +73,7 @@ export function start() {
     paused = !paused;
     sync();
   };
-  function fallback() {
+  function fallback(restore = true) {
     root.classList.remove("core-active", "assembling");
     root.classList.add("no-core");
     motion.hidden = true;
@@ -86,15 +88,22 @@ export function start() {
       "Saltar al contenido",
       "Aller au contenu",
     );
-    requestAnimationFrame(() =>
-      document.getElementById(route())?.scrollIntoView({ behavior: "instant" }),
-    );
+    if (restore)
+      requestAnimationFrame(() => {
+        const key = location.hash.slice(1);
+        const target = get(key) ?? get(route());
+        // Let the browser restore the position of a continuous reading session.
+        if (key && target) target.scrollIntoView({ behavior: "instant" });
+      });
   }
   const params = new URLSearchParams(
     import.meta.env.DEV ? location.search : "",
   );
+  if (readingMode() || params.has("off")) {
+    fallback();
+    return;
+  }
   if (
-    params.has("off") ||
     !canvas.getContext("webgl2", {
       alpha: false,
       antialias: false,
@@ -102,11 +111,17 @@ export function start() {
       stencil: false,
     })
   ) {
+    root.classList.add("no-webgl");
     fallback();
     return;
   }
   import("./scene")
     .then(({ scene }) => {
+      // A late scene must never take over once the static page is visible.
+      if (!root.classList.contains("assembling") && !params.has("capture")) {
+        fallback(false);
+        return;
+      }
       const engine = scene(canvas, Number(params.get("seed") ?? 63));
       if (import.meta.env.DEV && params.has("capture")) {
         root.classList.remove("assembling");
@@ -126,7 +141,7 @@ export function start() {
     })
     .catch((e) => {
       console.error(e);
-      fallback();
+      fallback(root.classList.contains("assembling"));
     });
 
   function run(engine: ReturnType<typeof scene>) {
@@ -143,6 +158,7 @@ export function start() {
       caption = get("entry-name"),
       readout = get("origin");
     const help = get("how") as HTMLDialogElement;
+    const projects = get("project-index") as HTMLDialogElement;
     const portrait = matchMedia("(max-width:860px) and (orientation:portrait)");
     const shortcuts = Array.from(table.querySelectorAll("button"));
     const sections = chapters.map((c) =>
@@ -250,6 +266,9 @@ export function start() {
     }
     const title = (i: number) =>
       rows[i]?.querySelector("h3")?.textContent ?? "";
+    function describe(i: number) {
+      caption.textContent = group && i >= 0 ? number(i) + " / " + title(i) : "";
+    }
     function select(i: number) {
       active = i;
       rows.forEach((row, n) => row.toggleAttribute("data-active", i === n));
@@ -257,13 +276,20 @@ export function start() {
         b.toggleAttribute("data-active", i === n);
         b.setAttribute("aria-pressed", String(i === n));
       });
-      caption.textContent = group && i >= 0 ? number(i) + " / " + title(i) : "";
+      describe(i);
       wake();
     }
-    function choose(i: number) {
+    function rememberCase(i: number) {
+      const id = rows[i]?.id;
+      if (!id || location.hash === "#" + id) return;
+      history.replaceState(history.state, "", "#" + id);
+      document.dispatchEvent(new Event("portfolio:route"));
+    }
+    function choose(i: number, direct = false) {
       const row = rows[i];
       if (!row) return;
       select(i);
+      rememberCase(i);
       // Preserve the current wave when another entry is picked mid-pulse.
       if (!still() && !impulse) impulse = 1;
       pickLock = performance.now() + 900;
@@ -277,11 +303,16 @@ export function start() {
       const showHeading =
         !i &&
         (row.dataset.case === "balance" ||
+          row.dataset.case === "procurement" ||
           top + row.offsetHeight + 20 <= main.clientHeight);
       main.scrollTo({
         top: showHeading ? 0 : top - 15,
-        behavior: still() ? "instant" : "smooth",
+        behavior: direct || still() ? "instant" : "smooth",
       });
+    }
+    function linkedCase() {
+      const i = rows.findIndex((row) => "#" + row.id === location.hash);
+      if (i !== -1) choose(i, true);
     }
     function prepare(key: string) {
       group = parts[key as keyof typeof parts];
@@ -301,10 +332,12 @@ export function start() {
         };
         btn.onpointerenter = btn.onfocus = () => {
           hovered = i;
+          describe(i);
           wake();
         };
         btn.onpointerleave = btn.onblur = () => {
           hovered = -1;
+          describe(active);
           wake();
         };
         row.onpointerenter = () => {
@@ -323,7 +356,7 @@ export function start() {
     }
     // Reading stays inside the selected chapter. The history remains a
     // normal list of fragment URLs, including on reload or a deep link.
-    function enter(key: string, instant = false) {
+    function enter(key: string, instant = false, focus = !instant) {
       previewing = false;
       root.removeAttribute("data-lifting");
       const previous = section;
@@ -365,7 +398,10 @@ export function start() {
             "Aller à la sculpture",
           );
       main.inert = !c;
-      if (c) main.scrollTop = 0;
+      if (c) {
+        pickLock = 0;
+        main.scrollTop = 0;
+      }
       main.setAttribute(
         "aria-label",
         c?.[currentLanguage()] ?? say("Portfolio", "Portafolio", "Portfolio"),
@@ -380,9 +416,10 @@ export function start() {
         ? say("All facets", "Todas las facetas", "Toutes les facettes")
         : say("Close core", "Cerrar núcleo", "Refermer le cœur");
       if (c || !view.page) prepare(key);
+      if (c) linkedCase();
       table.inert = mode !== "atlas" || progress < 1;
       cells.inert = mode !== "chapter" || progress < 1;
-      if (!instant && (usingKeys || mode !== "atlas")) {
+      if (focus && (usingKeys || mode !== "atlas")) {
         const place =
           mode === "seed"
             ? heart
@@ -412,26 +449,50 @@ export function start() {
                 "Haz clic para abrir",
                 "Cliquez pour ouvrir",
               );
-      get("invitation").querySelector("span")!.textContent = coarse
-        ? still()
-          ? say("Tap to unfold", "Toca para abrir", "Touchez pour déployer")
-          : say(
-              "Tap or hold and lift",
-              "Toca o desliza hacia arriba",
-              "Touchez ou glissez vers le haut",
-            )
-        : say(
-            "Click to unfold",
-            "Haz clic para abrir",
-            "Cliquez pour déployer",
-          );
     }
-    function go(key: string) {
-      if (lost || route() === key) return;
-      history.pushState({ core: true }, "", "#" + key);
-      document.dispatchEvent(new Event("portfolio:route"));
-      enter(key);
+    function go(key: string, instant = false) {
+      if (lost) return;
+      if (location.hash !== "#" + key) {
+        history.pushState({ core: true }, "", "#" + key);
+        document.dispatchEvent(new Event("portfolio:route"));
+      }
+      const destination = route();
+      if (chapters[section]?.id === destination && key.startsWith("case-")) {
+        linkedCase();
+        main.focus({ preventScroll: true });
+      } else enter(destination, instant, true);
     }
+    // Project shortcuts are real anchors, including when WebGL is unavailable.
+    document.addEventListener(
+      "click",
+      (e) => {
+        const link = (e.target as Element).closest<HTMLAnchorElement>(
+          'a[href^="#case-"], a[href="#profile"]',
+        );
+        if (
+          !link ||
+          lost ||
+          e.defaultPrevented ||
+          e.metaKey ||
+          e.ctrlKey ||
+          e.altKey ||
+          e.shiftKey ||
+          e.button !== 0
+        )
+          return;
+        e.preventDefault();
+        go(link.hash.slice(1), true);
+      },
+      { signal },
+    );
+    get("direct-contact").onclick = () => go("profile", true);
+    function readingLink() {
+      (get("reading-mode") as HTMLAnchorElement).href =
+        "?view=read" + location.hash;
+    }
+    readingLink();
+    document.addEventListener("portfolio:route", readingLink, { signal });
+    window.addEventListener("hashchange", readingLink, { signal });
     function leave() {
       if (mode !== "seed") go(mode === "chapter" ? "core" : "top");
     }
@@ -467,7 +528,7 @@ export function start() {
       help.showModal();
       wake();
     };
-    help.onclose = () => {
+    projects.onclose = help.onclose = () => {
       last = 0;
       wake();
     };
@@ -521,6 +582,8 @@ export function start() {
         chapters[section]?.id ?? (mode === "atlas" ? "core" : "top");
       const next = route();
       if (next !== previous) enter(next);
+      else if (location.hash.startsWith("#case-")) linkedCase();
+      else if (mode === "chapter") main.scrollTop = 0;
     }
     window.addEventListener("hashchange", restoreRoute, { signal });
     window.addEventListener("popstate", restoreRoute, { signal });
@@ -555,7 +618,10 @@ export function start() {
         const end = main.scrollHeight - main.clientHeight;
         if (end > 1 && (main.scrollTop <= 0 || main.scrollTop >= end - 1)) {
           const index = main.scrollTop <= 0 ? 0 : rows.length - 1;
-          if (index !== active) select(index);
+          if (index !== active) {
+            select(index);
+            rememberCase(index);
+          }
           return;
         }
         const frame = main.getBoundingClientRect();
@@ -564,7 +630,10 @@ export function start() {
           const r = row.getBoundingClientRect();
           return r.top <= cut && r.bottom > cut;
         });
-        if (i >= 0 && i !== active) select(i);
+        if (i >= 0 && i !== active) {
+          select(i);
+          rememberCase(i);
+        }
       },
       { signal, passive: true },
     );
@@ -579,6 +648,7 @@ export function start() {
             const i = rows.indexOf(node);
             if (i < 0) return;
             select(i);
+            rememberCase(i);
             // A summary at the foot of the reader can open entirely below
             // the fold. Reveal the new copy without moving keyboard focus.
             const summary = (event.target as Element).closest("summary");
@@ -780,7 +850,7 @@ export function start() {
     }
     function draw(now: number) {
       raf = 0;
-      if (lost || document.hidden || help.open) return;
+      if (lost || document.hidden || help.open || projects.open) return;
       const delta = last ? Math.max(0, now - last) : 0;
       const dt = Math.min(0.066, delta * 0.001);
       last = now;
@@ -813,7 +883,7 @@ export function start() {
         passage.scrub(lift.value, lift.speed);
         view = passage.view;
       } else if (progress < 1) {
-        passage.advance(still() ? Infinity : dt);
+        passage.advance(still() ? Infinity : delta * 0.001);
         progress = passage.progress;
         view = passage.view;
         if (progress === 1) {
@@ -906,7 +976,9 @@ export function start() {
             calls: engine.renderer.info.render.calls,
           },
         });
-      if (!still()) wake();
+      const hiddenScene =
+        portrait.matches && height <= 620 && view.page === 1 && progress === 1;
+      if (!still() && !hiddenScene) wake();
     }
     function mount() {
       lost = false;

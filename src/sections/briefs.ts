@@ -3,7 +3,7 @@ import { overview, snetorFigures, cockpits, workSections } from './snetor.ts';
 import { azurePlan } from './azure-plan.ts';
 import { catalogueExample } from './catalogue-example.ts';
 import { catalogue, engieLink, type Lang, type Brief } from '../data/briefs.ts';
-import { projects, timeline, hero } from '../data/content.ts';
+import { projects, timeline, hero, trainedMinimum } from '../data/content.ts';
 
 export const escape = (s: string) =>
   s
@@ -132,10 +132,10 @@ export function cases(lang: Lang) {
                 ? text('Details', 'Detalles', 'Détails')
                 : text('How it works', 'Cómo funciona', 'Fonctionnement');
         const more = `<details class="story"><summary>${summary}</summary><p>${escape(b.detail)}</p>${!isCompetition && b.stack.length ? `<p class="tech">${b.stack.join(' · ')}</p>` : ''}</details>`;
-        return `<article class="${kind} feature" data-case="${b.key}" data-reveal>
+        return `<article class="${kind} feature" data-case="${b.key}" id="case-${b.key}" data-reveal>
         <div class="case-meta"><span class="folio" aria-hidden="true">${two(i + offset + 1)} / ${two(total)}</span>${context}</div>
         <h3>${escape(b.title)}</h3>${comparison}<p class="result">${escape(b.result)}</p>
-        ${b.key === 'ai-hub' ? `<p class="trained"><strong>40+</strong> ${text('people trained', 'personas formadas', 'personnes formées')}</p>` : ''}
+        ${b.key === 'ai-hub' ? `<p class="trained"><strong>${trainedMinimum}+</strong> ${text('people trained', 'personas formadas', 'personnes formées')}</p>` : ''}
         ${example}${plan}${dashboards}
         ${figure(b, lang, Boolean(example || plan || dashboards || comparison))}
         ${isCompetition ? `<div class="repository">${more}<a href="${source}">${i < 2 ? 'GitHub' : 'LinkedIn'} ${external}</a></div>` : more}
@@ -164,9 +164,9 @@ export function cases(lang: Lang) {
         ],
       ],
       text(
-        'I co-led the AI Lab and managed around ten consultants.',
-        'Codirigí el AI Lab y tuve a mi cargo a una decena de consultores.',
-        'J’ai coanimé l’AI Lab du pôle IA et encadré une dizaine de consultants.',
+        'I was one of the Principal Tech Leads and Senior FDEs in the firm’s AI Lab of around 50 consultants.',
+        'Fui uno de los Principal Tech Leads y Senior FDE del AI Lab, que reunía a unos 50 consultores.',
+        'J’étais l’un des Principal Tech Leads et Senior FDE de l’AI Lab, qui réunissait environ 50 consultants.',
       ),
       deliveries,
       'track',

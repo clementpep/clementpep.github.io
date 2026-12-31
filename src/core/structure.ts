@@ -18,10 +18,6 @@ const z = svg(
   'M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0Zm-6.5-3v6m-3-3h6m2 5 5.5 5.5',
 );
 const select = svg('M7 3 19 14l-6 .1L10 20 7 3Z M4 8H2 M5 5 3 3 M11 3l1-2');
-const rose = svg(
-  'M12 1C13 9 15 11 22 12 15 13 13 15 12 23 11 15 9 13 2 12 9 11 11 9 12 1Z',
-);
-
 export function build(stage: HTMLElement) {
   stage.setAttribute('role', 'region');
   document.querySelector('.topbar')!.setAttribute('role', 'banner');
@@ -32,7 +28,10 @@ export function build(stage: HTMLElement) {
     <div id="stones" role="group"></div><button id="return-core"></button>
     <div class="opening"><h1>Clément <i>Peponnet</i></h1>
       <p class="opening-role"><span></span><i aria-hidden="true">·</i><span lang="en">Forward Deployed Engineer</span></p>
-      <button id="invitation" tabindex="-1">${rose}<span></span>${rose}</button>
+      <div class="choices">
+        <button id="invitation"><span></span></button>
+        <div><button data-projects aria-haspopup="dialog"></button><button id="direct-contact"></button></div>
+      </div>
     </div><div id="lift-hint" aria-hidden="true"></div><div id="entry-name" aria-hidden="true"></div>`,
   );
   document.getElementById('motion')!.insertAdjacentHTML(
@@ -47,7 +46,13 @@ export function build(stage: HTMLElement) {
   );
   stage.insertAdjacentHTML(
     'afterend',
-    `<button class="core-ui" id="back">${svg('M9 5 2 12 9 19 M2 12H22')}<span></span></button>
+    `<a class="core-ui" id="reading-mode" href="?view=read">${svg('M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14')}<span></span></a>
+    <div class="core-ui" id="chapter-tools">
+      <button data-projects aria-haspopup="dialog"><span></span>${svg('m6 9 6 6 6-6')}</button>
+      <button id="share-case">${svg('M9 15l6-6m-5-3 2-2a5.7 5.7 0 0 1 8 8l-2 2M6 10l-2 2a5.7 5.7 0 0 0 8 8l2-2')}</button>
+      <span class="copy-feedback" role="status"></span>
+    </div>
+    <button class="core-ui" id="back">${svg('M9 5 2 12 9 19 M2 12H22')}<span></span></button>
     <div class="core-ui" id="instrument" role="region">
     <div id="instruction"><span>${drag}<span></span></span><span>${z}<span></span></span><span>${select}<span></span></span></div>
     <div class="lens">
@@ -65,6 +70,32 @@ export function build(stage: HTMLElement) {
       (document.querySelector(s)!.textContent = say(en, es, fr));
     const label = (s: string, en: string, es: string, fr: string) =>
       document.querySelector(s)!.setAttribute('aria-label', say(en, es, fr));
+    text(
+      '#invitation span',
+      'Explore in 3D',
+      'Explorar en 3D',
+      'Explorer en 3D',
+    );
+    text(
+      '.choices [data-projects]',
+      'View projects',
+      'Ver proyectos',
+      'Voir les projets',
+    );
+    text('#direct-contact', 'Contact me', 'Contactar', 'Me contacter');
+    text('#chapter-tools button span', 'Projects', 'Proyectos', 'Projets');
+    text(
+      '#reading-mode span',
+      'Reading mode',
+      'Modo lectura',
+      'Lecture simple',
+    );
+    label('#share-case', 'Copy link', 'Copiar enlace', 'Copier le lien');
+    document.getElementById('share-case')!.title = say(
+      'Copy link',
+      'Copiar enlace',
+      'Copier le lien',
+    );
     label(
       '#stage',
       'Interactive sculpture',

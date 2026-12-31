@@ -41,6 +41,34 @@ const certificateCount = issuers.reduce(
   0,
 );
 
+function featured(lang: Lang) {
+  const [purchase, invoice, foundation, infrastructure] = {
+    fr: [
+      'par demande d’achat',
+      'par facture fournisseur · Cockpit Finance',
+      'Landing zone et CI/CD',
+      'GitHub et environnements de développement avec Claude Code',
+    ],
+    en: [
+      'per purchase request',
+      'per supplier invoice · Finance dashboard',
+      'Landing zone and CI/CD',
+      'GitHub and development environments with Claude Code',
+    ],
+    es: [
+      'por solicitud de compra',
+      'por factura de proveedor · Panel de Finanzas',
+      'Landing zone y CI/CD',
+      'GitHub y entornos de desarrollo con Claude Code',
+    ],
+  }[lang];
+  return `<div class="featured">
+    <a href="#case-procurement"><span>Wavestone</span><strong>1 h → 5 min</strong><small>${purchase}</small>${external}</a>
+    <a href="#case-fde"><span>Snetor</span><strong>2 h → 15 min</strong><small>${invoice}</small>${external}</a>
+    <a href="#case-landing-zone"><span>Azure</span><strong>${foundation}</strong><small>${infrastructure}</small>${external}</a>
+  </div>`;
+}
+
 function renderProfile(lang: Lang) {
   const es = lang === 'es',
     fr = lang === 'fr';
@@ -90,16 +118,24 @@ function renderProfile(lang: Lang) {
           <div>
             <p class="hero__eyebrow">${locales[lang].role} · Snetor<span>${es ? 'París, Francia' : 'Paris, France'}</span></p>
             <h1 class="hero__title" id="bio-title">Clément <em>Peponnet</em></h1>
-            <div id="contact"><a href="mailto:${meta.email}">clément.peponnet@gmail.com ${external}</a></div>
+            <div id="contact"><a href="mailto:${meta.email}">${meta.email} ${external}</a></div>
           </div>
         </div>
         <p class="field-role" lang="en">Forward Deployed Engineer <span>(FDE)</span></p>
         <p class="hero__about">${fr ? 'Je dirige l’IA chez Snetor. Avec les équipes métier, je conçois, code et déploie des outils comme le serveur MCP qui relie Claude à notre catalogue produits.' : es ? 'Dirijo el área de IA de Snetor. Junto con los equipos que las usan, diseño, programo y despliego herramientas como el servidor MCP que conecta Claude con nuestro catálogo de productos.' : 'I lead AI at Snetor. I design, code and deploy tools alongside the teams who use them. I built the MCP server that connects Claude to our product catalogue.'}</p>
       </div>
-      <dl class="hero__figures">${stats}</dl>
+      ${featured(lang)}
+      <details class="figures-more"><summary>${fr ? 'Autres chiffres' : es ? 'Más cifras' : 'More figures'}</summary>
+        <dl class="hero__figures">${stats}</dl>
+      </details>
       <div class="social">
+        <button data-print class="with-js">${fr ? 'Imprimer le CV' : es ? 'Imprimir CV' : 'Print CV'}</button>
         <a href="${meta.linkedin}" rel="me">LinkedIn ${external}</a>
         <a href="${meta.github}" rel="me">GitHub ${external}</a>
+      </div>
+      <div class="reading-actions with-js">
+        <a href="?view=3d">${fr ? 'Explorer en 3D' : es ? 'Explorar en 3D' : 'Explore in 3D'}</a>
+        <button data-projects aria-haspopup="dialog">${fr ? 'Voir les projets' : es ? 'Ver proyectos' : 'View projects'}</button>
       </div>
     </div>
   </header>`;
@@ -162,6 +198,10 @@ export function renderBody(lang: Lang = 'en') {
   const { wavestone, snetor, infra, contests } = cases(lang);
   return `<a class="skip-link" href="#main">${lang === 'fr' ? 'Aller au contenu' : es ? 'Saltar al contenido' : 'Skip to content'}</a>
   ${renderTopbar(lang)}
+  <noscript><nav class="plain-index">${destinations
+    .filter((d) => d.stone)
+    .map((d) => `<a href="#${d.id}">${d[lang]}</a>`)
+    .join('')}</nav></noscript>
   <div id="stage"><canvas aria-hidden="true"></canvas></div>
   ${renderProfile(lang)}
   <main id="main">

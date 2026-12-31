@@ -8,7 +8,7 @@ export async function makeStudies() {
     const dir = lang === 'en' ? root : new URL(lang + '/', root);
     await mkdir(dir, { recursive: true });
     // Retire outdated generated assets also on existing working copies.
-    for (const id of ['crm', 'governance', 'agents']) {
+    for (const id of ['crm', 'governance', 'agents', 'paved-road', 'gateway']) {
       await rm(new URL(id + '.svg', dir), { force: true });
     }
     for (const [id, draw] of Object.entries({ ...systems, ...studies })) {

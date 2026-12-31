@@ -20,6 +20,8 @@ import './styles/azure-plan.css';
 import './styles/snetor.css';
 import './styles/priority-map.css';
 import './styles/wavestone.css';
+import './styles/paths.css';
+import { installPaths } from './paths.ts';
 import { installAzurePlan } from './sections/azure-plan.ts';
 import { installLanguages } from './language.ts';
 import { mountActivity } from './activity/index.ts';
@@ -138,6 +140,7 @@ window.addEventListener('afterprint', () => {
 });
 
 installLanguages();
+installPaths();
 installAzurePlan();
 start();
 installGallery();

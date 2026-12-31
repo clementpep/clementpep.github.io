@@ -1,7 +1,7 @@
 import type { Lang } from '../data/briefs.ts';
 
-// Axonometric drawings. The same planes form a network, a deployment
-// envelope and a routing switch. All ports and routes are schematic.
+// Axonometric drawings. The same planes form a network, a test pipeline
+// and an application. All ports and routes are schematic.
 const slab = (x: number, y: number, w: number, h: number) =>
   `<g transform="translate(${x} ${y})">
     <path fill="#102535" d="M-${w} 0l${w} -${w / 2} ${w} ${w / 2}v${h}l-${w} ${w / 2} -${w} -${w / 2}Z"/>
@@ -32,17 +32,13 @@ const check = `<path d="M29 36H55Q64 36 64 25T74 14H83M38 40v18q0 11 11 11h34"/>
 const token = `<circle cx="60" cy="43" r="32" stroke-dasharray="2 4"/>
   <path fill="currentColor" fill-opacity=".1" d="M60 18l22 10v14Q82 59 60 70Q38 59 38 42V28Z"/>
   <circle cx="60" cy="39" r="7"/><path d="M60 46v8" stroke-width="2.5"/>`;
-const switchboard = `<path d="M20 24Q49 24 60 44T100 64M20 64Q49 64 60 44T100 24M20 44H100"/>
-  <circle cx="60" cy="44" r="20" fill="#102535"/>
-  <path d="M46 44H74M60 30v28m5-18 4 4-4 4M55 40l-4 4 4 4"/>
-  <circle cx="60" cy="44" r="25" stroke-dasharray="1 5"/>`;
-const globe = `<circle cx="60" cy="44" r="31"/><ellipse cx="60" cy="44" rx="14" ry="31"/>
-  <ellipse cx="60" cy="44" rx="25" ry="31"/><ellipse cx="60" cy="44" rx="31" ry="15"/>
-  <ellipse cx="60" cy="44" rx="31" ry="25"/><path d="M29 44h62M60 13v62"/>`;
+const code = `<rect x="28" y="18" width="64" height="52" rx="6" fill="#102535"/>
+  <path d="M28 30h64M51 40l-9 9 9 9m18-18 9 9-9 9M63 37l-6 24" stroke-width="2"/>
+  <path d="M34 24h3m4 0h3m4 0h3"/>`;
 
 type Component = [
   drawing: string,
-  label: string,
+  label: string | Record<Lang, string>,
   en: string,
   es: string,
   fr: string,
@@ -57,11 +53,11 @@ const plans: Record<string, Component[]> = {
       'Terraform liste les ressources à modifier avant le déploiement.',
     ],
     [
-      check,
-      'GitHub',
-      'My team reviewed the network changes in a pull request.',
-      'Mi equipo revisó los cambios de red en una pull request.',
-      'Mon équipe a examiné la migration dans une pull request.',
+      token,
+      'Entra ID',
+      'Each application has its own managed identity.',
+      'Cada aplicación tiene su propia identidad administrada.',
+      'Chaque application possède sa propre identité managée.',
     ],
     [
       network,
@@ -71,50 +67,50 @@ const plans: Record<string, Component[]> = {
       'Le réseau privé relie les applications à leur base de données.',
     ],
   ],
-  'paved-road': [
+  'ci-cd': [
     [
       sheet,
-      'YAML',
-      'My Terraform module reads the file and provisions the resources.',
-      'Mi módulo de Terraform lee el archivo y crea los recursos.',
-      'Mon module Terraform lit le fichier et crée les ressources.',
+      'GitHub',
+      'The team reviews each change in a pull request.',
+      'El equipo revisa cada cambio en una pull request.',
+      'L’équipe examine chaque modification dans une pull request.',
     ],
     [
-      token,
-      'OIDC',
-      'GitHub Actions gets temporary access to Azure for deployment.',
-      'GitHub Actions obtiene acceso temporal a Azure para el despliegue.',
-      'GitHub Actions obtient un accès temporaire à Azure pour le déploiement.',
+      check,
+      { en: 'Checks', es: 'Controles', fr: 'Contrôles' },
+      'GitHub Actions runs security checks and backend and frontend tests.',
+      'GitHub Actions verifica la seguridad y prueba el backend y el frontend.',
+      'GitHub Actions vérifie la sécurité et teste le backend et le frontend.',
     ],
     [
       cube,
-      'Container Apps',
-      'Each app runs under its own managed identity.',
-      'Cada aplicación se ejecuta con su propia identidad administrada.',
-      'Chaque application possède sa propre identité Azure.',
+      'Azure',
+      'GitHub Actions gets temporary access to Azure via OIDC for deployment.',
+      'GitHub Actions usa OIDC para obtener acceso temporal a Azure durante el despliegue.',
+      'Avec OIDC, GitHub Actions obtient un accès temporaire à Azure pour déployer.',
     ],
   ],
-  gateway: [
+  'claude-code': [
     [
-      stack,
-      'App',
-      'Each application has its own key and usage history.',
-      'Cada aplicación tiene su propia clave y su historial de consumo.',
-      'Chaque application a sa propre clé et son historique de consommation.',
+      sheet,
+      { en: 'Task', es: 'Necesidad', fr: 'Besoin' },
+      'The team describes the task it wants to automate.',
+      'El equipo describe la tarea que quiere automatizar.',
+      'L’équipe décrit la tâche qu’elle souhaite automatiser.',
     ],
     [
-      switchboard,
-      'LiteLLM',
-      'I can switch providers by changing a routing rule.',
-      'Para cambiar de proveedor, modifico una regla de enrutamiento.',
-      'Pour changer de fournisseur, je modifie une règle de routage.',
+      code,
+      'Claude Code',
+      'The team builds the interface and backend with Claude Code.',
+      'El equipo desarrolla la interfaz y el backend con Claude Code.',
+      'Avec Claude Code, l’équipe développe l’interface et le backend.',
     ],
     [
-      globe,
-      'EU',
-      'The models process requests in the European Union.',
-      'Los modelos procesan las solicitudes en la Unión Europea.',
-      'Les modèles traitent les requêtes dans l’Union européenne.',
+      cube,
+      { en: 'Application', es: 'Aplicación', fr: 'Application' },
+      'The application goes through the same checks before deployment to Azure.',
+      'La aplicación pasa los mismos controles antes del despliegue en Azure.',
+      'L’application passe les mêmes contrôles avant son déploiement sur Azure.',
     ],
   ],
 };
@@ -131,8 +127,7 @@ export function azurePlan(key: string, lang: Lang): string {
   const controls = nodes
     .map(([art, name, en, es, fr], i) => {
       const id = `azure-${key}-${i}`;
-      const label =
-        name === 'EU' ? pick('EU models', 'Modelos UE', 'Modèles UE') : name;
+      const label = typeof name === 'string' ? name : name[lang];
       return `<input type="radio" name="azure-${key}" value="${i}" id="${id}" aria-describedby="${id}-note"${i === 1 ? ' checked' : ''}>
     <label for="${id}"><svg aria-hidden="true" viewBox="0 0 120 88" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round">
       ${i > 0 ? '<path class="wire" d="M0 44h19m-5-4 5 4-5 4"/>' : ''}

@@ -45,7 +45,7 @@ export function checkSelection(html, lang) {
   assert.match(html, /class="headshot" src="\/profile\/clement-peponnet.jpg"/);
   assert.ok(
     html.includes(
-      'href="mailto:clement.peponnet@gmail.com">clément.peponnet@gmail.com',
+      'href="mailto:clement.peponnet@gmail.com">clement.peponnet@gmail.com',
     ),
   );
   const { deliveries, platform, hackathon, infrastructure } = catalogue(lang);
@@ -66,8 +66,20 @@ export function checkSelection(html, lang) {
   assert.match(overview[0][2], /Microsoft Fabric/);
   assert.match(overview[1][2], /AI Champions/);
   assert.match(overview[2][2], /MVP/);
-  for (const [, , body] of overview) {
-    const copy = body
+  // The invoice comparison is the only numeric exception in the assessment.
+  const invoiceTimes =
+    '<time datetime="PT2H">2 h</time> → <time datetime="PT15M">15 min</time>';
+  assert.ok(overview[2][2].includes(invoiceTimes), lang);
+  const print = html.match(/<p class="work-print">([\s\S]*?)<\/p>/)[1];
+  assert.ok(print.includes(invoiceTimes), lang);
+  assert.match(print, /\b150\b/, lang);
+  assert.doesNotMatch(
+    print.replace(invoiceTimes, '').replace('150', ''),
+    /[0-9%€]/,
+    lang,
+  );
+  for (const [, key, body] of overview) {
+    const copy = (key === 'fde' ? body.replace(invoiceTimes, '') : body)
       .replace(
         /<span class="folio" aria-hidden="true">0[123] \/ 07<\/span>/,
         '',
@@ -97,6 +109,8 @@ export function checkSelection(html, lang) {
     const brief = stories[i];
     const label = lang + '/' + key;
     assert.equal(card.match(/class="evidence"/g)?.length, 1, label);
+    if (key === 'ai-hub')
+      assert.match(card, /<p class="trained"><strong>150\+<\/strong>/, label);
     for (const fragment of [
       `<h3>${escape(brief.title)}</h3>`,
       `<p class="result">${escape(brief.result)}</p>`,

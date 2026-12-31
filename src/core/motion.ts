@@ -86,7 +86,10 @@ function coordinate(a: number, b: number, u: number) {
 }
 export function travelTime(a: View, b: View) {
   const length = Math.abs(scoreTime(b.p) - scoreTime(a.p));
-  return Math.min(3.42, 1.37 + 2.7 * length);
+  // Let the first reveal breathe. Once reading, keep each leg of the
+  // round trip short without changing the route or the easing curve.
+  if (!a.page && !b.page) return 1.4;
+  return Math.min(1.08, 0.58 + 0.63 * length);
 }
 
 // Interpolate in position along a route, independently of time. The fan

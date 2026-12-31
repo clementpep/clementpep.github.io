@@ -152,7 +152,7 @@ def exercise(browser, url, folder, w, h):
                 assert dialog.locator('#view-title').inner_text()==item.locator('h3').inner_text()
             page.keyboard.press('Escape')
             dialog.wait_for(state='detached')
-            assert page.evaluate('location.hash')=='#'+key
+            assert page.evaluate('location.hash')=='#case-'+name
             assert stone.get_attribute('aria-pressed')=='true'
             if not mobile:
                 assert button.evaluate('e=>document.activeElement===e')

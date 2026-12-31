@@ -11,7 +11,6 @@ import {
   box,
   dot,
   label,
-  key,
   mark,
   trace,
   light,
@@ -64,119 +63,81 @@ function foundation(lang) {
       ),
   );
 }
-function manifest(lang) {
+function pipeline(lang) {
   const t = captions(lang);
-  const sheet = group(
-    131,
-    146,
-    glass(-84, -101, 168, 202) +
-      key(0, -69, t('Manifest', 'Manifiesto', 'Manifeste'), brass, 'middle') +
-      line('M-65 -50H65', slate, 1, 0.5) +
-      many(
-        5,
-        (i) =>
-          line(
-            `M${-63 + (i % 3) * 10} ${-27 + i * 16}h${[54, 23, 42, 38, 19][i]}`,
-            i === 0 ? teal : brass,
-            5,
-            0.88,
-          ) +
-          line(
-            `M${[1, -19, 7, -13, -23][i]} ${-27 + i * 16}h${[40, 66, 30, 44, 55][i]}`,
-            slate,
-            5,
-            0.54,
-          ),
-      ) +
-      label(-64, 81, 'YAML', 21, ivory, 'start') +
-      check(49, 72),
-  );
+  const gates = [
+    t('Security', 'Seguridad', 'Sécurité'),
+    t('Backend tests', 'Pruebas de backend', 'Tests backend'),
+    t('Frontend tests', 'Pruebas de frontend', 'Tests frontend'),
+  ];
+  const checks = gates
+    .map((title, i) => {
+      const y = 81 + i * 64;
+      return (
+        trace(`M187 145 Q202 145 202 ${(145 + y) / 2} T223 ${y} H246`) +
+        trace(`M466 ${y} H497 Q518 ${y} 518 ${(145 + y) / 2} T533 145`, teal) +
+        glass(240, y - 25, 240, 50) +
+        check(264, y) +
+        label(288, y + 7, title, 19, ivory, 'start')
+      );
+    })
+    .join('');
   return plate(
-    trace('M211 148H495') +
-      trace('M286 148C330 148 310 94 352 94H399C440 94 424 148 472 148') +
-      port(286, 148) +
-      light(352, 94) +
-      port(398, 94) +
-      check(465, 148, 15) +
-      label(
-        369,
-        62,
-        t('Pull request', 'Revisión del código', 'Revue de code'),
-        20,
-      ) +
-      chip(369, 205, 'terraform', 55) +
-      line('M369 149v28', teal, 1.4) +
-      label(369, 260, 'Terraform', 21) +
-      sheet +
-      track(473, 507, 148) +
-      slab(583, 180, 167, 18, 'sea') +
-      slab(583, 158, 167, 13, 'sea') +
-      mark('azure-aca', 583, 101, 133) +
-      label(583, 261, 'Container Apps', 20),
+    checks +
+      chip(112, 145, 'github-actions', 95) +
+      label(112, 232, 'GitHub Actions', 21) +
+      trace('M160 145H187') +
+      port(187, 145) +
+      port(533, 145, teal) +
+      track(541, 568, 145, teal) +
+      slab(618, 163, 132, 17) +
+      mark('azure', 618, 119, 88) +
+      label(618, 232, 'Azure', 21),
     '#233b48',
   );
 }
-function gateway(lang) {
+
+function development(lang) {
   const t = captions(lang);
-  const origin = many(3, (i) =>
-    group(
-      101,
-      65 + i * 79,
-      slab(0, 0, 90, 13, i === 1 ? 'gold' : 'sea') + light(0, 24, teal, 2),
-    ),
+  const request = group(
+    99,
+    145,
+    glass(-56, -69, 112, 138) +
+      many(4, (i) =>
+        line(
+          `M-36 ${-44 + i * 17}h${[72, 53, 63, 34][i]}`,
+          i ? slate : teal,
+          4,
+        ),
+      ) +
+      check(23, 36, 15),
   );
-  const flow = many(11, (i) => {
-    const dy = (i - 5) * 12;
-    return line(
-      `M136 ${148 + dy * 1.35}C222 ${148 + dy * 1.5} 237 ${148 + dy * 0.16} 334 ${148 + dy * 0.16}S480 ${148 + dy * 0.85} 565 ${148 + dy * 0.85}`,
-      i % 3 === 0 ? teal : brass,
-      i % 5 === 0 ? 2.1 : 1,
-      0.3 + (i % 3) * 0.22,
-    );
-  });
-  const targets = group(
-    598,
-    148,
-    dot(0, 0, 66, '#122733', '#8db2bf') +
-      many(
-        7,
-        (i) =>
-          `<ellipse rx="${10 + i * 8}" ry="66" fill="none" stroke="#84aeae" stroke-width=".92" opacity=".8"/>`,
-      ) +
-      many(
-        5,
-        (i) =>
-          `<ellipse rx="66" ry="${12 + i * 11}" fill="none" stroke="#84aeae" opacity=".65"/>`,
-      ) +
-      dot(0, 0, 34, '#0c1720', teal) +
-      label(0, 9, t('EU', 'UE', 'UE'), 27, ivory) +
-      label(0, 100, t('Inference', 'Inferencia', 'Inférence'), 20),
+  const app = group(
+    415,
+    145,
+    glass(-68, -99, 136, 74) +
+      line('M-67 -79H67', slate) +
+      many(3, (i) => dot(-56 + 9 * i, -89, 2, teal)) +
+      label(0, -45, 'Frontend', 21) +
+      trace('M0 -25V20', teal) +
+      slab(0, 57, 134, 14) +
+      slab(0, 40, 134, 14, 'ice') +
+      label(0, 125, 'Backend', 21),
   );
   return plate(
-    flow +
-      origin +
-      targets +
-      dot(353, 149, 112, 'url(#lit)') +
-      dot(353, 149, 80, '#12242d', brass) +
-      dot(
-        353,
-        149,
-        71,
-        'none',
-        brass,
-        'stroke-dasharray="1 6" stroke-width="4"',
-      ) +
-      mark('litellm', 353, 149, 93) +
-      label(353, 261, 'LiteLLM', 22) +
-      light(273, 149) +
-      light(433, 149) +
-      key(
-        353,
-        48,
-        t('Per-app budgets', 'Presupuesto por app', 'Budget par application'),
-        brass,
-        'middle',
-      ),
+    request +
+      label(99, 251, t('Task', 'Necesidad', 'Besoin métier'), 21) +
+      track(159, 200, 145) +
+      chip(249, 145, 'claude', 88) +
+      label(249, 232, 'Claude Code', 21) +
+      trace('M293 145H314Q324 145 324 135V94Q324 83 344 83') +
+      trace('M314 145Q324 145 324 155V172Q324 185 346 185') +
+      app +
+      trace('M487 83Q508 83 508 96V135Q508 145 519 145') +
+      trace('M485 185Q508 185 508 173V155Q508 145 519 145') +
+      track(519, 567, 145) +
+      chip(614, 145, 'github-actions', 88) +
+      label(614, 232, 'GitHub Actions', 21),
   );
 }
 // Port markers and weekly traces are schematic. No route, date or price
@@ -455,8 +416,8 @@ function aiHub(lang) {
 }
 export const systems = {
   'landing-zone': foundation,
-  'paved-road': manifest,
-  gateway,
+  'ci-cd': pipeline,
+  'claude-code': development,
   pim: products,
   'pim-agents': improvement,
   freight,

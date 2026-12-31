@@ -29,7 +29,7 @@ ENTRIES = {
     'track-record': ('procurement', 'consultants', 'mcp', 'slides', 'translation'),
     'work': ('balance', 'audit', 'fde', 'ai-hub', 'pim', 'pim-agents', 'freight'),
     'side-projects': ('sentinel', 'hackathon', 'engie-team', 'engie'),
-    'infra': ('landing-zone', 'paved-road', 'gateway'),
+    'infra': ('landing-zone', 'ci-cd', 'claude-code'),
 }
 COUNTS = {key: len(rows) for key, rows in ENTRIES.items()}
 ITEMS = {
@@ -516,9 +516,13 @@ class Exploration(Audit):
             view(page, 'chapter', 'work')
             page.reload()
             view(page, 'chapter', 'work')
-            page.set_viewport_size(dict(width=390, height=844))
-            settled(page)
-            validate(targets(page, PIECES), COUNTS['work'], 'resized Work')
+            for w, h in [(320, 568), (390, 844)]:
+                page.set_viewport_size(dict(width=w, height=h))
+                settled(page)
+                validate(targets(page, PIECES), COUNTS['work'], f'resized Work {w}×{h}')
+                reader = page.locator('#main').bounding_box()
+                require(reader and reader['height'] >= 0.69 * h,
+                        f'Reader is too short at {w}×{h}')
             page.locator('#back').click()
             view(page, 'atlas')
             chapter_button(page, 'certifications').click()

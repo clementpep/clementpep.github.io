@@ -24,6 +24,10 @@ export function installLanguages() {
     '[property="og:description"]',
     '[property="og:title"]',
     '[property="og:url"]',
+    '[property="og:image"]',
+    '[property="og:image:alt"]',
+    '[name="twitter:image"]',
+    '[name="twitter:image:alt"]',
     '[rel="canonical"]',
     '[type="application/ld+json"]',
   ];
@@ -65,7 +69,7 @@ export function installLanguages() {
     for (const a of document.querySelectorAll<HTMLAnchorElement>(
       'a[data-lang]',
     )) {
-      a.href = path(a.dataset.lang as Lang) + location.hash;
+      a.href = path(a.dataset.lang as Lang) + location.search + location.hash;
       if (a.dataset.lang === currentLanguage())
         a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
@@ -185,7 +189,7 @@ export function installLanguages() {
     } catch {
       prefetched.delete(next);
       if (!local && token === generation)
-        location.assign(path(next) + location.hash);
+        location.assign(path(next) + location.search + location.hash);
     }
   });
   // Each earlier history entry is still a valid static URL in its own language.

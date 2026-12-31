@@ -40,6 +40,12 @@ The runner uses system Chromium when available, otherwise Playwright's installed
 
 `run.py` runs all four groups by default. Supply `--preview` explicitly to exercise a production build. Without it, `run.py` uses the development origin. The shorter entry point `explore.py` runs the same capture, UX and performance checks, defaults to port 3000 and needs no development server.
 
+## Direct access and reading mode
+
+Run `python scripts/qa/paths.py --preview http://localhost:4173/` on the production build.
+It checks the contact and print buttons, project links, clipboard, language changes,
+the reading mode and the late arrival of the 3D module.
+
 ## GitHub calendar
 
 Run `python -B scripts/qa/skyline.py --preview http://localhost:4173 --out /tmp/skyline-review`.
